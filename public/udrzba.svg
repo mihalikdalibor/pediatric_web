@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" role="img"
+     aria-label="Ilustrácia medvedíka v bagri — na stránke sa pracuje">
+  <!--
+    Ilustrácia režimu údržby.
+
+    Zámerne SAMOSTATNÝ súbor, nie komponent Reactu: rovnaký obrázok potrebuje
+    aj `udrzba.php`, ktorý sa vykresľuje na serveri ešte pred načítaním
+    aplikácie. Dve kópie tej istej kresby by sa skôr či neskôr rozišli.
+
+    Animácie sú vnútri, takže bežia aj vtedy, keď je súbor vložený cez `<img>`.
+  -->
+  <style>
+    @keyframes mfloat1 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes mfloat2 { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(12px) rotate(4deg); } }
+    @keyframes mfloat3 { 0%,100% { transform: translateY(-6px) rotate(-3deg); } 50% { transform: translateY(10px) rotate(3deg); } }
+    @keyframes mfloat4 { 0%,100% { transform: translate(0,0); } 33% { transform: translate(7px,-12px); } 66% { transform: translate(-5px,6px); } }
+    @keyframes mspin  { to { transform: rotate(360deg); } }
+    /* Majáčik pulzuje krytím, nie tieňom — `box-shadow` na tvare SVG neurobí nič. */
+    @keyframes mmajak { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+    .mfloat-2 { animation: mfloat2 6.5s ease-in-out infinite .4s; }
+    .mfloat-3 { animation: mfloat3 4.8s ease-in-out infinite .9s; }
+    .mfloat-4 { animation: mfloat4 7.5s ease-in-out infinite 1.4s; }
+    .mfloat-6 { animation: mfloat2 6s ease-in-out infinite 2.2s; }
+    .mslnko  { animation: mspin 50s linear infinite; transform-origin: 436px 66px; }
+    .mmajak  { animation: mmajak 2.4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mfloat-2, .mfloat-3, .mfloat-4, .mfloat-6, .mslnko, .mmajak { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7FDEA"/><stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="mFur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C58B5A"/><stop offset="1" stop-color="#A86E3F"/>
+    </linearGradient>
+    <linearGradient id="mBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="mArm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="520" height="380" rx="34" fill="url(#mSky)"/>
+
+  <!-- slnko a obláčiky -->
+  <g class="mslnko">
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(0 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(36 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(72 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(108 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(144 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(180 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(216 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(252 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(288 436 66)"/>
+      <rect x="434" y="26" width="4" height="13" rx="2" fill="#FBBF24" opacity=".45" transform="rotate(324 436 66)"/>
+  </g>
+  <circle cx="436" cy="66" r="24" fill="#FDE68A"/>
+  <g fill="#FFFFFF">
+    <ellipse cx="108" cy="64" rx="40" ry="17"/>
+    <ellipse cx="136" cy="54" rx="26" ry="14"/>
+  </g>
+
+  <!-- kopček hliny -->
+  <path d="M300 300 C330 246 386 240 412 264 C432 282 452 288 476 296 L476 306 L292 306 Z" fill="#DBF2A6"/>
+  <path d="M330 300 C348 268 384 262 402 276 C414 286 430 292 444 298 L444 306 L326 306 Z" fill="#C2E86E"/>
+
+  <!-- zem -->
+  <rect x="0" y="300" width="520" height="8" rx="4" fill="#A3DB2E"/>
+  <path d="M0 308 H520 V346 A34 34 0 0 1 486 380 H34 A34 34 0 0 1 0 346 Z" fill="#EAF9CC"/>
+
+  <!-- výstražné kužele -->
+    <g transform="translate(64 300)">
+      <path d="M0 -34 L11 0 H-11 Z" fill="#F97316"/>
+      <rect x="-8" y="-18" width="16" height="6" rx="3" fill="#FFF3E8"/>
+      <rect x="-15" y="0" width="30" height="7" rx="3.5" fill="#EA6A0A"/>
+    </g>
+    <g transform="translate(470 300)">
+      <path d="M0 -34 L11 0 H-11 Z" fill="#F97316"/>
+      <rect x="-8" y="-18" width="16" height="6" rx="3" fill="#FFF3E8"/>
+      <rect x="-15" y="0" width="30" height="7" rx="3.5" fill="#EA6A0A"/>
+    </g>
+
+  <!-- rameno bagra -->
+  <g>
+    <rect x="236" y="150" width="106" height="17" rx="8.5" fill="url(#mArm)" transform="rotate(-26 236 158)"/>
+    <rect x="318" y="106" width="86" height="15" rx="7.5" fill="url(#mArm)" transform="rotate(30 318 113)"/>
+    <path d="M356 196 L404 196 A8 8 0 0 1 412 204 L412 222 A26 26 0 0 1 386 248 L364 248 A8 8 0 0 1 356 240 Z" fill="#F59E0B"/>
+    <path d="M360 244 h48" stroke="#C2740A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M368 248 l5 10 l5 -10Z" fill="#C2740A"/>
+      <path d="M382 248 l5 10 l5 -10Z" fill="#C2740A"/>
+      <path d="M396 248 l5 10 l5 -10Z" fill="#C2740A"/>
+    <circle cx="238" cy="158" r="7" fill="#C2740A"/>
+    <circle cx="320" cy="113" r="6" fill="#C2740A"/>
+  </g>
+
+  <!-- kabína a telo -->
+  <rect x="118" y="176" width="150" height="80" rx="18" fill="url(#mBody)"/>
+  <rect x="132" y="150" width="102" height="60" rx="16" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/>
+  <rect x="142" y="160" width="82" height="40" rx="10" fill="#CFEFF9" opacity=".85"/>
+  <rect x="118" y="234" width="150" height="12" fill="#1E2A0F" opacity=".08"/>
+    <path d="M126 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+    <path d="M152 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+    <path d="M178 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+    <path d="M204 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+    <path d="M230 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+    <path d="M256 246 l12 -12 h10 l-12 12Z" fill="#3E7A11" opacity=".5"/>
+  <rect x="168" y="140" width="14" height="12" rx="4" fill="#F97316"/>
+  <circle class="mmajak" cx="175" cy="138" r="6" fill="#FCA5A5"/>
+
+  <!-- pásy -->
+  <rect x="104" y="256" width="182" height="44" rx="22" fill="#516233"/>
+  <rect x="114" y="266" width="162" height="24" rx="12" fill="#86946A"/>
+    <circle cx="130" cy="278" r="9" fill="#516233"/>
+    <circle cx="158" cy="278" r="9" fill="#516233"/>
+    <circle cx="186" cy="278" r="9" fill="#516233"/>
+    <circle cx="214" cy="278" r="9" fill="#516233"/>
+    <circle cx="242" cy="278" r="9" fill="#516233"/>
+
+  <!-- medvedík -->
+  <g>
+    <circle cx="163" cy="146" r="9" fill="url(#mFur)"/>
+    <circle cx="205" cy="146" r="9" fill="url(#mFur)"/>
+    <circle cx="184" cy="163" r="27" fill="url(#mFur)"/>
+    <ellipse cx="184" cy="174" rx="14" ry="11" fill="#F3DCC1"/>
+    <ellipse cx="184" cy="169" rx="4" ry="3" fill="#5A3B22"/>
+    <path d="M172 160 a6 6 0 0 1 10 0" stroke="#3D2815" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M186 160 a6 6 0 0 1 10 0" stroke="#3D2815" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="163" cy="172" r="6" fill="#F9A8A8" opacity=".5"/>
+    <circle cx="205" cy="172" r="6" fill="#F9A8A8" opacity=".5"/>
+    <path d="M156 146 A28 28 0 0 1 212 146 Z" fill="#F97316"/>
+    <rect x="148" y="144" width="72" height="9" rx="4.5" fill="#EA6A0A"/>
+    <path d="M178 121 h12 v20 h-12 Z" fill="#FFF3E8" opacity=".6"/>
+  </g>
+
+  <!-- prach spod pásov -->
+  <g fill="#C2E86E" opacity=".65">
+    <ellipse class="mfloat-2" cx="92" cy="292" rx="14" ry="7"/>
+    <ellipse class="mfloat-4" cx="72" cy="284" rx="9" ry="5"/>
+    <ellipse class="mfloat-6" cx="300" cy="290" rx="11" ry="6"/>
+  </g>
+
+  <!-- iskričky -->
+  <g fill="#FBBF24">
+    <path class="mfloat-3" d="M420 150 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" opacity=".8"/>
+    <path class="mfloat-6" d="M96 122 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5Z" opacity=".65"/>
+  </g>
+</svg>

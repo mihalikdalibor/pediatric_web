@@ -1,0 +1,139 @@
+<!--
+  Predloha náhľadového obrázka pre sociálne siete (og:image).
+  Vykreslenie:  npm run ogimage
+  Výsledok:     public/og-image.jpg  (1200 x 630)
+  Uprav text tu a spusti príkaz znova.
+-->
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family:"Nunito"; font-weight:100 900; src:url("../public/fonts/nunito-latin-ext.woff2") format("woff2"); }
+  @font-face { font-family:"Inter";  font-weight:100 900; src:url("../public/fonts/inter-latin-ext.woff2") format("woff2"); }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1200px; height:630px; overflow:hidden; }
+
+  .card {
+    position:relative; width:1200px; height:630px;
+    background:
+      radial-gradient(circle at 88% 18%, rgba(163,219,46,.22), transparent 46%),
+      radial-gradient(circle at 12% 88%, rgba(249,115,22,.13), transparent 44%),
+      linear-gradient(145deg, #FAFAF5 0%, #F1F8E4 100%);
+    display:flex; align-items:center; padding:0 88px;
+  }
+  /* jemná zdravotnícka mriežka ako na webe */
+  .grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(102,196,28,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(102,196,28,.07) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:linear-gradient(115deg, #000 0%, transparent 72%);
+    -webkit-mask-image:linear-gradient(115deg, #000 0%, transparent 72%);
+  }
+  .bar { position:absolute; left:0; top:0; bottom:0; width:14px;
+         background:linear-gradient(180deg,#A3DB2E,#66C41C 55%,#F97316); }
+
+  .inner { position:relative; z-index:2; max-width:720px; }
+
+  .mark {
+    width:104px; height:104px; border-radius:28px;
+    background:linear-gradient(135deg,#A3DB2E 0%,#66C41C 100%);
+    box-shadow:0 16px 40px rgba(102,196,28,.36), inset 0 2px 0 rgba(255,255,255,.45);
+    display:flex; align-items:center; justify-content:center; margin-bottom:34px;
+  }
+
+  .eyebrow {
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:"Inter",sans-serif; font-size:19px; font-weight:700;
+    letter-spacing:.13em; text-transform:uppercase; color:#4F9D14;
+    background:rgba(255,255,255,.75); border:1px solid rgba(102,196,28,.28);
+    padding:9px 20px; border-radius:999px; margin-bottom:26px;
+  }
+  .dot { width:9px; height:9px; border-radius:50%; background:#F97316; }
+
+  h1 {
+    font-family:"Nunito",sans-serif; font-weight:900; font-size:70px;
+    line-height:1.04; color:#1E2A0F; letter-spacing:-.022em; margin-bottom:20px;
+  }
+  h2 {
+    font-family:"Nunito",sans-serif; font-weight:800; font-size:33px;
+    line-height:1.25; color:#4F9D14; margin-bottom:30px;
+  }
+  .meta {
+    font-family:"Inter",sans-serif; font-size:23px; font-weight:500; color:#5A6B4A;
+    display:flex; align-items:center; gap:16px;
+  }
+  .sep { width:5px; height:5px; border-radius:50%; background:#A3DB2E; }
+
+  /* medvedík — rovnaký motív ako na úvodnej stránke */
+  .bear { position:absolute; right:78px; bottom:0; z-index:1; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="grid"></div>
+    <div class="bar"></div>
+
+    <div class="inner">
+      <div class="mark">
+        <svg width="62" height="62" viewBox="0 0 32 32" fill="none">
+          <path d="M16 27C16 27 4 20 4 12.5C4 8.4 7.1 5.5 10.8 5.5C13.2 5.5 15.1 6.8 16 8.7C16.9 6.8 18.8 5.5 21.2 5.5C24.9 5.5 28 8.4 28 12.5C28 20 16 27 16 27Z" fill="#fff" fill-opacity=".96"/>
+          <path d="M8 16.5H12L14 12L17.5 21L20 15H24" stroke="#66C41C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <span class="eyebrow"><span class="dot"></span> Detská ambulancia · Topoľčany</span>
+
+      <h1>MUDr. Patrícia<br>Mihalíková</h1>
+      <h2>Všeobecná ambulancia<br>pre deti a dorast</h2>
+
+      <div class="meta">
+        <span>Pribinova 4727/1A</span><span class="sep"></span>
+        <span>0918 985 289</span><span class="sep"></span>
+        <span>mudrmihalikova.sk</span>
+      </div>
+    </div>
+
+    <svg class="bear" width="430" height="500" viewBox="0 0 430 500" fill="none">
+      <!-- kopec -->
+      <ellipse cx="215" cy="505" rx="250" ry="120" fill="#A3DB2E" fill-opacity=".28"/>
+      <!-- slnko -->
+      <circle cx="368" cy="86" r="40" fill="#FBBF24" fill-opacity=".55"/>
+      <!-- uši -->
+      <circle cx="128" cy="196" r="45" fill="#C98B54"/>
+      <circle cx="128" cy="196" r="26" fill="#E9B98A"/>
+      <circle cx="302" cy="196" r="45" fill="#C98B54"/>
+      <circle cx="302" cy="196" r="26" fill="#E9B98A"/>
+      <!-- hlava -->
+      <ellipse cx="215" cy="268" rx="128" ry="116" fill="#D89B63"/>
+      <!-- čiapka lekára -->
+      <path d="M96 214C104 150 152 116 215 116C278 116 326 150 334 214Z" fill="#fff"/>
+      <path d="M96 214C104 150 152 116 215 116C278 116 326 150 334 214Z" stroke="#E4EDD9" stroke-width="3"/>
+      <rect x="200" y="150" width="30" height="10" rx="5" fill="#66C41C"/>
+      <rect x="210" y="140" width="10" height="30" rx="5" fill="#66C41C"/>
+      <!-- ňufák -->
+      <ellipse cx="215" cy="308" rx="62" ry="48" fill="#F0CFA8"/>
+      <ellipse cx="215" cy="288" rx="19" ry="14" fill="#5A4030"/>
+      <path d="M215 302V318M215 318C215 330 202 336 194 330M215 318C215 330 228 336 236 330"
+            stroke="#5A4030" stroke-width="7" stroke-linecap="round"/>
+      <!-- oči -->
+      <path d="M158 250C166 240 182 240 190 250" stroke="#5A4030" stroke-width="9" stroke-linecap="round"/>
+      <path d="M240 250C248 240 264 240 272 250" stroke="#5A4030" stroke-width="9" stroke-linecap="round"/>
+      <!-- líčka -->
+      <ellipse cx="132" cy="292" rx="24" ry="16" fill="#F97316" fill-opacity=".26"/>
+      <ellipse cx="298" cy="292" rx="24" ry="16" fill="#F97316" fill-opacity=".26"/>
+      <!-- telo v plášti -->
+      <path d="M112 500V430C112 396 158 372 215 372C272 372 318 396 318 430V500Z" fill="#fff"/>
+      <path d="M215 372V500" stroke="#E4EDD9" stroke-width="3"/>
+      <!-- stetoskop -->
+      <path d="M180 386C180 424 200 442 215 442C230 442 250 424 250 386"
+            stroke="#66C41C" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="215" cy="452" r="17" fill="#66C41C"/>
+      <circle cx="215" cy="452" r="8" fill="#fff" fill-opacity=".65"/>
+    </svg>
+  </div>
+</body>
+</html>

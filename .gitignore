@@ -1,0 +1,33 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+
+# Vygenerované prihlasovacie údaje — nikdy nenahrávať na server
+tools/out/
+users.txt
+
+# Hotový balík na nahratie — obsahuje ostrú konfiguráciu aj účty
+nasadenie/
+
+# Vývojové dáta PHP servera
+.dev-data/
+.local-server/
+server-data/config.php
+
+# Vzniká publikovaním počas vývoja — do buildu ani do gitu nepatrí
+public/content.json
+
+# Značka režimu údržby — vzniká publikovaním, do repozitára nepatrí.
+public/rezim-udrzby.php
+
+# Claude — lokálne pracovné súbory
+.claude/plans/
+.claude/harness/
+
+# Mená účtov a e-maily správcov — repo je verejné
+tools/make-users.php
+
+# Samostatná kópia projektu — do repozitára nepatrí
+modified_frontend/

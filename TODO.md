@@ -1,0 +1,69 @@
+# TODO
+
+## Backlog
+
+Admin pre netechnického správcu: čo najviac sa dá upraviť klikaním, ale vzhľad (farby, písma, rozloženie) ostáva pevný. Položky sú rozdelené do balíkov podľa poradia práce.
+
+- [ ] **[Balík 1] Záložka „Sekcie webu“ – zapínanie a vypínanie sekcií a stránok.**
+  - Na jednom mieste prepínač „Zobraziť na webe“ pre každú sekciu úvodnej stránky (`src/pages/Home.tsx`): pás dôvery, oznamy, hodiny, O ambulancii, starostlivosť, prehliadka, náš tím, FAQ, kontakt, poisťovne, výzva na objednanie.
+  - Hero a Kontakt sa vypnúť nedajú. Na Kontakt vedie veľa odkazov.
+  - Prepínače sekcií platia len pre úvod. Stránka O nás sa zapína a vypína celá.
+  - Odkazy vnútri stránky na vypnutú sekciu alebo stránku sa skryjú: „Zoznámte sa s nami“, „Celý rozvrh“, „Viac o mne“, odkazy na cenník.
+  - Farebné prechody medzi sekciami sa prepočítajú podľa toho, ktorá sekcia je skutočne vedľa.
+  - Na tom istom mieste aj prepínače podstránok O nás, Kolektív a Cenník. Tie sú dnes vždy zapnuté.
+  - Služby, Poradenstvo, Návody a Články už prepínač majú (`pages.*.enabled`, `blog.enabled`, `Vypinatelna` v `src/App.tsx`). Majú sa ukázať na tom istom mieste.
+  - Dnešný `gallery.enabled` sa zjednotí s novým prepínačom prehliadky.
+  - Odkazy v menu a pätičke na vypnutú sekciu alebo stránku zmiznú: `NAV_MENU`, `FOOTER_ANCHORS` a `FOOTER_ROUTES` v `src/data/content.ts`, rozšíriť `sekciaZapnuta`. Vypnutá podstránka vráti stránku 404.
+  - Staré `content.json` bez nových prepínačov = všetko zapnuté.
+  - Poradie sekcií sem nepatrí. Farebné prechody `blend-b-*` závisia od susedných sekcií, preto pôjde ako samostatná položka neskôr.
+- [ ] **[Balík 1] Ochrana pred stratou rozpracovaných zmien v admine.**
+  - Dnes sa neuložené zmeny potichu stratia. Rozpracovaná úprava je len lokálny stav záložky (`useSection` v `src/pages/admin/AdminUI.tsx`) a záložka sa pri prepnutí zahodí (`src/pages/admin/Admin.tsx`).
+  - Pri prepnutí záložky s neuloženými zmenami sa zobrazí výzva „Máte neuložené zmeny – zahodiť?“. Pri zatvorení alebo obnovení okna upozorní prehliadač (`beforeunload`).
+  - Pri položke v menu adminu bude značka „neuložené“. Hore v admine jasný stav: „Všetko zverejnené“ alebo „Uložené, ale nezverejnené“.
+  - Pri sekciách textov tlačidlo „Obnoviť pôvodný text“. Vráti hodnoty z `DEFAULT_CONTENT` (`src/cms/defaults.ts`) do rozpracovanej úpravy a dá sa ešte zahodiť.
+  - Len pri textoch: skupiny v Texty webu okrem firemných údajov a kontaktného formulára, texty stránky Kolektív a nadpis Náš tím.
+  - Zoznamy (členovia, fotky, cenník, oznamy, FAQ) sa neobnovujú. Prepínač zobrazenia sa pri obnovení zachová.
+- [ ] **[Balík 1] Prehľadnejšie menu adminu.**
+  - Dnes je v `TABS` (`src/pages/admin/Admin.tsx`) 18 položiek za sebou. Rozdeliť ich do skupín s nadpismi:
+    - **Bežné veci:** Prehľad, Oznamy, Dovolenka, Ordinačné hodiny.
+    - **Obsah webu:** Sekcie webu, Texty webu, Náš tím, Kolektív, Galéria, Časté otázky, Cenník, Stránky pre rodičov, Články.
+    - **Nastavenia:** Kontakt a údaje, Režim údržby, Publikovanie, Zálohy, Bezpečnosť, Nastavenia.
+  - Pri skupinách textov odkaz „Kde sa to zobrazí →“. Otvorí web na danej sekcii (`/#kotva`) v novej karte.
+- [ ] **[Balík 2] Všetky viditeľné texty editovateľné v admine.**
+  - Nadpisy natvrdo v kóde:
+    - Oznamy: „Oznamy“ / „Aktuálne informácie pre pacientov“ (`src/components/sections/Announcements.tsx`);
+    - eyebrow „Náš tím“ (`Team.tsx`);
+    - „Kontakt“ (`Contact.tsx`);
+    - nadpis FAQ (`Faq.tsx`).
+  - Zelený pás s výzvou na objednanie (`CtaBand.tsx`).
+  - Zoznam poisťovní a ich logá (`Insurance.tsx`, dnes pevné pole `insurers`).
+  - Hero texty stránok O nás (`src/pages/ONas.tsx`) a Cenník (`src/pages/Cennik.tsx`).
+  - Popisky položiek menu, napr. „Lekárka a sestrička“ (`src/data/content.ts`).
+  - Každá sekcia dostane jednotný blok „Malý nadpis / Nadpis / Podnadpis“.
+- [ ] **[Balík 2] Mimoriadne zmeny ordinačných hodín.**
+  - Zoznam výnimiek: dátum (alebo od–do), potom „zatvorené“ alebo iné časy, plus poznámka (napr. sviatok, školenie).
+  - V daný deň sa výnimka automaticky prejaví:
+    - v tabuľke a ciferníku hodín (`Hours.tsx`, `TodayDial.tsx`);
+    - v stave „otvorené/zatvorené“ (`getClinicStatus` v `src/lib/utils.ts`);
+    - v JSON-LD (`SiteShell.tsx`).
+  - Vopred sa ukáže ako oznam a po dátume sama zmizne.
+- [ ] **[Neskôr] Úpravy priamo na stránke pre všetky sekcie.**
+  - Režim úprav (`src/cms/edit.tsx`, `EditToolbar.tsx`) dnes funguje len v Hero, TrustBar, About a Care.
+  - Rozšíriť na oznamy, hodiny, tím, Kolektív, FAQ, kontakt, CTA a pätičku. Upravuje sa len text.
+- [ ] **[Neskôr] Hranice v admine, aby sa web nedal rozbiť.**
+  - Počítadlo znakov a odporúčaná dĺžka pri nadpisoch a krátkych textoch (napr. „Nadpis: 28/40“).
+  - Povinné polia a upozornenia: oznam bez textu, fotka bez popisu, zapnutý profil bez obsahu.
+  - Pri fotkách návod na pomer strán.
+- [ ] **[Neskôr] Knižnica fotiek a reálne fotky v prehliadke.**
+  - Fotku nahrať raz (`src/cms/api.ts` `uploadMedia`, `public/api/media.php`) a vybrať ju kdekoľvek, kde je `ImageField`.
+  - Pri každej fotke povinný popis (alt).
+  - V prehliadke (`gallery.steps`) pri každom kroku namiesto kreslenej ilustrácie možnosť použiť fotku. Poznámku o ilustráciách potom skryť.
+- [ ] **[Neskôr] SEO nadpis a popis pre každú stránku.**
+  - V admine polia „Nadpis pre Google“ a „Popis pre Google“ pri každej stránke (úvod, O nás, Kolektív, Cenník, Služby, Poradenstvo, Návody, Články).
+  - Doplniť aj `canonical` a `og:url` podľa aktuálnej adresy. Dnes ukazujú všade na úvod (`index.html`).
+  - Pri stránke „nenašlo sa“ `noindex`.
+  - Podrobnosti v `zmena_popisu.md`, sekcia 12.
+- [ ] **[Neskôr] Roly Editor a Správca.**
+  - Účet „Editor“ vidí a mení len obsah: oznamy, dovolenka, hodiny, texty, tím, fotky, FAQ, cenník, články.
+  - Účet „Správca“ navyše vidí Publikovanie, Zálohy, Bezpečnosť, Režim údržby a Nastavenia (import a export).
+  - Rola sa musí kontrolovať aj na serveri (`public/api/lib/Auth.php`, `publish.php`), nielen skrytím záložiek.

@@ -1,0 +1,35 @@
+# ─────────────────────────────────────────────────────────────────────────
+#  Dátový priečinok — NIČ odtiaľto sa nesmie stiahnuť.
+#
+#  Patrí do pedia-data/.htaccess. Sú tu hashe hesiel, kľúče k 2FA, relácie,
+#  zálohy obsahu a záznamy s IP adresami. Priečinok leží vo web roote, lebo
+#  hosting nedovolí nič nad ním — o to dôležitejšie je toto zamknúť.
+#
+#  Je to prvá z dvoch vrstiev. Druhá je v samotných súboroch: volajú sa
+#  *.php a začínajú `<?php exit;`, takže ich server pri priamom volaní
+#  spustí a nevypíše ani bajt. Aj keby tento súbor prestal platiť,
+#  citlivé údaje sa stiahnuť nedajú.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Apache 2.4 / LiteSpeed
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Staršie Apache 2.2
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# Poistka, keby autorizačné moduly chýbali úplne.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# POZOR: PHP sa tu vypnúť NESMIE. Druhá vrstva ochrany stojí práve na tom,
+# že server súbory *.php spustí a `exit` ich zastaví. Keby bol engine
+# vypnutý, servíroval by ich ako obyčajný text aj s hashmi hesiel.
+
+Options -Indexes

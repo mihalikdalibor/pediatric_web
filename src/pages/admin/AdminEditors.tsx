@@ -1,0 +1,1221 @@
+import { useState } from "react";
+import { ChevronUp, ChevronDown, Trash2, Lock } from "lucide-react";
+import { useCms } from "@/cms/store";
+import { DEFAULT_CONTENT } from "@/cms/defaults";
+import { cn } from "@/lib/utils";
+import type {
+  Announcement, Vacation, HoursRow, DayKey, TeamMember, TeamProfile, Faq, Service, Article, SiteContent,
+  SekciaKluc, UvodKluc,
+} from "@/cms/types";
+import { DAY_ORDER, DAY_LABELS, STRANKY, UVOD_SEKCIE, sekciaZapnuta, uvodZapnuta } from "@/data/content";
+import {
+  Field, Area, Select, Toggle, AdminCard, ListItemCard, AddButton, SaveBar,
+  ImageField, moveItem, nextId, ICON_OPTIONS, useSection, Group, ResetButton, clone,
+} from "./AdminUI";
+
+/** Farby avatara pre členov tímu — zhodné s paletou webu. */
+const TONE_OPTIONS = [
+  { value: "brand", label: "Zelená" },
+  { value: "coral", label: "Oranžová" },
+  { value: "sky", label: "Modrá" },
+  { value: "gold", label: "Zlatá" },
+  { value: "violet", label: "Fialová" },
+  { value: "rose", label: "Ružová" },
+  { value: "teal", label: "Tyrkysová" },
+  { value: "slate", label: "Sivozelená" },
+];
+
+/* ─── Oznamy ──────────────────────────────────────────────────── */
+
+const CATEGORY_OPTIONS = [
+  { value: "Dôležité", label: "Dôležité (červená)" },
+  { value: "Informácia", label: "Informácia (zelená)" },
+  { value: "Novinka", label: "Novinka (oranžová)" },
+  { value: "Zmena", label: "Zmena (fialová)" },
+];
+
+export function OznamyTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.announcements, (v) => patch({ announcements: v }));
+  const list = s.draft;
+
+  const update = (i: number, part: Partial<Announcement>) =>
+    s.setDraft(list.map((a, idx) => (idx === i ? { ...a, ...part } : a)));
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Oznamy pre pacientov">
+        <p className="text-[13px] text-ink-light leading-relaxed">
+          Oznamy sa zobrazujú na úvodnej stránke v sekcii „Oznamy“. Oznam so zapnutým
+          prepínačom <strong>„Pás cez celý web“</strong> sa navyše zobrazí ako farebný pás
+          na každej stránke. Dátumy určujú, odkedy–dokedy je oznam viditeľný.
+        </p>
+      </AdminCard>
+
+      {list.map((a, i) => (
+        <ListItemCard
+          key={a.id}
+          onDelete={() => s.setDraft(list.filter((_, idx) => idx !== i))}
+          onUp={() => s.setDraft(moveItem(list, i, -1))}
+          onDown={() => s.setDraft(moveItem(list, i, 1))}
+          canUp={i > 0}
+          canDown={i < list.length - 1}
+        >
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Nadpis" value={a.title} onChange={(v) => update(i, { title: v })} />
+            <Select label="Kategória" value={a.category} onChange={(v) => update(i, { category: v as Announcement["category"] })} options={CATEGORY_OPTIONS} />
+          </div>
+          <Area label="Text oznamu" value={a.text} rows={3} onChange={(v) => update(i, { text: v })} />
+          <div className="grid sm:grid-cols-3 gap-3">
+            <Field label="Zobraziť od" type="date" value={a.dateFrom ?? ""} onChange={(v) => update(i, { dateFrom: v || null })} />
+            <Field label="Zobraziť do" type="date" value={a.dateTo ?? ""} onChange={(v) => update(i, { dateTo: v || null })} hint="Prázdne = bez obmedzenia" />
+            <Field label="Priorita" type="number" value={String(a.priority)} onChange={(v) => update(i, { priority: parseInt(v || "0", 10) || 0 })} hint="Vyššia = vyššie v zozname" />
+          </div>
+          <div className="flex flex-wrap gap-6">
+            <Toggle label="Aktívny" checked={a.active} onChange={(v) => update(i, { active: v })} />
+            <Toggle label="Pás cez celý web" checked={a.banner} onChange={(v) => update(i, { banner: v })} hint="Farebný pás pod hlavičkou na každej stránke" />
+          </div>
+        </ListItemCard>
+      ))}
+
+      <AddButton
+        label="Pridať oznam"
+        onClick={() =>
+          s.setDraft([
+            ...list,
+            {
+              id: nextId(list), title: "Nový oznam", text: "", category: "Informácia",
+              priority: 0, banner: false, active: true,
+              dateFrom: new Date().toISOString().slice(0, 10), dateTo: null,
+            },
+          ])
+        }
+      />
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Dovolenka ───────────────────────────────────────────────── */
+
+export function DovolenkaTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.vacation, (v) => patch({ vacation: v }));
+  const v = s.draft;
+  const set = (part: Partial<Vacation>) => s.setDraft({ ...v, ...part });
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Režim dovolenky">
+        <p className="text-[13px] text-ink-light leading-relaxed mb-4">
+          Po zapnutí sa na celom webe zobrazí žltý pás s informáciou o dovolenke,
+          stav ambulancie sa zmení na <strong>„Dovolenka“</strong> a sekcia otváracích
+          hodín upozorní návštevníkov. Ak vyplníte dátumy, režim sa aktivuje a ukončí
+          automaticky – môžete ho teda nastaviť aj vopred.
+        </p>
+        <Toggle label="Dovolenka zapnutá" checked={v.active} onChange={(val) => set({ active: val })} />
+      </AdminCard>
+
+      <AdminCard title="Termín a text">
+        <div className="grid sm:grid-cols-2 gap-3 mb-4">
+          <Field label="Od" type="date" value={v.from} onChange={(val) => set({ from: val })} />
+          <Field label="Do" type="date" value={v.to} onChange={(val) => set({ to: val })} />
+        </div>
+        <Area
+          label="Text oznamu o dovolenke"
+          value={v.text}
+          rows={3}
+          onChange={(val) => set({ text: val })}
+          hint="Odporúčame uviesť zastupujúcu ambulanciu alebo kontakt na LSPP."
+        />
+      </AdminCard>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Hodiny ──────────────────────────────────────────────────── */
+
+export function HodinyTab() {
+  const { content, patch } = useCms();
+  const s = useSection(
+    { hours: content.hours, hoursInfo: content.hoursInfo },
+    (v) => patch({ hours: v.hours, hoursInfo: v.hoursInfo }),
+  );
+  const setRow = (day: DayKey, part: Partial<HoursRow>) =>
+    s.setDraft({ ...s.draft, hours: { ...s.draft.hours, [day]: { ...s.draft.hours[day], ...part } } });
+
+  const Time = ({ day, field }: { day: DayKey; field: keyof HoursRow }) => (
+    <input
+      type="time"
+      value={String(s.draft.hours[day][field] ?? "")}
+      onChange={(e) => setRow(day, { [field]: e.target.value } as Partial<HoursRow>)}
+      disabled={!s.draft.hours[day].open}
+      className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-[13px] text-ink tabular-nums focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:opacity-40 disabled:bg-cream"
+    />
+  );
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Ordinačné hodiny">
+        <div className="space-y-3">
+          {/* header */}
+          <div className="hidden md:grid grid-cols-[110px_60px_1fr_1fr_1fr_120px] gap-2 px-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
+            <span>Deň</span><span>Otvorené</span><span>Dopoludnia</span><span>Obed</span><span>Popoludní</span><span>Poznámka</span>
+          </div>
+          {DAY_ORDER.map((day) => {
+            const row = s.draft.hours[day];
+            return (
+              <div key={day} className="grid grid-cols-2 md:grid-cols-[110px_60px_1fr_1fr_1fr_120px] gap-2 items-center rounded-xl border border-line bg-cream/50 px-3 py-2.5">
+                <span className="text-[13px] font-bold text-ink">{DAY_LABELS[day]}</span>
+                <Toggle label="" checked={row.open} onChange={(v) => setRow(day, { open: v })} />
+                <div className="flex items-center gap-1.5"><Time day={day} field="mFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="mTo" /></div>
+                <div className="flex items-center gap-1.5"><Time day={day} field="lFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="lTo" /></div>
+                <div className="flex items-center gap-1.5"><Time day={day} field="aFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="aTo" /></div>
+                <input
+                  value={row.note}
+                  onChange={(e) => setRow(day, { note: e.target.value })}
+                  placeholder="napr. Poradňa"
+                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-[13px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Informačný text pod hodinami">
+        <Area label="Text" value={s.draft.hoursInfo} rows={2} onChange={(v) => s.setDraft({ ...s.draft, hoursInfo: v })} />
+      </AdminCard>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Texty webu ──────────────────────────────────────────────── */
+
+type TextsDraft = Pick<SiteContent,
+  "hero" | "about" | "trust" | "care" | "contact" | "footer" | "hoursSection" | "gallery" | "company" | "cookies">;
+
+export function TextyTab() {
+  const { content, patch } = useCms();
+  const s = useSection<TextsDraft>(
+    {
+      hero: content.hero, about: content.about, trust: content.trust,
+      care: content.care, contact: content.contact, footer: content.footer,
+      hoursSection: content.hoursSection, gallery: content.gallery, company: content.company, cookies: content.cookies,
+    },
+    (v) => patch(v),
+  );
+  const d = s.draft;
+  const set = (part: Partial<TextsDraft>) => s.setDraft({ ...d, ...part });
+  // fotky krokov ostanú, obnoví sa len štítok, nadpis a text každého kroku
+  const resetGaleria = () => set({
+    gallery: {
+      ...clone(DEFAULT_CONTENT.gallery),
+      enabled: d.gallery.enabled,
+      steps: d.gallery.steps.map((st, i) => {
+        const def = DEFAULT_CONTENT.gallery.steps[i];
+        return def ? { ...st, step: def.step, title: def.title, text: def.text } : st;
+      }),
+    },
+  });
+
+  return (
+    <div className="space-y-4">
+      <Group title="Úvodná sekcia (hero)" open onReset={() => set({ hero: clone(DEFAULT_CONTENT.hero) })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Štítok nad nadpisom" value={d.hero.badge} onChange={(v) => set({ hero: { ...d.hero, badge: v } })} />
+          <Field label="Zvýraznené slovo" value={d.hero.headingHighlight} onChange={(v) => set({ hero: { ...d.hero, headingHighlight: v } })} hint="Zobrazí sa so zlatým leskom" />
+          <Field label="Nadpis – 1. riadok" value={d.hero.headingLead} onChange={(v) => set({ hero: { ...d.hero, headingLead: v } })} />
+          <Field label="Nadpis – 3. riadok" value={d.hero.headingTail} onChange={(v) => set({ hero: { ...d.hero, headingTail: v } })} />
+        </div>
+        <Area label="Podnadpis" value={d.hero.subheading} rows={2} onChange={(v) => set({ hero: { ...d.hero, subheading: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Hlavné tlačidlo" value={d.hero.cta1} onChange={(v) => set({ hero: { ...d.hero, cta1: v } })} />
+          <Field label="Vedľajšie tlačidlo" value={d.hero.cta2} onChange={(v) => set({ hero: { ...d.hero, cta2: v } })} />
+        </div>
+      </Group>
+
+      <Group title="O ambulancii" onReset={() => set({ about: clone(DEFAULT_CONTENT.about) })}>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Field label="Nadpis – začiatok" value={d.about.headingLead} onChange={(v) => set({ about: { ...d.about, headingLead: v } })} />
+          <Field label="Zvýraznené slovo" value={d.about.headingHighlight} onChange={(v) => set({ about: { ...d.about, headingHighlight: v } })} />
+          <Field label="Nadpis – koniec" value={d.about.headingTail} onChange={(v) => set({ about: { ...d.about, headingTail: v } })} />
+        </div>
+        <Area label="Prvý odsek" value={d.about.p1} rows={4} onChange={(v) => set({ about: { ...d.about, p1: v } })} />
+        <Area label="Druhý odsek" value={d.about.p2} rows={3} onChange={(v) => set({ about: { ...d.about, p2: v } })} />
+        <div className="grid sm:grid-cols-3 gap-3">
+          {d.about.stats.map((st, i) => (
+            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
+              <Field label={`Číslo ${i + 1}`} value={st.number} onChange={(v) =>
+                set({ about: { ...d.about, stats: d.about.stats.map((x, xi) => xi === i ? { ...x, number: v } : x) } })} />
+              <Field label="Popis" value={st.label} onChange={(v) =>
+                set({ about: { ...d.about, stats: d.about.stats.map((x, xi) => xi === i ? { ...x, label: v } : x) } })} />
+            </div>
+          ))}
+        </div>
+      </Group>
+
+      <Group title="Prečo nám rodičia dôverujú" onReset={() => set({ trust: clone(DEFAULT_CONTENT.trust) })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Štítok" value={d.trust.eyebrow} onChange={(v) => set({ trust: { ...d.trust, eyebrow: v } })} />
+          <Field label="Nadpis" value={d.trust.heading} onChange={(v) => set({ trust: { ...d.trust, heading: v } })} />
+        </div>
+        {d.trust.pillars.map((p, i) => (
+          <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
+            <div className="grid sm:grid-cols-2 gap-2">
+              <Select label="Ikona" value={p.icon} onChange={(v) =>
+                set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, icon: v } : x) } })} options={ICON_OPTIONS} />
+              <Field label="Nadpis" value={p.title} onChange={(v) =>
+                set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
+            </div>
+            <Area label="Text" value={p.text} rows={2} onChange={(v) =>
+              set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
+          </div>
+        ))}
+      </Group>
+
+      <Group title="Starostlivosť (karty na úvode)" onReset={() => set({ care: clone(DEFAULT_CONTENT.care) })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Štítok" value={d.care.label} onChange={(v) => set({ care: { ...d.care, label: v } })} />
+          <Field label="Nadpis" value={d.care.heading} onChange={(v) => set({ care: { ...d.care, heading: v } })} />
+        </div>
+        <Area label="Podnadpis" value={d.care.subheading} rows={2} onChange={(v) => set({ care: { ...d.care, subheading: v } })} />
+        {d.care.areas.map((a, i) => (
+          <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
+            <div className="grid sm:grid-cols-2 gap-2">
+              <Select label="Ikona" value={a.icon} onChange={(v) =>
+                set({ care: { ...d.care, areas: d.care.areas.map((x, xi) => xi === i ? { ...x, icon: v } : x) } })} options={ICON_OPTIONS} />
+              <Field label="Nadpis" value={a.title} onChange={(v) =>
+                set({ care: { ...d.care, areas: d.care.areas.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
+            </div>
+            <Area label="Text" value={a.text} rows={2} onChange={(v) =>
+              set({ care: { ...d.care, areas: d.care.areas.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
+          </div>
+        ))}
+      </Group>
+
+      <Group title="Lišta so súhlasom (cookies)" onReset={() => set({ cookies: { ...clone(DEFAULT_CONTENT.cookies), enabled: d.cookies.enabled } })}>
+        <Toggle label="Zobrazovať lištu návštevníkom" checked={d.cookies.enabled}
+          hint="Po vypnutí sa mapa načíta rovno, bez pýtania sa. Vypínajte len po porade."
+          onChange={(v) => set({ cookies: { ...d.cookies, enabled: v } })} />
+        <Field label="Nadpis" value={d.cookies.title} onChange={(v) => set({ cookies: { ...d.cookies, title: v } })} />
+        <Area label="Text" rows={3} value={d.cookies.text} onChange={(v) => set({ cookies: { ...d.cookies, text: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Tlačidlo – prijať" value={d.cookies.acceptAll} onChange={(v) => set({ cookies: { ...d.cookies, acceptAll: v } })} />
+          <Field label="Tlačidlo – odmietnuť" value={d.cookies.rejectAll} onChange={(v) => set({ cookies: { ...d.cookies, rejectAll: v } })} />
+        </div>
+        <Area label="Nevyhnutné – popis" rows={2} value={d.cookies.necessaryText} onChange={(v) => set({ cookies: { ...d.cookies, necessaryText: v } })} />
+        <Area label="Mapa – popis" rows={2} value={d.cookies.mapText} onChange={(v) => set({ cookies: { ...d.cookies, mapText: v } })} />
+        <Field label="Zástupná plocha mapy – nadpis" value={d.cookies.mapBlockedTitle} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedTitle: v } })} />
+        <Area label="Zástupná plocha mapy – text" rows={2} value={d.cookies.mapBlockedText} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedText: v } })} />
+      </Group>
+
+      <Group title="Prevádzkovateľ (firemné údaje)">
+        <p className="text-[12.5px] text-ink-muted leading-relaxed">
+          Tieto údaje musí ambulancia zverejniť zo zákona. Zobrazujú sa
+          v sekcii Kontakt a v pätičke webu.
+        </p>
+        <Field label="Obchodné meno" value={d.company.name} onChange={(v) => set({ company: { ...d.company, name: v } })} />
+        <Field label="Popis (napr. držiteľ povolenia)" value={d.company.role} onChange={(v) => set({ company: { ...d.company, role: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Ulica a číslo" value={d.company.street} onChange={(v) => set({ company: { ...d.company, street: v } })} />
+          <Field label="PSČ a mesto" value={d.company.city} onChange={(v) => set({ company: { ...d.company, city: v } })} />
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Field label="IČO" value={d.company.ico} onChange={(v) => set({ company: { ...d.company, ico: v } })} />
+          <Field label="DIČ" value={d.company.dic} onChange={(v) => set({ company: { ...d.company, dic: v } })} />
+          <Field label="IČ DPH" value={d.company.icDph} onChange={(v) => set({ company: { ...d.company, icDph: v } })} />
+        </div>
+        <Field label="Poznámka k DPH" value={d.company.vatNote} onChange={(v) => set({ company: { ...d.company, vatNote: v } })} />
+        <Area label="Orgán dozoru" rows={2} value={d.company.supervisor} onChange={(v) => set({ company: { ...d.company, supervisor: v } })} />
+      </Group>
+
+      <Group title="Kontaktný formulár">
+        <Toggle
+          label="Zobraziť formulár na webe"
+          hint="Po vypnutí zostanú v kontakte len telefón, e-mail a mapa."
+          checked={d.contact.form.enabled}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, enabled: v } } })}
+        />
+        <Field label="Nadpis" value={d.contact.form.heading}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, heading: v } } })} />
+        <Area label="Úvodná veta" rows={2} value={d.contact.form.intro}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, intro: v } } })} />
+        <Area label="Upozornenie (žltý pásik nad formulárom)" rows={2} value={d.contact.form.warning}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, warning: v } } })} />
+        <Area
+          label="Témy na výber (každá na vlastnom riadku)"
+          rows={4}
+          value={d.contact.form.topics.join("\n")}
+          onChange={(v) => set({
+            contact: {
+              ...d.contact,
+              form: { ...d.contact.form, topics: v.split("\n").map((t) => t.trim()).filter(Boolean) },
+            },
+          })}
+        />
+        <Area label="Text súhlasu so spracovaním údajov" rows={2} value={d.contact.form.consent}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, consent: v } } })} />
+        <Field label="Nápis na tlačidle" value={d.contact.form.submit}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, submit: v } } })} />
+        <Field label="Po odoslaní – nadpis" value={d.contact.form.successTitle}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, successTitle: v } } })} />
+        <Area label="Po odoslaní – text" rows={2} value={d.contact.form.successText}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, successText: v } } })} />
+        <Field label="Potvrdzovací e-mail – predmet" value={d.contact.form.confirmSubject}
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, confirmSubject: v } } })} />
+        <Area
+          label="Potvrdzovací e-mail – text"
+          rows={5}
+          value={d.contact.form.confirmText}
+          hint="Príde odosielateľovi z adresy no-reply@. Zápis {meno} sa nahradí jeho menom; kópia jeho správy sa pripojí automaticky."
+          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, confirmText: v } } })} />
+      </Group>
+
+      <Group title="Sekcia „Otváracie hodiny“" onReset={() => set({ hoursSection: clone(DEFAULT_CONTENT.hoursSection) })}>
+        <Field label="Štítok nad nadpisom" value={d.hoursSection.label} onChange={(v) => set({ hoursSection: { ...d.hoursSection, label: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Nadpis" value={d.hoursSection.heading} onChange={(v) => set({ hoursSection: { ...d.hoursSection, heading: v } })} />
+          <Field label="Zvýraznená časť" value={d.hoursSection.highlight} onChange={(v) => set({ hoursSection: { ...d.hoursSection, highlight: v } })} />
+        </div>
+        <Area label="Úvodný text" rows={3} value={d.hoursSection.intro} onChange={(v) => set({ hoursSection: { ...d.hoursSection, intro: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Víkendový riadok – popis" value={d.hoursSection.weekendLabel} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendLabel: v } })} />
+          <Field label="Víkendový riadok – hodnota" value={d.hoursSection.weekendValue} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendValue: v } })} />
+        </div>
+      </Group>
+
+      <Group title="Galéria – prehliadka návštevy" onReset={resetGaleria}>
+        <Toggle label="Zobraziť galériu na webe" checked={d.gallery.enabled} onChange={(v) => set({ gallery: { ...d.gallery, enabled: v } })} />
+        <Field label="Štítok nad nadpisom" value={d.gallery.label} onChange={(v) => set({ gallery: { ...d.gallery, label: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Nadpis" value={d.gallery.heading} onChange={(v) => set({ gallery: { ...d.gallery, heading: v } })} />
+          <Field label="Zvýraznená časť" value={d.gallery.highlight} onChange={(v) => set({ gallery: { ...d.gallery, highlight: v } })} />
+        </div>
+        <Area label="Podnadpis" rows={2} value={d.gallery.subheading} onChange={(v) => set({ gallery: { ...d.gallery, subheading: v } })} />
+        {d.gallery.steps.map((st, i) => (
+          <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
+            <div className="grid sm:grid-cols-2 gap-2">
+              <Field label={`Krok ${i + 1} – štítok`} value={st.step} onChange={(v) =>
+                set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, step: v } : x) } })} />
+              <Field label="Nadpis kroku" value={st.title} onChange={(v) =>
+                set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
+            </div>
+            <Area label="Text kroku" rows={2} value={st.text} onChange={(v) =>
+              set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
+          </div>
+        ))}
+        <Field label="Poznámka pod krokmi" value={d.gallery.footnote} onChange={(v) => set({ gallery: { ...d.gallery, footnote: v } })} />
+      </Group>
+
+      <Group title="Pätička" onReset={() => set({ footer: clone(DEFAULT_CONTENT.footer) })}>
+        <Area label="Krátky popis ambulancie" value={d.footer.blurb} rows={2} onChange={(v) => set({ footer: { blurb: v } })} />
+      </Group>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Tím ─────────────────────────────────────────────────────── */
+
+export function TimTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.team, (v) => patch({ team: v }));
+  const t = s.draft;
+  const setMembers = (members: TeamMember[]) => s.setDraft({ ...t, members });
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Sekcia Náš tím" aside={
+        <ResetButton onClick={() => s.setDraft({ ...t, heading: DEFAULT_CONTENT.team.heading, subheading: DEFAULT_CONTENT.team.subheading })} />
+      }>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Nadpis" value={t.heading} onChange={(v) => s.setDraft({ ...t, heading: v })} />
+          <Field label="Podnadpis" value={t.subheading} onChange={(v) => s.setDraft({ ...t, subheading: v })} />
+        </div>
+      </AdminCard>
+
+      {t.members.map((m, i) => (
+        <ListItemCard
+          key={m.id}
+          onDelete={() => setMembers(t.members.filter((_, idx) => idx !== i))}
+          onUp={() => setMembers(moveItem(t.members, i, -1))}
+          onDown={() => setMembers(moveItem(t.members, i, 1))}
+          canUp={i > 0}
+          canDown={i < t.members.length - 1}
+        >
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Meno" value={m.name} onChange={(v) => setMembers(t.members.map((x, xi) => xi === i ? { ...x, name: v } : x))} />
+            <Field label="Pozícia" value={m.role} onChange={(v) => setMembers(t.members.map((x, xi) => xi === i ? { ...x, role: v } : x))} />
+            <Field label="Iniciály (na avatare)" value={m.initials} onChange={(v) => setMembers(t.members.map((x, xi) => xi === i ? { ...x, initials: v.slice(0, 3) } : x))} />
+            <Select
+              label="Farba avatara"
+              value={m.tone}
+              onChange={(v) => setMembers(t.members.map((x, xi) => xi === i ? { ...x, tone: v as TeamMember["tone"] } : x))}
+              options={TONE_OPTIONS}
+            />
+          </div>
+
+          <div className="pt-1">
+            <ImageField
+              label="Fotografia"
+              round
+              url={m.photo}
+              x={m.photoX ?? 50}
+              y={m.photoY ?? 50}
+              zoom={m.photoZoom ?? 1}
+              hint="Bez fotky sa zobrazia iniciály na farebnom podklade. Najlepšie vyzerá štvorcová fotka s tvárou v strede."
+              onChange={(v) => setMembers(t.members.map((x, xi) => xi === i ? {
+                ...x,
+                ...(v.url !== undefined ? { photo: v.url } : {}),
+                ...(v.x !== undefined ? { photoX: v.x } : {}),
+                ...(v.y !== undefined ? { photoY: v.y } : {}),
+                ...(v.zoom !== undefined ? { photoZoom: v.zoom } : {}),
+              } : x))}
+            />
+          </div>
+        </ListItemCard>
+      ))}
+
+      <AddButton
+        label="Pridať člena tímu"
+        onClick={() => setMembers([...t.members, { id: nextId(t.members), name: "Nový člen", role: "", initials: "NN", tone: "brand" }])}
+      />
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Kolektív ────────────────────────────────────────────────── */
+
+type KolektivDraft = { page: SiteContent["kolektiv"]; profiles: Record<string, TeamProfile | null> };
+
+export function KolektivTab() {
+  const { content, patch } = useCms();
+  const value: KolektivDraft = {
+    page: content.kolektiv,
+    profiles: Object.fromEntries(content.team.members.map((m) => [String(m.id), m.profile ?? null])),
+  };
+  // profily idú do aktuálneho tímu — mená, pozície, fotky a poradie členov ostanú
+  const s = useSection(value, (v) => patch({
+    kolektiv: v.page,
+    team: {
+      ...content.team,
+      members: content.team.members.map((m) => {
+        const p = v.profiles[String(m.id)];
+        if (p) return { ...m, profile: p };
+        // bez profilu kľúč profile vôbec nezostane
+        const { profile: _drop, ...rest } = m;
+        return rest;
+      }),
+    },
+  }));
+  const d = s.draft;
+  const setPage = (part: Partial<SiteContent["kolektiv"]>) => s.setDraft({ ...d, page: { ...d.page, ...part } });
+  const setProfile = (id: number, p: TeamProfile | null) =>
+    s.setDraft({ ...d, profiles: { ...d.profiles, [String(id)]: p } });
+  const updProfile = (id: number, part: Partial<TeamProfile>) => {
+    const p = d.profiles[String(id)];
+    if (p) setProfile(id, { ...p, ...part });
+  };
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Stránka Kolektív" aside={
+        <ResetButton onClick={() => s.setDraft({ ...d, page: clone(DEFAULT_CONTENT.kolektiv) })} />
+      }>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Malý nadpis (nad titulkom)" value={d.page.eyebrow} onChange={(v) => setPage({ eyebrow: v })} />
+          <Field label="Nadpis" value={d.page.title} onChange={(v) => setPage({ title: v })} />
+          <Field
+            label="Text odkazu z úvodu"
+            value={d.page.moreLabel}
+            hint="Zobrazí sa pod členom tímu, ktorý má profil."
+            onChange={(v) => setPage({ moreLabel: v })}
+          />
+          <Area label="Podnadpis" rows={2} value={d.page.subtitle} className="sm:col-span-2" onChange={(v) => setPage({ subtitle: v })} />
+        </div>
+        <p className="text-[12px] text-ink-muted mt-3">Členov tímu pridávate, mažete a zoraďujete v záložke Náš tím. Tu k nim dopĺňate profil.</p>
+      </AdminCard>
+
+      {content.team.members.map((m) => {
+        const p = d.profiles[String(m.id)];
+        const milestones = p?.milestones ?? [];
+        const preset = DEFAULT_CONTENT.team.members.find((x) => x.id === m.id && x.name === m.name)?.profile;
+        return (
+          <AdminCard
+            key={m.id}
+            title={m.name || "Bez mena"}
+            aside={<span className="text-[12px] text-ink-muted">{m.role}</span>}
+          >
+            {!p ? (
+              <div className="space-y-3">
+                <p className="text-[13px] text-ink-light leading-relaxed">
+                  Tento člen zatiaľ nemá profil – na stránke Kolektív sa ukáže len s menom a pozíciou.
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    onClick={() => setProfile(m.id, { enabled: true, intro: "", bio: "", milestones: [] })}
+                    className="btn btn-brand px-5 py-2 text-[13px]"
+                  >
+                    Vytvoriť profil
+                  </button>
+                  {preset && (
+                    <button
+                      onClick={() => setProfile(m.id, JSON.parse(JSON.stringify(preset)))}
+                      className="btn btn-ghost px-5 py-2 text-[13px]"
+                    >
+                      Doplniť pripravený text
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <Toggle
+                  label="Zobraziť profil na webe"
+                  hint="Vypnutý profil ostane uložený, na webe sa člen ukáže len s menom a pozíciou."
+                  checked={p.enabled}
+                  onChange={(v) => updProfile(m.id, { enabled: v })}
+                />
+
+                <ImageField
+                  label="Fotografia na profil"
+                  url={p.photo}
+                  x={p.photoX ?? 50}
+                  y={p.photoY ?? 50}
+                  zoom={p.photoZoom ?? 1}
+                  hint="Nepovinné. Bez nej sa použije fotka z Náš tím. Najlepšie vyzerá fotka na výšku."
+                  onChange={(v) => updProfile(m.id, {
+                    ...(v.url !== undefined ? { photo: v.url } : {}),
+                    ...(v.x !== undefined ? { photoX: v.x } : {}),
+                    ...(v.y !== undefined ? { photoY: v.y } : {}),
+                    ...(v.zoom !== undefined ? { photoZoom: v.zoom } : {}),
+                  })}
+                />
+
+                <Area
+                  label="Krátky úvod"
+                  rows={2}
+                  value={p.intro ?? ""}
+                  hint="1–2 vety, zobrazia sa zvýraznene nad míľnikmi."
+                  onChange={(v) => updProfile(m.id, { intro: v })}
+                />
+                <Area
+                  label="Text"
+                  rows={10}
+                  value={p.bio ?? ""}
+                  hint="Obyčajný text. Prázdny riadok = nový odsek."
+                  onChange={(v) => updProfile(m.id, { bio: v })}
+                />
+
+                <p className="text-[12px] font-bold text-ink-light mt-2">Míľniky</p>
+                {milestones.map((ms, i) => (
+                  <ListItemCard
+                    key={ms.id}
+                    onDelete={() => updProfile(m.id, { milestones: milestones.filter((_, idx) => idx !== i) })}
+                    onUp={() => updProfile(m.id, { milestones: moveItem(milestones, i, -1) })}
+                    onDown={() => updProfile(m.id, { milestones: moveItem(milestones, i, 1) })}
+                    canUp={i > 0}
+                    canDown={i < milestones.length - 1}
+                  >
+                    <div className="grid sm:grid-cols-[160px_1fr] gap-3">
+                      <Field
+                        label="Obdobie"
+                        placeholder="napr. 1996, od 2006, dodnes"
+                        value={ms.period ?? ""}
+                        onChange={(v) => updProfile(m.id, { milestones: milestones.map((x, xi) => xi === i ? { ...x, period: v } : x) })}
+                      />
+                      <Field
+                        label="Text"
+                        value={ms.text ?? ""}
+                        onChange={(v) => updProfile(m.id, { milestones: milestones.map((x, xi) => xi === i ? { ...x, text: v } : x) })}
+                      />
+                    </div>
+                  </ListItemCard>
+                ))}
+                <AddButton
+                  label="Pridať míľnik"
+                  onClick={() => updProfile(m.id, { milestones: [...milestones, { id: nextId(milestones), period: "", text: "" }] })}
+                />
+
+                <button
+                  onClick={() => setProfile(m.id, null)}
+                  className="text-[13px] font-semibold text-ink-muted hover:text-red-600 transition"
+                >
+                  Odstrániť profil
+                </button>
+              </div>
+            )}
+          </AdminCard>
+        );
+      })}
+
+      {content.team.members.length === 0 && (
+        <AdminCard>
+          <p className="text-[13px] text-ink-light">V záložke Náš tím zatiaľ nie je žiadny člen.</p>
+        </AdminCard>
+      )}
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── FAQ ─────────────────────────────────────────────────────── */
+
+export function FaqTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.faq, (v) => patch({ faq: v }));
+  const list = s.draft;
+  const setList = (v: Faq[]) => s.setDraft(v);
+
+  return (
+    <div className="space-y-4">
+      {list.map((f, i) => (
+        <ListItemCard
+          key={f.id}
+          onDelete={() => setList(list.filter((_, idx) => idx !== i))}
+          onUp={() => setList(moveItem(list, i, -1))}
+          onDown={() => setList(moveItem(list, i, 1))}
+          canUp={i > 0}
+          canDown={i < list.length - 1}
+        >
+          <Field label={`Otázka ${i + 1}`} value={f.question} onChange={(v) => setList(list.map((x, xi) => xi === i ? { ...x, question: v } : x))} />
+          <Area label="Odpoveď" value={f.answer} rows={3} onChange={(v) => setList(list.map((x, xi) => xi === i ? { ...x, answer: v } : x))} />
+        </ListItemCard>
+      ))}
+
+      <AddButton label="Pridať otázku" onClick={() => setList([...list, { id: nextId(list), question: "Nová otázka?", answer: "" }])} />
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Cenník ──────────────────────────────────────────────────── */
+
+/**
+ * Cenník je v obsahu PLOCHÝ zoznam výkonov; kategória je len text pri každom
+ * z nich. Na webe sa podľa nej zoskupujú, takže rovnako to musí vyzerať aj tu.
+ *
+ * Predtým tu boli všetky výkony pod sebou naraz a pri dvadsiatich položkách
+ * sa v tom nedalo vyznať. Teraz sú kategórie zabalené a otvára sa vždy len tá,
+ * v ktorej sa práve pracuje.
+ *
+ * Prevod tam a späť robia dve funkcie nižšie. Vďaka nim je každá operácia
+ * (premenovať, presunúť, zmazať) obyčajná úprava poľa skupín — nie počítanie
+ * indexov v plochom zozname, kde sa dá ľahko pomýliť.
+ */
+type Skupina = { nazov: string; polozky: Service[] };
+
+function naSkupiny(list: Service[]): Skupina[] {
+  const out: Skupina[] = [];
+  for (const sv of list) {
+    const nazov = sv.category || "Ostatné";
+    let sk = out.find((x) => x.nazov === nazov);
+    if (!sk) { sk = { nazov, polozky: [] }; out.push(sk); }
+    sk.polozky.push(sv);
+  }
+  return out;
+}
+
+/** Späť na plochý zoznam. Názov skupiny sa prepíše do každej jej položky. */
+function zoSkupin(skupiny: Skupina[]): Service[] {
+  return skupiny.flatMap((g) => g.polozky.map((sv) => ({ ...sv, category: g.nazov })));
+}
+
+function Kategoria({
+  skupina, prva, posledna, otvorena, onPrepni, onZmena, onPresun, onZmaz, dalsieId,
+}: {
+  skupina: Skupina;
+  prva: boolean;
+  posledna: boolean;
+  otvorena: boolean;
+  onPrepni: () => void;
+  onZmena: (v: Skupina) => void;
+  onPresun: (delta: number) => void;
+  onZmaz: () => void;
+  dalsieId: () => number;
+}) {
+  const { nazov, polozky } = skupina;
+  const setPolozky = (v: Service[]) => onZmena({ ...skupina, polozky: v });
+  const uprav = (i: number, part: Partial<Service>) =>
+    setPolozky(polozky.map((x, xi) => (xi === i ? { ...x, ...part } : x)));
+
+  return (
+    <div className="rounded-2xl border border-line bg-white shadow-soft overflow-hidden">
+      <div className={cn("flex items-center gap-2 px-4 sm:px-5 py-3.5", otvorena && "border-b border-line bg-cream/60")}>
+        <button
+          onClick={onPrepni}
+          aria-expanded={otvorena}
+          className="flex-1 min-w-0 flex items-center gap-3 text-left group"
+        >
+          <span className={cn(
+            "text-ink-muted text-xs transition-transform flex-shrink-0",
+            otvorena && "rotate-180",
+          )}>▾</span>
+          <span className="min-w-0">
+            <span className="block font-heading font-extrabold text-ink text-[14.5px] truncate group-hover:text-brand-700 transition-colors">
+              {nazov}
+            </span>
+            <span className="block text-[12px] text-ink-muted">
+              {polozky.length} {polozky.length === 1 ? "položka" : polozky.length < 5 ? "položky" : "položiek"}
+            </span>
+          </span>
+        </button>
+
+        <div className="flex items-center gap-0.5 flex-shrink-0">
+          <button onClick={() => onPresun(-1)} disabled={prva} aria-label={`Posunúť kategóriu ${nazov} vyššie`}
+            className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
+            <ChevronUp size={16} />
+          </button>
+          <button onClick={() => onPresun(1)} disabled={posledna} aria-label={`Posunúť kategóriu ${nazov} nižšie`}
+            className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
+            <ChevronDown size={16} />
+          </button>
+          <button onClick={onZmaz} aria-label={`Odstrániť kategóriu ${nazov}`}
+            className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-red-600 hover:bg-red-50 transition">
+            <Trash2 size={15} />
+          </button>
+        </div>
+      </div>
+
+      {otvorena && (
+        <div className="p-4 sm:p-5 space-y-3">
+          <Field
+            label="Názov kategórie"
+            value={nazov}
+            onChange={(v) => onZmena({ ...skupina, nazov: v })}
+            hint="Premenovanie sa prepíše do všetkých výkonov v tejto kategórii."
+          />
+
+          {polozky.map((sv, i) => (
+            <ListItemCard
+              key={sv.id}
+              onDelete={() => setPolozky(polozky.filter((_, xi) => xi !== i))}
+              onUp={() => setPolozky(moveItem(polozky, i, -1))}
+              onDown={() => setPolozky(moveItem(polozky, i, 1))}
+              canUp={i > 0}
+              canDown={i < polozky.length - 1}
+            >
+              <div className="grid sm:grid-cols-[1fr_150px] gap-3">
+                <Field label="Názov výkonu" value={sv.name} onChange={(v) => uprav(i, { name: v })} />
+                <Field label="Cena (€)" type="number" value={String(sv.price)}
+                  onChange={(v) => uprav(i, { price: parseFloat(v.replace(",", ".")) || 0 })}
+                  hint="0 = podľa dohody" />
+              </div>
+              <Area label="Popis (voliteľný)" value={sv.description} rows={2}
+                onChange={(v) => uprav(i, { description: v })} />
+            </ListItemCard>
+          ))}
+
+          <AddButton
+            label={`Pridať výkon do „${nazov}“`}
+            onClick={() => setPolozky([...polozky, {
+              id: dalsieId(), name: "Nový výkon", category: nazov, price: 0, unit: "€", description: "",
+            }])}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function CennikTab() {
+  const { content, patch } = useCms();
+  const s = useSection(
+    { services: content.services, servicesNote: content.servicesNote },
+    (v) => patch(v),
+  );
+  const list = s.draft.services;
+  const setList = (services: Service[]) => s.setDraft({ ...s.draft, services });
+
+  const skupiny = naSkupiny(list);
+  /*
+   * Otvorená je vždy najviac jedna kategória. Pri viacerých naraz by sa
+   * vrátil presne ten neprehľadný zoznam, kvôli ktorému toto vzniklo.
+   */
+  const [otvorena, setOtvorena] = useState<string | null>(null);
+
+  // Nové číslo sa musí brať z CELÉHO cenníka, nie z jednej kategórie —
+  // inak by dva výkony v rôznych kategóriách dostali rovnaké id.
+  const dalsieId = () => nextId(list);
+
+  const setSkupiny = (v: Skupina[]) => setList(zoSkupin(v));
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Cenník samoplatných výkonov">
+        <p className="text-[13px] text-ink-light leading-relaxed">
+          Výkony sú zoradené do kategórií – rovnako, ako ich uvidí rodič na stránke
+          Cenník. Kliknutím na kategóriu ju otvoríte a doplníte do nej výkon.
+          Cena <strong>0</strong> sa zobrazí ako „podľa dohody“, popis je voliteľný
+          (položky s popisom sú na webe rozklikávacie).
+        </p>
+      </AdminCard>
+
+      {skupiny.length === 0 && (
+        <p className="text-[13.5px] text-ink-muted text-center py-6">
+          Cenník je zatiaľ prázdny. Začnite pridaním kategórie.
+        </p>
+      )}
+
+      {skupiny.map((g, i) => (
+        <Kategoria
+          key={g.nazov + i}
+          skupina={g}
+          prva={i === 0}
+          posledna={i === skupiny.length - 1}
+          otvorena={otvorena === g.nazov}
+          dalsieId={dalsieId}
+          onPrepni={() => setOtvorena(otvorena === g.nazov ? null : g.nazov)}
+          onZmena={(v) => {
+            // Pri premenovaní musí otvorená zostať tá istá kategória,
+            // inak by sa po prvom písmene zabalila.
+            if (v.nazov !== g.nazov && otvorena === g.nazov) setOtvorena(v.nazov);
+            setSkupiny(skupiny.map((x, xi) => (xi === i ? v : x)));
+          }}
+          onPresun={(delta) => setSkupiny(moveItem(skupiny, i, delta))}
+          onZmaz={() => {
+            if (window.confirm(
+              `Naozaj odstrániť kategóriu „${g.nazov}“ aj s ${g.polozky.length} výkonmi?`,
+            )) {
+              setSkupiny(skupiny.filter((_, xi) => xi !== i));
+              setOtvorena(null);
+            }
+          }}
+        />
+      ))}
+
+      {/*
+        Kategória vzniká rovno s jedným výkonom. Prázdna by sa po uložení
+        stratila — v obsahu totiž existuje len ako údaj pri výkone.
+      */}
+      <AddButton
+        label="Pridať kategóriu"
+        onClick={() => {
+          const zaklad = "Nová kategória";
+          let nazov = zaklad;
+          let n = 2;
+          while (skupiny.some((g) => g.nazov === nazov)) nazov = `${zaklad} ${n++}`;
+          setSkupiny([...skupiny, {
+            nazov,
+            polozky: [{ id: dalsieId(), name: "Nový výkon", category: nazov, price: 0, unit: "€", description: "" }],
+          }]);
+          setOtvorena(nazov);
+        }}
+      />
+
+      <AdminCard title="Poznámka o platbe">
+        <Area label="Text" value={s.draft.servicesNote} rows={2} onChange={(v) => s.setDraft({ ...s.draft, servicesNote: v })} />
+      </AdminCard>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Stránky pre rodičov ─────────────────────────────────────── */
+
+function ArticlesEditor({
+  articles, onChange,
+}: {
+  articles: Article[];
+  onChange: (v: Article[]) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {articles.map((a, i) => (
+        <ListItemCard
+          key={a.id}
+          onDelete={() => onChange(articles.filter((_, idx) => idx !== i))}
+          onUp={() => onChange(moveItem(articles, i, -1))}
+          onDown={() => onChange(moveItem(articles, i, 1))}
+          canUp={i > 0}
+          canDown={i < articles.length - 1}
+        >
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Nadpis" value={a.title} onChange={(v) => onChange(articles.map((x, xi) => xi === i ? { ...x, title: v } : x))} />
+            <Select label="Ikona" value={a.icon} onChange={(v) => onChange(articles.map((x, xi) => xi === i ? { ...x, icon: v } : x))} options={ICON_OPTIONS} />
+          </div>
+          <Field label="Krátky popis (perex)" value={a.perex} onChange={(v) => onChange(articles.map((x, xi) => xi === i ? { ...x, perex: v } : x))} />
+          <Area label="Obsah článku" value={a.body} rows={5} onChange={(v) => onChange(articles.map((x, xi) => xi === i ? { ...x, body: v } : x))} hint="Odseky oddeľte prázdnym riadkom. Odrážky začnite znakom •" />
+        </ListItemCard>
+      ))}
+      <AddButton label="Pridať článok" onClick={() => onChange([...articles, { id: nextId(articles), icon: "info", title: "Nový článok", perex: "", body: "" }])} />
+    </div>
+  );
+}
+
+export function StrankyTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.pages, (v) => patch({ pages: v }));
+  const p = s.draft;
+
+  return (
+    <div className="space-y-4">
+      <AdminCard>
+        <p className="text-[13px] text-ink-light leading-relaxed">
+          Každú stránku sa dá vypnúť. Vypnutá zmizne z menu, z pätičky
+          <strong> aj z adresy</strong> – kto si ju má v záložkách, uvidí
+          stránku „nenašlo sa“. Texty zostanú uložené a po zapnutí sa vrátia.
+        </p>
+      </AdminCard>
+
+      <Group title={`Stránka: Služby${p.sluzby.enabled === false ? " · vypnutá" : ""}`} open>
+        <Toggle
+          label="Zobraziť stránku na webe"
+          checked={p.sluzby.enabled !== false}
+          onChange={(v) => s.setDraft({ ...p, sluzby: { ...p.sluzby, enabled: v } })}
+        />
+        <Area label="Úvodný text" value={p.sluzby.intro} rows={2} onChange={(v) => s.setDraft({ ...p, sluzby: { ...p.sluzby, intro: v } })} />
+        <div className="space-y-3">
+          {p.sluzby.items.map((item, i) => (
+            <ListItemCard
+              key={i}
+              onDelete={() => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: p.sluzby.items.filter((_, xi) => xi !== i) } })}
+              onUp={() => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: moveItem(p.sluzby.items, i, -1) } })}
+              onDown={() => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: moveItem(p.sluzby.items, i, 1) } })}
+              canUp={i > 0}
+              canDown={i < p.sluzby.items.length - 1}
+            >
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Field label="Nadpis" value={item.title} onChange={(v) => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: p.sluzby.items.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
+                <Select label="Ikona" value={item.icon} onChange={(v) => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: p.sluzby.items.map((x, xi) => xi === i ? { ...x, icon: v } : x) } })} options={ICON_OPTIONS} />
+              </div>
+              <Area label="Text" value={item.text} rows={3} onChange={(v) => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: p.sluzby.items.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
+            </ListItemCard>
+          ))}
+          <AddButton label="Pridať službu" onClick={() => s.setDraft({ ...p, sluzby: { ...p.sluzby, items: [...p.sluzby.items, { icon: "stethoscope", title: "Nová služba", text: "" }] } })} />
+        </div>
+      </Group>
+
+      <Group title={`Stránka: Poradenstvo${p.poradenstvo.enabled === false ? " · vypnutá" : ""}`}>
+        <Toggle
+          label="Zobraziť stránku na webe"
+          checked={p.poradenstvo.enabled !== false}
+          onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, enabled: v } })}
+        />
+        <Area label="Úvodný text" value={p.poradenstvo.intro} rows={2} onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, intro: v } })} />
+        <ArticlesEditor articles={p.poradenstvo.articles} onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, articles: v } })} />
+      </Group>
+
+      <Group title={`Stránka: Návody & Rady${p.navody.enabled === false ? " · vypnutá" : ""}`}>
+        <Toggle
+          label="Zobraziť stránku na webe"
+          checked={p.navody.enabled !== false}
+          onChange={(v) => s.setDraft({ ...p, navody: { ...p.navody, enabled: v } })}
+        />
+        <Area label="Úvodný text" value={p.navody.intro} rows={2} onChange={(v) => s.setDraft({ ...p, navody: { ...p.navody, intro: v } })} />
+        <ArticlesEditor articles={p.navody.articles} onChange={(v) => s.setDraft({ ...p, navody: { ...p.navody, articles: v } })} />
+      </Group>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Kontakt ─────────────────────────────────────────────────── */
+
+export function KontaktTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.clinic, (v) => patch({ clinic: v }));
+  const c = s.draft;
+  const set = (part: Partial<typeof c>) => s.setDraft({ ...c, ...part });
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Základné údaje">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Meno lekára" value={c.doctor} onChange={(v) => set({ doctor: v })} />
+          <Field label="Podtitul (typ ambulancie)" value={c.tagline} onChange={(v) => set({ tagline: v })} />
+          <Field label="Telefón" value={c.phone} onChange={(v) => set({ phone: v })} />
+          <Field label="E-mail" type="email" value={c.email} onChange={(v) => set({ email: v })} />
+          <Field label="Ulica a číslo" value={c.address1} onChange={(v) => set({ address1: v })} />
+          <Field label="PSČ a mesto" value={c.address2} onChange={(v) => set({ address2: v })} />
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Odkazy">
+        <div className="space-y-3">
+          <Field label="Objednávanie (eCasenka URL)" value={c.bookingUrl} onChange={(v) => set({ bookingUrl: v })} />
+          <Area label="Google Maps – adresa mapy" value={c.mapUrl} rows={3} onChange={(v) => set({ mapUrl: v })}
+            hint="Bodku určujú súradnice v odkaze (48.5595187,18.1764293). Presnejšie ako adresa – tú si Google kladie o pár desiatok metrov vedľa. Nové súradnice získate kliknutím pravým tlačidlom na mieste v Google Maps." />
+          <Field label="Text copyright v pätičke" value={c.copyright} onChange={(v) => set({ copyright: v })}
+            hint="Napíšte {rok} tam, kde má byť rok – doplní sa sám a nebude treba nič meniť." />
+        </div>
+      </AdminCard>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Galéria ─────────────────────────────────────────────────── */
+
+/**
+ * Prehliadka ambulancie.
+ *
+ * Bez nahratej fotky sa pri kroku zobrazí kreslená scéna — tie sú štyri
+ * a priraďujú sa podľa poradia. Piaty a ďalší krok teda fotku potrebuje,
+ * inak by nemal čo ukázať; hovorí to aj popiska pri poli.
+ */
+export function GaleriaTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.gallery, (v) => patch({ gallery: v }));
+  const g = s.draft;
+  const setSteps = (steps: SiteContent["gallery"]["steps"]) => s.setDraft({ ...g, steps });
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Sekcia Prehliadka">
+        <Toggle
+          label="Zobraziť sekciu na webe"
+          checked={g.enabled}
+          onChange={(v) => s.setDraft({ ...g, enabled: v })}
+        />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Menovka nad nadpisom" value={g.label} onChange={(v) => s.setDraft({ ...g, label: v })} />
+          <Field label="Nadpis" value={g.heading} onChange={(v) => s.setDraft({ ...g, heading: v })} />
+          <Field label="Zvýraznená časť nadpisu" value={g.highlight} onChange={(v) => s.setDraft({ ...g, highlight: v })} />
+        </div>
+        <Area label="Podnadpis" value={g.subheading} rows={2} onChange={(v) => s.setDraft({ ...g, subheading: v })} />
+        <Area label="Poznámka pod galériou" value={g.footnote} rows={2} onChange={(v) => s.setDraft({ ...g, footnote: v })}
+          hint="Kým sú v galérii kreslené scény, patrí sem, že nejde o fotografie ambulancie. Po nahratí vlastných fotiek to už neplatí." />
+      </AdminCard>
+
+      {g.steps.map((k, i) => (
+        <ListItemCard
+          key={k.id ?? i}
+          onDelete={() => setSteps(g.steps.filter((_, idx) => idx !== i))}
+          onUp={() => setSteps(moveItem(g.steps, i, -1))}
+          onDown={() => setSteps(moveItem(g.steps, i, 1))}
+          canUp={i > 0}
+          canDown={i < g.steps.length - 1}
+        >
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Krátky názov (na záložke)" value={k.step}
+              onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? { ...x, step: v } : x))} />
+            <Field label="Nadpis" value={k.title}
+              onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? { ...x, title: v } : x))} />
+          </div>
+          <Area label="Text" value={k.text} rows={2}
+            onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? { ...x, text: v } : x))} />
+          <ImageField
+            label="Fotografia"
+            url={k.image}
+            x={k.imageX ?? 50}
+            y={k.imageY ?? 50}
+            hint={i < 4
+              ? "Bez fotky sa zobrazí kreslená scéna."
+              : "Tento krok kreslenú scénu nemá – bez fotky ostane prázdny."}
+            onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? {
+              ...x,
+              ...(v.url !== undefined ? { image: v.url } : {}),
+              ...(v.x !== undefined ? { imageX: v.x } : {}),
+              ...(v.y !== undefined ? { imageY: v.y } : {}),
+            } : x))}
+          />
+        </ListItemCard>
+      ))}
+
+      <AddButton
+        label="Pridať krok do galérie"
+        onClick={() => setSteps([...g.steps, {
+          id: nextId(g.steps), step: "Nový krok", title: "Nadpis", text: "",
+        }])}
+      />
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
+/* ─── Sekcie webu ─────────────────────────────────────────────── */
+
+type SekcieDraft = { uvod: Record<UvodKluc, boolean>; stranky: Record<SekciaKluc, boolean> };
+
+/**
+ * Zapnutie sekcií úvodu a stránok na jednom mieste.
+ *
+ * Prehliadka, Služby, Poradenstvo, Návody a Články zapisujú tie isté polia
+ * ako ich vlastné záložky, preto sa zápis berie z aktuálneho obsahu.
+ */
+export function SekcieTab() {
+  const { content, patch } = useCms();
+  const value: SekcieDraft = {
+    uvod: Object.fromEntries(
+      UVOD_SEKCIE.filter((x) => x.kluc).map((x) => [x.kluc, uvodZapnuta(content, x.kluc!)]),
+    ) as Record<UvodKluc, boolean>,
+    stranky: Object.fromEntries(STRANKY.map((x) => [x.kluc, sekciaZapnuta(content, x.kluc)])) as Record<SekciaKluc, boolean>,
+  };
+  const s = useSection(value, (v) => {
+    // Zapisuje sa len to, čo sa zmenilo – koncept má držať len upravené časti (pozri patch v store.tsx).
+    // Prehliadka sa riadi gallery.enabled, nie sekcie.uvod
+    const { galeria, ...uvod } = v.uvod;
+    const p = v.stranky;
+    const zmena: Partial<SiteContent> = {
+      sekcie: { uvod, stranky: { onas: p.onas, kolektiv: p.kolektiv, cennik: p.cennik } },
+    };
+    if (galeria !== value.uvod.galeria) zmena.gallery = { ...content.gallery, enabled: galeria };
+    if (p.sluzby !== value.stranky.sluzby || p.poradenstvo !== value.stranky.poradenstvo || p.navody !== value.stranky.navody) {
+      zmena.pages = {
+        ...content.pages,
+        sluzby: { ...content.pages.sluzby, enabled: p.sluzby },
+        poradenstvo: { ...content.pages.poradenstvo, enabled: p.poradenstvo },
+        navody: { ...content.pages.navody, enabled: p.navody },
+      };
+    }
+    if (p.blog !== value.stranky.blog) zmena.blog = { ...content.blog, enabled: p.blog };
+    patch(zmena);
+  });
+  const d = s.draft;
+  const setUvod = (kluc: UvodKluc, on: boolean) => s.setDraft({ ...d, uvod: { ...d.uvod, [kluc]: on } });
+  const setStranky = (kluc: SekciaKluc, on: boolean) => s.setDraft({ ...d, stranky: { ...d.stranky, [kluc]: on } });
+
+  return (
+    <div className="space-y-4">
+      <AdminCard title="Sekcie úvodnej stránky">
+        <div className="divide-y divide-line">
+          {UVOD_SEKCIE.map((x) => (
+            <div key={x.label} className="py-2.5">
+              {x.kluc ? (
+                <Toggle label={x.label} hint={x.hint} checked={d.uvod[x.kluc]} onChange={(on) => setUvod(x.kluc, on)} />
+              ) : (
+                <>
+                  <div className="flex items-center gap-3 py-1">
+                    <Lock size={15} className="text-ink-muted" />
+                    <span className="text-[13.5px] font-semibold text-ink">{x.label}</span>
+                    <span className="ml-auto text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">vždy zobrazené</span>
+                  </div>
+                  <p className="text-[11px] text-ink-muted">{x.hint}</p>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </AdminCard>
+
+      <AdminCard title="Stránky">
+        <div className="divide-y divide-line">
+          {STRANKY.map((x) => (
+            <div key={x.kluc} className="py-2.5">
+              <Toggle label={x.label} hint={x.to} checked={d.stranky[x.kluc]} onChange={(on) => setStranky(x.kluc, on)} />
+            </div>
+          ))}
+        </div>
+      </AdminCard>
+
+      <p className="text-[12px] text-ink-muted">Vypnutá sekcia alebo stránka zmizne z webu, z menu aj z pätičky. Obsah ostane uložený – po zapnutí sa vráti.</p>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}

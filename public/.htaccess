@@ -1,0 +1,126 @@
+# ─────────────────────────────────────────────────────────────────────────
+#  Detská ambulancia — nastavenie webservera (Apache / LiteSpeed)
+#
+#  ⚠ TENTO súbor patrí do KOREŇA webu (/web), vedľa index.html.
+#    Je to ten POVOĽUJÚCI — prepisuje adresy, aby fungovali podstránky.
+#
+#    NEZAMIEŇAŤ s /web/pedia-data/.htaccess. Ten je ZAKAZUJÚCI
+#    („Require all denied“) a chráni heslá. Keby sa dostal sem do koreňa,
+#    celý web by vracal 403 a nešlo by vôbec nič.
+#
+#    Na serveri musia byť OBA, každý vo svojom priečinku.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Značka pre diagnostiku.php — podľa nej pozná, či server tento súbor číta.
+<IfModule mod_env.c>
+    SetEnv PEDIA_HTACCESS 1
+</IfModule>
+
+# Bez tohto by priame otvorenie /cennik alebo obnovenie stránky (F5)
+# skončilo chybou 404 — také súbory na serveri neexistujú, sú to len
+# adresy, ktoré si rieši aplikácia v prehliadači.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Dátový priečinok je NEDOSTUPNÝ. Toto pravidlo je zámerne úplne prvé,
+    # ešte pred presmerovaním na HTTPS — sú tam hashe hesiel, kľúče k 2FA,
+    # relácie a záznamy. Priečinok má aj vlastný .htaccess a súbory v ňom
+    # sa začínajú `<?php exit;`; toto je tretia vrstva tej istej ochrany.
+    RewriteRule ^pedia-data(/|$) - [F,L]
+
+    # Presmerovanie na HTTPS. Ak beží web za proxy (napr. Cloudflare),
+    # zaberie druhá podmienka.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # ── REŽIM ÚDRŽBY ────────────────────────────────────────────────────
+    # Pravidlo je zámerne PRED prepustením existujúcich súborov. Keby bolo
+    # za ním, adresa „/“ by sa trafila do priečinka, server by sám poslal
+    # index.html a návštevník by uvidel bežný web napriek zapnutej údržbe.
+    #
+    # Spúšťa ho iba prítomnosť súboru rezim-udrzby.php v koreni webu —
+    # ten vzniká a mizne publikovaním z administrácie.
+    #
+    # Statické súbory (assets, písma, obrázky, content.json) prechádzajú:
+    # potrebuje ich samotný oznam aj administrácia, ktorá musí zostať
+    # dostupná, inak by sa režim nedal vypnúť. O tom, kto uvidí web a kto
+    # oznam, rozhoduje udrzba.php.
+    RewriteCond %{DOCUMENT_ROOT}/rezim-udrzby.php -f
+    RewriteCond %{REQUEST_URI} !^/api/
+    RewriteCond %{REQUEST_URI} !^/udrzba\.php$
+    RewriteCond %{REQUEST_URI} !\.(css|js|mjs|map|woff2?|ttf|svg|png|jpe?g|webp|gif|ico|json|txt|xml)$
+    RewriteRule ^ /udrzba.php [L]
+
+    # API a existujúce súbory necháme tak, ako sú.
+    RewriteCond %{REQUEST_URI} ^/api/ [OR]
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Všetko ostatné obslúži aplikácia.
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# Núdzové riešenie, keby na hostingu chýbal mod_rewrite: nenájdenú adresu
+# obslúži rovnako aplikácia. Stránka sa načíta a sama rozhodne, či ide
+# o platnú adresu alebo o svoju stránku „nenašlo sa“.
+ErrorDocument 404 /index.html
+
+# ── Bezpečnostné hlavičky ────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+
+    # Obsah sa mení publikovaním, preto sa nesmie kešovať.
+    <FilesMatch "content\.json$">
+        Header set Cache-Control "no-store, must-revalidate"
+    </FilesMatch>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# Súbory v assets/ majú v názve odtlačok obsahu, takže sa dajú kešovať natrvalo.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    # Písma sa nemenia — nech ich prehliadač drží čo najdlhšie.
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Nahraté obrázky (media/) sú zámerne verejné — zobrazuje ich stránka.
+# Nemenia sa, tak nech ich prehliadač drží dlho.
+<IfModule mod_expires.c>
+    <FilesMatch "^[0-9a-f]{16}\.(jpg|png|webp|gif)$">
+        ExpiresDefault "access plus 6 months"
+    </FilesMatch>
+</IfModule>
+
+# ── Čo sa nesmie stiahnuť ────────────────────────────────────────────────
+# Zoznam podľa názvu súboru — platí kdekoľvek v strome.
+<FilesMatch "^(config\.php|config\.sample\.php|users\.php|users\.json|users\.txt|\.htaccess|\.env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Žiadne výpisy obsahu priečinkov.
+Options -Indexes
