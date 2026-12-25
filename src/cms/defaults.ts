@@ -100,8 +100,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     p2: "Doktorka Mihalíková tu ordinuje od roku 2006 a raz týždenne pôsobí aj na detskom a novorodeneckom oddelení.",
     stats: [
       { number: "15+", label: "rokov skúseností" },
-      { number: "500+", label: "spokojných pacientov" },
-      { number: "5", label: "dní v týždni" },
+      { number: "2540", label: "spokojných pacientov" },
     ],
   },
 

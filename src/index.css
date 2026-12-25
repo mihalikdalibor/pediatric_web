@@ -247,6 +247,14 @@
   filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.35));
 }
 
+/* Úvodná obrazovka — spoločná miera pre nadpis a 3D medvedíka.
+   `--hu` je 1 % šírky okna, pri nízkych oknách zmenšené podľa výšky;
+   `--hx` je ľavý okraj, ktorý celú kompozíciu na širokých oknách vystredí. */
+.hero-3d {
+  --hu: clamp(9px, min(1vw, 1.62vh), 19px);
+  --hx: max(2.5rem, calc((100vw - var(--hu) * 99) / 2));
+}
+
 .shimmer-text {
   background: linear-gradient(
     90deg,

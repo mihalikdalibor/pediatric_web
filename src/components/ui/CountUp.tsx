@@ -8,6 +8,9 @@ function parse(value: string) {
   return { prefix: m[1], target: parseFloat(m[2].replace(",", ".")), suffix: m[3] };
 }
 
+/** „2540“ → „2 540“ (nezalomiteľná medzera medzi tisíckami). */
+const group = (v: string) => v.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+
 /**
  * Číslo, ktoré sa „naráta" po scrollnutí do zorného poľa.
  *
@@ -79,7 +82,7 @@ export function CountUp({
     <span ref={ref} className={className}>
       {parsed.prefix}
       {/* tabular-nums drží šírku číslic — inak by karta „poskakovala" */}
-      <span className="tabular-nums">{n.toFixed(decimals)}</span>
+      <span className="tabular-nums">{group(n.toFixed(decimals))}</span>
       {parsed.suffix}
     </span>
   );

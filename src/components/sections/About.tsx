@@ -14,10 +14,10 @@ const statIcon = [Award, HeartHandshake, CalendarDays];
 export function About({ blend = "blend-y blend-b-mint", teamLink = true }: { blend?: string; teamLink?: boolean }) {
   const { about, hours } = useContent();
 
-  // Súhrn hodín pre plávajúci štítok — z CMS (prvý a posledný otvorený deň).
+  // Súhrn hodín pre plávajúci štítok — z CMS. Len začiatok: koniec je každý deň iný.
   const openDays = DAY_ORDER.filter((d) => hours[d]?.open);
   const first = hours[openDays[0]];
-  const hoursLabel = first ? `Po – Pia · ${first.mFrom} – ${first.aTo || first.mTo}` : "";
+  const hoursLabel = first ? `Po – Pia · od ${first.mFrom.replace(/^0/, "")}` : "";
 
   return (
     <section id="o-nas" className={`relative ${blend} py-24 bg-cream overflow-hidden`}>
@@ -41,7 +41,7 @@ export function About({ blend = "blend-y blend-b-mint", teamLink = true }: { ble
             {/* Štatistiky — jedna spoločná lišta, aby čísla „neposkakovali“
                 a text sa vošiel aj na úzkych displejoch. */}
             <Reveal direction="up" delay={0.15} className="mb-9">
-              <dl className="card-premium grid grid-cols-1 xs:grid-cols-3 divide-y xs:divide-y-0 xs:divide-x divide-line/80 overflow-hidden">
+              <dl className={`card-premium grid grid-cols-1 ${about.stats.length === 2 ? "xs:grid-cols-2" : "xs:grid-cols-3"} divide-y xs:divide-y-0 xs:divide-x divide-line/80 overflow-hidden`}>
                 {about.stats.map((s, i) => {
                   const tone = statTone[i % statTone.length];
                   const StatIcon = statIcon[i % statIcon.length];
