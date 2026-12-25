@@ -36,7 +36,6 @@ Bez toho fungujú priame odkazy na `/cennik`, `/admin` a pod. len z úvodnej str
 ## 🔐 CMS — administrácia obsahu
 
 **Adresa:** `/admin` (odkaz „Administrácia“ je aj v pätičke webu)
-**Predvolené heslo:** `ambulancia2025` — **zmeňte si ho hneď** v CMS → Nastavenia.
 
 ### Čo sa dá upravovať (všetko)
 
