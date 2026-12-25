@@ -228,12 +228,10 @@ export function TextyTab() {
     <div className="space-y-4">
       <Group title="Úvodná sekcia (hero)" open onReset={() => set({ hero: clone(DEFAULT_CONTENT.hero) })}>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Štítok nad nadpisom" value={d.hero.badge} onChange={(v) => set({ hero: { ...d.hero, badge: v } })} />
-          <Field label="Zvýraznené slovo" value={d.hero.headingHighlight} onChange={(v) => set({ hero: { ...d.hero, headingHighlight: v } })} hint="Zobrazí sa so zlatým leskom" />
+          <Field label="Zvýraznené slovo" value={d.hero.headingHighlight} onChange={(v) => set({ hero: { ...d.hero, headingHighlight: v } })} hint="Zobrazí sa svetlozelenou" />
           <Field label="Nadpis – 1. riadok" value={d.hero.headingLead} onChange={(v) => set({ hero: { ...d.hero, headingLead: v } })} />
           <Field label="Nadpis – 3. riadok" value={d.hero.headingTail} onChange={(v) => set({ hero: { ...d.hero, headingTail: v } })} />
         </div>
-        <Area label="Podnadpis" value={d.hero.subheading} rows={2} onChange={(v) => set({ hero: { ...d.hero, subheading: v } })} />
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Hlavné tlačidlo" value={d.hero.cta1} onChange={(v) => set({ hero: { ...d.hero, cta1: v } })} />
           <Field label="Vedľajšie tlačidlo" value={d.hero.cta2} onChange={(v) => set({ hero: { ...d.hero, cta2: v } })} />

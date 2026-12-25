@@ -1,118 +1,65 @@
-import { Hospital, ArrowRight, Award, HeartHandshake, CalendarDays } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { CountUp } from "@/components/ui/CountUp";
-import { AboutScene } from "@/components/decor/AboutScene";
 import { useContent } from "@/cms/store";
 import { Editable } from "@/cms/edit";
-import { DAY_ORDER } from "@/data/content";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
-const statTone = ["#4F9D14", "#EA6A0A", "#2C90B5"];
-const statIcon = [Award, HeartHandshake, CalendarDays];
-
-/** `blend` — pozri poznámku v TrustBar. `teamLink` — odkaz na sekciu tímu, na úvode sa vypína spolu s ňou. */
-export function About({ blend = "blend-y blend-b-mint", teamLink = true }: { blend?: string; teamLink?: boolean }) {
-  const { about, hours } = useContent();
-
-  // Súhrn hodín pre plávajúci štítok — z CMS. Len začiatok: koniec je každý deň iný.
-  const openDays = DAY_ORDER.filter((d) => hours[d]?.open);
-  const first = hours[openDays[0]];
-  const hoursLabel = first ? `Po – Pia · od ${first.mFrom.replace(/^0/, "")}` : "";
+/**
+ * O ambulancii — celá obrazovka, ktorej dominujú obrie čísla.
+ *
+ * Plocha má vlastnú sýtu farbu s ostrými hranami, takže sa zámerne nezlieva
+ * so susednými sekciami. `teamLink` — odkaz na sekciu tímu, na úvode sa
+ * vypína spolu s ňou.
+ */
+export function About({ teamLink = true }: { blend?: string; teamLink?: boolean }) {
+  const { about } = useContent();
+  // Dve čísla zaplnia šírku; pri viacerých sa písmo zmenší, nech sa zmestia.
+  const velke = about.stats.length <= 2;
 
   return (
-    <section id="o-nas" className={`relative ${blend} py-24 bg-cream overflow-hidden`}>
-      <MedicalBackdrop seed={44} count={12} />
-      <div className="absolute inset-0 aurora opacity-70 pointer-events-none" />
-      <div className="relative mx-auto w-full max-w-[1320px] px-5 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          {/* Text */}
-          <Reveal direction="right">
-            <Editable path="about.label" className="pill pill-brand mb-5" />
-            <h2 className="font-heading font-extrabold text-ink text-[clamp(1.9rem,4vw,2.75rem)] leading-[1.12] tracking-tight mb-6">
+    <section
+      id="o-nas"
+      className="relative overflow-hidden flex items-center lg:min-h-[calc(100dvh-68px)] py-14 lg:py-12"
+      style={{ background: "radial-gradient(ellipse 70% 90% at 80% 100%, #D9F28F, transparent 70%), linear-gradient(135deg, #B4E24A, #9FD62F)" }}
+    >
+      <div className="relative mx-auto w-full max-w-[1520px] px-6 sm:px-10 lg:px-14 grid lg:grid-cols-[1.05fr_1fr] gap-y-8 lg:gap-y-[clamp(1.5rem,5vh,3.5rem)] lg:gap-x-16 lg:items-end">
+        {/* Na mobile idú čísla hneď pod nadpis, text až za ne. */}
+          <Reveal direction="up">
+            <h2 className="font-heading font-black text-ink text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.04] tracking-tight text-balance">
               <Editable path="about.headingLead" />{" "}
-              <Editable path="about.headingHighlight" className="text-gradient-coral" />{" "}
+              <Editable path="about.headingHighlight" />{" "}
               <Editable path="about.headingTail" />
             </h2>
-            <div className="space-y-4 text-ink-light text-[15.5px] leading-relaxed mb-9">
+          </Reveal>
+          <Reveal direction="up" delay={0.1} className="order-2 lg:order-none">
+            <div className="space-y-3 text-ink text-[16px] lg:text-[17px] leading-relaxed font-medium">
               <Editable path="about.p1" as="p" multiline />
               <Editable path="about.p2" as="p" multiline />
             </div>
-
-            {/* Štatistiky — jedna spoločná lišta, aby čísla „neposkakovali“
-                a text sa vošiel aj na úzkych displejoch. */}
-            <Reveal direction="up" delay={0.15} className="mb-9">
-              <dl className={`card-premium grid grid-cols-1 ${about.stats.length === 2 ? "xs:grid-cols-2" : "xs:grid-cols-3"} divide-y xs:divide-y-0 xs:divide-x divide-line/80 overflow-hidden`}>
-                {about.stats.map((s, i) => {
-                  const tone = statTone[i % statTone.length];
-                  const StatIcon = statIcon[i % statIcon.length];
-                  return (
-                    <div
-                      key={s.label}
-                      className="group relative flex xs:flex-col items-center xs:items-start gap-3 xs:gap-0 px-5 py-4 sm:px-6 sm:py-6"
-                    >
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"
-                        style={{ background: tone }}
-                      />
-                      <span
-                        className="grid place-items-center w-9 h-9 rounded-xl flex-shrink-0 xs:mb-3 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
-                        style={{ background: `${tone}1f` }}
-                      >
-                        <StatIcon size={17} style={{ color: tone }} strokeWidth={2.2} />
-                      </span>
-                      <div className="min-w-0">
-                        <dd
-                          className="font-heading font-black leading-none tracking-tight text-[clamp(1.6rem,3.2vw,2.15rem)]"
-                          style={{ color: tone }}
-                        >
-                          <CountUp value={s.number} />
-                        </dd>
-                        <dt className="mt-1.5 text-[11.5px] sm:text-[12px] leading-tight text-ink-muted font-semibold tracking-[0.04em] uppercase text-balance">
-                          {s.label}
-                        </dt>
-                      </div>
-                    </div>
-                  );
-                })}
-              </dl>
-            </Reveal>
-
-            {teamLink && (
-              <a href="#tim" className="btn btn-brand px-7 py-3.5 text-sm">
-                Zoznámte sa s nami <ArrowRight size={16} />
-              </a>
-            )}
           </Reveal>
 
-          {/* Illustration */}
-          <Reveal direction="left" delay={0.15} className="relative">
-            <div
-              className="absolute -top-10 -right-10 w-72 h-72 rounded-full pointer-events-none"
-              style={{ background: "radial-gradient(circle, rgba(163,219,46,0.12), transparent 70%)" }}
-            />
-            <div
-              className="absolute -bottom-8 -left-8 w-56 h-56 rounded-full pointer-events-none"
-              style={{ background: "radial-gradient(circle, rgba(249,115,22,0.1), transparent 70%)" }}
-            />
-            <div className="relative rounded-[36px] shadow-hover overflow-hidden ring-1 ring-black/5 animate-float-y">
-              <AboutScene />
-            </div>
-
-            <div className="absolute bottom-6 left-6 glass rounded-2xl p-4 flex items-center gap-3.5 max-w-[260px]">
-              <span
-                className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: "linear-gradient(135deg, #A3DB2E, #66C41C)" }}
+        <dl className="order-1 lg:order-none lg:col-span-2 flex flex-col sm:flex-row sm:flex-wrap sm:justify-between gap-x-12 gap-y-8">
+          {about.stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse">
+              <dt className="mt-2 lg:mt-4 font-heading font-extrabold text-ink text-[clamp(1.35rem,2.5vw,2.4rem)] leading-tight">
+                {s.label}
+              </dt>
+              <dd
+                className={`font-heading font-black text-brand-900 leading-[0.8] tracking-[-0.045em] ${
+                  velke ? "text-[34vw] sm:text-[19vw] lg:text-[min(20vw,32vh,20rem)]" : "text-[26vw] sm:text-[13vw] lg:text-[min(12.5vw,30vh,12.5rem)]"
+                }`}
               >
-                <Hospital size={20} className="text-white" />
-              </span>
-              <div className="leading-snug">
-                <p className="font-heading font-bold text-ink text-[13px]">Otvorené každý pracovný deň</p>
-                <p className="text-xs text-ink-muted">{hoursLabel}</p>
-              </div>
+                <CountUp value={s.number} />
+              </dd>
             </div>
-          </Reveal>
-        </div>
+          ))}
+        </dl>
+
+        {teamLink && (
+          <a href="#tim" className="btn order-3 lg:order-none justify-self-start px-8 py-4 text-[17px] text-white bg-brand-900 hover:-translate-y-[3px]">
+            Zoznámte sa s nami <ArrowRight size={18} />
+          </a>
+        )}
       </div>
     </section>
   );

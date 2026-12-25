@@ -81,8 +81,12 @@ export function CountUp({
   return (
     <span ref={ref} className={className}>
       {parsed.prefix}
-      {/* tabular-nums drží šírku číslic — inak by karta „poskakovala" */}
-      <span className="tabular-nums">{group(n.toFixed(decimals))}</span>
+      {/* Neviditeľná cieľová hodnota drží šírku od začiatku, takže okolie
+          počas narátavania neposkakuje ani pri obrích číslach. */}
+      <span className="inline-grid tabular-nums">
+        <span aria-hidden className="invisible col-start-1 row-start-1">{group(parsed.target.toFixed(decimals))}</span>
+        <span className="col-start-1 row-start-1">{group(n.toFixed(decimals))}</span>
+      </span>
       {parsed.suffix}
     </span>
   );
