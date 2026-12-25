@@ -112,6 +112,37 @@ export function nextOpenLabel(
   return "";
 }
 
+/** „07:30“ → „7:30“ — kratší zápis do štítkov. */
+const shortTime = (v: string) => v.replace(/^0/, "");
+
+/**
+ * Krátky text o ordinačných hodinách na úvodnú obrazovku.
+ *
+ * Kým sa dnes ešte ordinuje (aj ráno pred otvorením a cez obed), ukáže dnešný
+ * čas; potom najbližšie otvorenie. Všetko z rozvrhu v CMS, nič natvrdo.
+ */
+export function todayHoursLabel(
+  hours: Record<DayKey, HoursRow>,
+  vacation: Vacation,
+  now = new Date(),
+): { label: string; value: string } {
+  const { status, row } = getClinicStatus(hours, vacation, now);
+  if (status === "vacation") {
+    return {
+      label: "Dovolenka",
+      value: vacation.to ? `do ${formatDateSk(vacation.to)}` : "Ambulancia neordinuje",
+    };
+  }
+  const from = row?.mFrom || row?.aFrom;
+  const to = row?.aTo || row?.mTo;
+  const end = to ? parseTime(to) : null;
+  if (row?.open && from && to && end != null && now.getHours() * 60 + now.getMinutes() < end) {
+    return { label: "Dnes ordinujeme", value: `${shortTime(from)} – ${shortTime(to)}` };
+  }
+  const next = nextOpenLabel(hours, vacation, now).replace(/ o 0(\d:)/, " o $1");
+  return { label: "Práve zatvorené", value: next || "Pozrite si rozvrh" };
+}
+
 /** Oznamy viditeľné dnes (aktívne + v dátumovom okne), zoradené podľa priority. */
 export function visibleAnnouncements(list: Announcement[], now = new Date()): Announcement[] {
   const today = todayIso(now);

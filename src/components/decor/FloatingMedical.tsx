@@ -7,7 +7,8 @@ export function FloatingMedical({
   density = "normal",
 }: {
   variant?: "onGreen" | "onLight";
-  density?: "sparse" | "normal" | "dense";
+  /** `minimal` = pár motívov pri okraji, ktoré nikdy nelezú pod text (úvodná obrazovka). */
+  density?: "minimal" | "sparse" | "normal" | "dense";
 }) {
   const onGreen = variant === "onGreen";
   const c = onGreen ? "#ffffff" : "#66C41C";
@@ -16,6 +17,19 @@ export function FloatingMedical({
   const o = (v: number) => (v * base).toFixed(2);
   const dense = density === "dense";
   const sparse = density === "sparse";
+
+  if (density === "minimal") {
+    return (
+      <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
+        <svg className="absolute top-[7%] right-[8%] lg:top-[13%] lg:right-[13%] w-[42px] h-[42px] lg:w-[50px] lg:h-[50px] mfloat-2" viewBox="0 0 52 52" fill="none">
+          <path d="M22 6h8a4 4 0 0 1 4 4v8h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-8v8a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4v-8h-8a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4h8v-8a4 4 0 0 1 4-4Z" fill={c} opacity={o(0.2)} />
+        </svg>
+        <svg className="hidden lg:block absolute bottom-[7%] right-[20%] w-[130px] h-[33px] mfloat-1" viewBox="0 0 110 28" fill="none">
+          <path d="M0 14L18 14L24 4L30 24L36 8L42 20L48 14L110 14" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={o(0.26)} />
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
