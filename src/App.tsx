@@ -6,6 +6,7 @@ import Home from "@/pages/Home";
 import ONas from "@/pages/ONas";
 import Kolektiv from "@/pages/Kolektiv";
 import Cennik from "@/pages/Cennik";
+import PrvaNavsteva from "@/pages/PrvaNavsteva";
 import { Sluzby, Poradenstvo, Navody } from "@/pages/ParentPages";
 import { Clanky, Clanok } from "@/pages/Clanky";
 import NotFound from "@/pages/NotFound";
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/o-nas" element={<Vypinatelna sekcia="onas"><ONas /></Vypinatelna>} />
           <Route path="/kolektiv" element={<Vypinatelna sekcia="kolektiv"><Kolektiv /></Vypinatelna>} />
+          <Route path="/prva-navsteva" element={<Vypinatelna sekcia="prvaNavsteva"><PrvaNavsteva /></Vypinatelna>} />
           <Route path="/cennik" element={<Vypinatelna sekcia="cennik"><Cennik /></Vypinatelna>} />
           <Route path="/sluzby" element={<Vypinatelna sekcia="sluzby"><Sluzby /></Vypinatelna>} />
           <Route path="/poradenstvo" element={<Vypinatelna sekcia="poradenstvo"><Poradenstvo /></Vypinatelna>} />

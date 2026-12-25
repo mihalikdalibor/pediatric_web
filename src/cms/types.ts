@@ -147,12 +147,16 @@ export type BlogPost = {
  * Vypnutá časť zmizne z menu, z pätičky aj z adresy — nestačí skryť odkaz,
  * lebo adresu si ľudia posielajú a majú ju v záložkách.
  */
-export type SekciaKluc = "blog" | "sluzby" | "poradenstvo" | "navody" | "onas" | "kolektiv" | "cennik";
+export type SekciaKluc = "blog" | "sluzby" | "poradenstvo" | "navody" | "onas" | "kolektiv" | "cennik" | "prvaNavsteva";
 
 /** Sekcie úvodnej stránky, ktoré sa dajú vypnúť. Hero a Kontakt sa vypnúť nedajú. */
 export type UvodKluc =
   | "dovera" | "oznamy" | "hodiny" | "oAmbulancii" | "starostlivost"
-  | "galeria" | "tim" | "faq" | "poistovne" | "vyzva";
+  | "galeria" | "tim" | "faq" | "poistovne" | "vyzva"
+  | "vek" | "novi" | "prvaNavsteva" | "newsletter";
+
+/** Fotka s výrezom. Prázdne `url` = zástupná plocha s ikonou. */
+export type Fotka = { url: string; alt: string; x: number; y: number; zoom: number };
 
 export type SiteContent = {
   version: number;
@@ -194,7 +198,7 @@ export type SiteContent = {
     cta2: string;
     trust: { icon: string; label: string }[];
     /** Fotka v bubline na úvode. Bez `url` sa ukáže prázdna bublina. */
-    photo: { url: string; alt: string; x: number; y: number; zoom: number };
+    photo: Fotka;
   };
 
   trust: {
@@ -218,6 +222,43 @@ export type SiteContent = {
     heading: string;
     subheading: string;
     areas: CareArea[];
+  };
+
+  /** „Starostlivosť v každom veku“ — tri karty s fotkou. `points`: jeden bod na riadok. */
+  ages: {
+    heading: string;
+    items: { icon: string; title: string; points: string; photo: Fotka }[];
+  };
+
+  /** „Prijímame nových pacientov“ — fotka a krátke pokyny. */
+  newPatients: {
+    heading: string;
+    points: { strong: string; text: string }[];
+    button: string;
+    photo: Fotka;
+  };
+
+  /** Prvá návšteva — pás na úvode a samostatná stránka s krokmi. */
+  firstVisit: {
+    cardTitle: string;
+    cardText: string;
+    cardButton: string;
+    title: string;
+    intro: string;
+    /** `points`: jeden bod na riadok. */
+    steps: { icon: string; title: string; text: string; points: string }[];
+    endTitle: string;
+    endText: string;
+  };
+
+  /** Newsletter — zatiaľ len vzhľad, prihlasovanie sa zapojí neskôr. */
+  newsletter: {
+    heading: string;
+    text: string;
+    label: string;
+    button: string;
+    /** Čo sa ukáže po odoslaní, kým prihlasovanie nefunguje. */
+    soon: string;
   };
 
   team: {
@@ -333,7 +374,7 @@ export type SiteContent = {
       Poradenstvo, Návody a Články majú prepínač vo vlastnej sekcii (gallery, pages, blog). */
   sekcie: {
     uvod: Record<Exclude<UvodKluc, "galeria">, boolean>;
-    stranky: { onas: boolean; kolektiv: boolean; cennik: boolean };
+    stranky: { onas: boolean; kolektiv: boolean; cennik: boolean; prvaNavsteva: boolean };
   };
 
   /** Články — príznaky, postupy, tlačivá a návody písané lekárkou a sestrou. */

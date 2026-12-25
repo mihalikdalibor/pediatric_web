@@ -20,6 +20,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mudrmihalikova.sk/prva-navsteva</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mudrmihalikova.sk/cennik</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

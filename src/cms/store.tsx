@@ -43,6 +43,7 @@ const KNOWN_KEYS: Array<keyof SiteContent> = [
   "hours", "hoursInfo", "hoursSection", "gallery", "maintenance", "cookies",
   "announcements", "vacation", "faq", "services",
   "servicesNote", "contact", "pages", "sekcie", "blog", "footer",
+  "ages", "newPatients", "firstVisit", "newsletter",
 ];
 
 /** Základná kontrola tvaru draftu / importovaného / publikovaného obsahu. */

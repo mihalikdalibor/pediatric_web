@@ -39,7 +39,7 @@ export type NavLeaf = {
 export function sekciaZapnuta(content: SiteContent, kluc?: SekciaKluc): boolean {
   if (!kluc) return true;
   if (kluc === "blog") return content.blog.enabled !== false;
-  if (kluc === "onas" || kluc === "kolektiv" || kluc === "cennik") return content.sekcie?.stranky?.[kluc] !== false;
+  if (kluc === "onas" || kluc === "kolektiv" || kluc === "cennik" || kluc === "prvaNavsteva") return content.sekcie?.stranky?.[kluc] !== false;
   return content.pages[kluc]?.enabled !== false;
 }
 
@@ -53,23 +53,27 @@ export function uvodZapnuta(content: SiteContent, kluc?: UvodKluc): boolean {
 /** Sekcie úvodu v poradí na stránke – popisky pre admin. Poradie musí sedieť s tabuľkou `bloky` v Home.tsx. null = nedá sa vypnúť. */
 export const UVOD_SEKCIE: { kluc: UvodKluc | null; label: string; hint: string }[] = [
   { kluc: null,            label: "Hlavný pás (hero)",            hint: "Vždy zobrazený." },
-  { kluc: "dovera",        label: "Čo od nás môžete čakať",        hint: "Štyri karty pod hlavným pásom." },
   { kluc: "oznamy",        label: "Oznamy",                        hint: "Aktuálne oznamy pre pacientov." },
   { kluc: "hodiny",        label: "Ordinačné hodiny",              hint: "Ciferník a tabuľka hodín." },
+  { kluc: "vek",           label: "Starostlivosť v každom veku",   hint: "Tri karty s fotkami podľa veku." },
   { kluc: "oAmbulancii",   label: "O ambulancii",                  hint: "Text o ambulancii a čísla." },
+  { kluc: "novi",          label: "Prijímame nových pacientov",    hint: "Fotka a krátke pokyny. Vypnite, keď je kapacita plná." },
+  { kluc: "prvaNavsteva",  label: "Prvá návšteva (pás)",           hint: "Pás s odkazom na stránku Prvá návšteva." },
   { kluc: "starostlivost", label: "Starostlivosť",                 hint: "Karty s tým, čo u nás vybavíte." },
   { kluc: "galeria",       label: "Prehliadka návštevy",           hint: "Kreslená prehliadka krok za krokom." },
   { kluc: "tim",           label: "Náš tím",                       hint: "Karty lekárky a sestry." },
   { kluc: "faq",           label: "Časté otázky",                  hint: "Otázky a odpovede." },
-  { kluc: null,            label: "Kontakt",                       hint: "Vždy zobrazený – vedie naň veľa odkazov." },
   { kluc: "poistovne",     label: "Zdravotné poisťovne",           hint: "Logá zazmluvnených poisťovní." },
-  { kluc: "vyzva",         label: "Výzva na objednanie",           hint: "Zelený pás na konci stránky." },
+  { kluc: "vyzva",         label: "Výzva na objednanie",           hint: "Zelený pás s tlačidlom na objednanie." },
+  { kluc: null,            label: "Kontakt",                       hint: "Vždy zobrazený – vedie naň veľa odkazov." },
+  { kluc: "newsletter",    label: "Newsletter",                    hint: "Pás nad formulárom. Prihlasovanie ešte nie je zapojené." },
 ];
 
 /** Stránky, ktoré sa dajú vypnúť – pre admin. */
 export const STRANKY: { kluc: SekciaKluc; label: string; to: string }[] = [
   { kluc: "onas", label: "O nás", to: "/o-nas" },
   { kluc: "kolektiv", label: "Kolektív", to: "/kolektiv" },
+  { kluc: "prvaNavsteva", label: "Prvá návšteva", to: "/prva-navsteva" },
   { kluc: "cennik", label: "Cenník", to: "/cennik" },
   { kluc: "sluzby", label: "Služby", to: "/sluzby" },
   { kluc: "poradenstvo", label: "Poradenstvo", to: "/poradenstvo" },
@@ -99,6 +103,7 @@ export const NAV_MENU: NavEntry[] = [
     kind: "group",
     label: "Pre rodičov",
     items: [
+      { label: "Prvá návšteva", to: "/prva-navsteva", icon: "heartHandshake", desc: "Čo si priniesť a ako to prebieha", sekcia: "prvaNavsteva" },
       { label: "Články", to: "/clanky", icon: "bookOpen", desc: "Príznaky, postupy a návody od nás", sekcia: "blog" },
       { label: "Služby", to: "/sluzby", icon: "clipboardCheck", desc: "Prehľad výkonov", sekcia: "sluzby" },
       { label: "Poradenstvo", to: "/poradenstvo", icon: "messageHeart", desc: "Odpovede na časté otázky", sekcia: "poradenstvo" },
@@ -151,6 +156,7 @@ export const FOOTER_ANCHORS: { label: string; href: string; uvod?: UvodKluc }[] 
 export const FOOTER_ROUTES: { label: string; to: string; sekcia?: SekciaKluc }[] = [
   { label: "O nás", to: "/o-nas", sekcia: "onas" },
   { label: "Kolektív", to: "/kolektiv", sekcia: "kolektiv" },
+  { label: "Prvá návšteva", to: "/prva-navsteva", sekcia: "prvaNavsteva" },
   { label: "Cenník", to: "/cennik", sekcia: "cennik" },
   { label: "Služby", to: "/sluzby", sekcia: "sluzby" },
   { label: "Poradenstvo", to: "/poradenstvo", sekcia: "poradenstvo" },

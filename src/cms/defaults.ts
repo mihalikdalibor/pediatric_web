@@ -105,6 +105,92 @@ export const DEFAULT_CONTENT: SiteContent = {
     ],
   },
 
+  /* Texty nových sekcií sú NÁVRH — pred zverejnením ich má skontrolovať lekárka. */
+  ages: {
+    heading: "Starostlivosť v každom veku",
+    items: [
+      {
+        icon: "baby",
+        title: "Novorodenci a dojčatá",
+        points: "Prvé prehliadky po príchode z pôrodnice\nSledovanie rastu a vývinu\nRady ku kojeniu, výžive a spánku",
+        photo: { url: "", alt: "Vyšetrenie dojčaťa v ambulancii", x: 50, y: 50, zoom: 1 },
+      },
+      {
+        icon: "smile",
+        title: "Škôlkari a školáci",
+        points: "Preventívne prehliadky podľa veku\nOčkovanie so záznamom do preukazu\nPotvrdenia do školy, na tábor a šport",
+        photo: { url: "", alt: "Dieťa s rodičom na prehliadke", x: 50, y: 50, zoom: 1 },
+      },
+      {
+        icon: "heartPulse",
+        title: "Dospievajúci",
+        points: "Preventívne prehliadky dorastu\nPotvrdenie na vodičský preukaz\nČas na otázky o zdraví a dospievaní",
+        photo: { url: "", alt: "Rozhovor lekárky s dospievajúcim", x: 50, y: 50, zoom: 1 },
+      },
+    ],
+  },
+
+  newPatients: {
+    heading: "Prijímame nových pacientov",
+    points: [
+      { strong: "Zavolajte nám", text: "a dohodneme si termín prvej návštevy." },
+      { strong: "Prineste zdravotný a očkovací preukaz", text: "dieťaťa." },
+      { strong: "Kartičku poistenca", text: "majte so sebou pri každej návšteve." },
+    ],
+    button: "Zavolať do ambulancie",
+    photo: { url: "", alt: "Lekárka a sestra s malým pacientom", x: 50, y: 50, zoom: 1 },
+  },
+
+  firstVisit: {
+    cardTitle: "Idete k nám prvýkrát?",
+    cardText: "Pripravili sme krátky návod, čo si priniesť a ako návšteva prebieha.",
+    cardButton: "Viac informácií",
+    title: "Prvá návšteva",
+    intro: "Nastúpte si. Prevedieme vás prvou návštevou zastávku po zastávke, aby vás ani dieťa nič neprekvapilo.",
+    steps: [
+      {
+        icon: "phone",
+        title: "Ozvite sa nám",
+        text: "Zavolajte alebo napíšte do ambulancie. Povieme vám, kedy máme voľno, a dohodneme termín, ktorý vyhovuje vám aj dieťaťu.",
+        points: "Meno a vek dieťaťa\nZdravotná poisťovňa\nČi prechádzate od iného lekára",
+      },
+      {
+        icon: "clipboardCheck",
+        title: "Pripravte si doklady",
+        text: "Doklady si nachystajte deň vopred, ráno potom netreba nič hľadať.",
+        points: "Kartička poistenca dieťaťa\nZdravotný a očkovací preukaz\nPri novorodencovi prepúšťacia správa z pôrodnice\nZoznam liekov, ktoré dieťa užíva",
+      },
+      {
+        icon: "hospital",
+        title: "Príchod do ambulancie",
+        text: "Príďte o pár minút skôr. Sestrička si vás zapíše a dieťa má čas rozkukať sa a zvyknúť si na nové prostredie.",
+        points: "Pribaľte obľúbenú hračku alebo knižku\nAk má dieťa horúčku alebo vyrážku, zavolajte nám ešte pred príchodom",
+      },
+      {
+        icon: "stethoscope",
+        title: "Prvá prehliadka",
+        text: "Dieťa odvážime, odmeriame a vyšetríme. Popri tom sa porozprávame o tom, čo už má za sebou a čo vás zaujíma.",
+        points: "Otázky si pokojne napíšte vopred\nDieťa môže sedieť u vás na rukách",
+      },
+      {
+        icon: "calendarCheck",
+        title: "Čo bude ďalej",
+        text: "Spolu podpíšeme dohodu o poskytovaní zdravotnej starostlivosti a povieme si, kedy sa uvidíme nabudúce.",
+        points: "Termín najbližšej preventívnej prehliadky\nPrehľad očkovaní\nAko si vybaviť recept alebo potvrdenie",
+      },
+    ],
+    endTitle: "Konečná! Tešíme sa na vás",
+    endText: "Ak vám niečo nie je jasné, zavolajte. Radšej odpovieme na desať otázok vopred, ako keby ste mali prísť v strese.",
+  },
+
+  newsletter: {
+    heading: "Novinky z ambulancie do e-mailu",
+    text: "Zmeny hodín, dovolenky a sezónne pripomienky, napríklad očkovanie proti chrípke.",
+    label: "E-mailová adresa",
+    button: "Odoberať",
+    soon: "Ďakujeme za záujem. Odber noviniek práve pripravujeme, vašu adresu sme zatiaľ neuložili.",
+  },
+
   care: {
     label: "Naša starostlivosť",
     heading: "S čím k nám môžete prísť",
@@ -548,7 +634,7 @@ export const DEFAULT_CONTENT: SiteContent = {
 
   sekcie: {
     uvod: {
-      dovera: true,
+      dovera: false,
       oznamy: true,
       hodiny: true,
       oAmbulancii: true,
@@ -557,8 +643,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       faq: true,
       poistovne: true,
       vyzva: true,
+      vek: true,
+      novi: true,
+      prvaNavsteva: true,
+      newsletter: true,
     },
-    stranky: { onas: true, kolektiv: true, cennik: true },
+    stranky: { onas: true, kolektiv: true, cennik: true, prvaNavsteva: true },
   },
 
   /*

@@ -5,7 +5,7 @@ import { DEFAULT_CONTENT } from "@/cms/defaults";
 import { cn } from "@/lib/utils";
 import type {
   Announcement, Vacation, HoursRow, DayKey, TeamMember, TeamProfile, Faq, Service, Article, SiteContent,
-  SekciaKluc, UvodKluc,
+  SekciaKluc, UvodKluc, Fotka,
 } from "@/cms/types";
 import { DAY_ORDER, DAY_LABELS, STRANKY, UVOD_SEKCIE, sekciaZapnuta, uvodZapnuta } from "@/data/content";
 import {
@@ -195,10 +195,21 @@ export function HodinyTab() {
   );
 }
 
+/** Nahratie fotky, jej výrez a popis — spoločné pre sekcie na úvode. */
+function FotkaPole({ foto, onChange }: { foto: Fotka; onChange: (v: Fotka) => void }) {
+  return (
+    <>
+      <ImageField label="Fotka" url={foto.url || undefined} x={foto.x} y={foto.y} zoom={foto.zoom} onChange={(v) => onChange({ ...foto, ...v })} hint="Najlepšie na šírku, aspoň 1200 px. Bez fotky sa ukáže farebná plocha s ikonou." />
+      <Field label="Popis fotky (pre nevidiacich a vyhľadávače)" value={foto.alt} onChange={(v) => onChange({ ...foto, alt: v })} />
+    </>
+  );
+}
+
 /* ─── Texty webu ──────────────────────────────────────────────── */
 
 type TextsDraft = Pick<SiteContent,
-  "hero" | "about" | "trust" | "care" | "contact" | "footer" | "hoursSection" | "gallery" | "company" | "cookies">;
+  "hero" | "about" | "trust" | "care" | "contact" | "footer" | "hoursSection" | "gallery" | "company" | "cookies" |
+  "ages" | "newPatients" | "firstVisit" | "newsletter">;
 
 export function TextyTab() {
   const { content, patch } = useCms();
@@ -207,6 +218,7 @@ export function TextyTab() {
       hero: content.hero, about: content.about, trust: content.trust,
       care: content.care, contact: content.contact, footer: content.footer,
       hoursSection: content.hoursSection, gallery: content.gallery, company: content.company, cookies: content.cookies,
+      ages: content.ages, newPatients: content.newPatients, firstVisit: content.firstVisit, newsletter: content.newsletter,
     },
     (v) => patch(v),
   );
@@ -266,6 +278,72 @@ export function TextyTab() {
             </div>
           ))}
         </div>
+      </Group>
+
+      <Group title="Starostlivosť v každom veku" onReset={() => set({ ages: { ...clone(DEFAULT_CONTENT.ages), items: DEFAULT_CONTENT.ages.items.map((x, i) => ({ ...clone(x), photo: d.ages.items[i]?.photo ?? x.photo })) } })}>
+        <Field label="Nadpis" value={d.ages.heading} onChange={(v) => set({ ages: { ...d.ages, heading: v } })} />
+        {d.ages.items.map((it, i) => {
+          const zmen = (z: Partial<typeof it>) => set({ ages: { ...d.ages, items: d.ages.items.map((x, xi) => xi === i ? { ...x, ...z } : x) } });
+          return (
+            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-3">
+              <Field label="Nadpis karty" value={it.title} onChange={(v) => zmen({ title: v })} />
+              <Area label="Body (každý na nový riadok)" value={it.points} rows={3} onChange={(v) => zmen({ points: v })} />
+              <FotkaPole foto={it.photo} onChange={(photo) => zmen({ photo })} />
+            </div>
+          );
+        })}
+      </Group>
+
+      <Group title="Prijímame nových pacientov" onReset={() => set({ newPatients: { ...clone(DEFAULT_CONTENT.newPatients), photo: d.newPatients.photo } })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Nadpis" value={d.newPatients.heading} onChange={(v) => set({ newPatients: { ...d.newPatients, heading: v } })} />
+          <Field label="Tlačidlo (vytočí telefón)" value={d.newPatients.button} onChange={(v) => set({ newPatients: { ...d.newPatients, button: v } })} />
+        </div>
+        {d.newPatients.points.map((b, i) => {
+          const zmen = (z: Partial<typeof b>) => set({ newPatients: { ...d.newPatients, points: d.newPatients.points.map((x, xi) => xi === i ? { ...x, ...z } : x) } });
+          return (
+            <div key={i} className="grid sm:grid-cols-2 gap-3">
+              <Field label={`Bod ${i + 1} – tučne`} value={b.strong} onChange={(v) => zmen({ strong: v })} />
+              <Field label="Pokračovanie" value={b.text} onChange={(v) => zmen({ text: v })} />
+            </div>
+          );
+        })}
+        <FotkaPole foto={d.newPatients.photo} onChange={(photo) => set({ newPatients: { ...d.newPatients, photo } })} />
+      </Group>
+
+      <Group title="Prvá návšteva (pás a stránka s vláčikom)" onReset={() => set({ firstVisit: clone(DEFAULT_CONTENT.firstVisit) })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Pás na úvode – nadpis" value={d.firstVisit.cardTitle} onChange={(v) => set({ firstVisit: { ...d.firstVisit, cardTitle: v } })} />
+          <Field label="Pás na úvode – tlačidlo" value={d.firstVisit.cardButton} onChange={(v) => set({ firstVisit: { ...d.firstVisit, cardButton: v } })} />
+        </div>
+        <Area label="Pás na úvode – text" value={d.firstVisit.cardText} rows={2} onChange={(v) => set({ firstVisit: { ...d.firstVisit, cardText: v } })} />
+        <Field label="Stránka – nadpis" value={d.firstVisit.title} onChange={(v) => set({ firstVisit: { ...d.firstVisit, title: v } })} />
+        <Area label="Stránka – úvod" value={d.firstVisit.intro} rows={2} onChange={(v) => set({ firstVisit: { ...d.firstVisit, intro: v } })} />
+        {d.firstVisit.steps.map((k, i) => {
+          const zmen = (z: Partial<typeof k>) => set({ firstVisit: { ...d.firstVisit, steps: d.firstVisit.steps.map((x, xi) => xi === i ? { ...x, ...z } : x) } });
+          return (
+            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-3">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Field label={`Zastávka ${i + 1} – nadpis`} value={k.title} onChange={(v) => zmen({ title: v })} />
+                <Select label="Ikona" value={k.icon} onChange={(v) => zmen({ icon: v })} options={ICON_OPTIONS} />
+              </div>
+              <Area label="Text" value={k.text} rows={2} onChange={(v) => zmen({ text: v })} />
+              <Area label="Body (každý na nový riadok)" value={k.points} rows={3} onChange={(v) => zmen({ points: v })} />
+            </div>
+          );
+        })}
+        <Field label="Konečná – nadpis" value={d.firstVisit.endTitle} onChange={(v) => set({ firstVisit: { ...d.firstVisit, endTitle: v } })} />
+        <Area label="Konečná – text" value={d.firstVisit.endText} rows={2} onChange={(v) => set({ firstVisit: { ...d.firstVisit, endText: v } })} />
+      </Group>
+
+      <Group title="Newsletter (prihlasovanie ešte nie je zapojené)" onReset={() => set({ newsletter: clone(DEFAULT_CONTENT.newsletter) })}>
+        <Field label="Nadpis" value={d.newsletter.heading} onChange={(v) => set({ newsletter: { ...d.newsletter, heading: v } })} />
+        <Area label="Text" value={d.newsletter.text} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, text: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Popis poľa" value={d.newsletter.label} onChange={(v) => set({ newsletter: { ...d.newsletter, label: v } })} />
+          <Field label="Tlačidlo" value={d.newsletter.button} onChange={(v) => set({ newsletter: { ...d.newsletter, button: v } })} />
+        </div>
+        <Area label="Správa po odoslaní" value={d.newsletter.soon} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, soon: v } })} />
       </Group>
 
       <Group title="Prečo nám rodičia dôverujú" onReset={() => set({ trust: clone(DEFAULT_CONTENT.trust) })}>
@@ -1170,7 +1248,7 @@ export function SekcieTab() {
     const { galeria, ...uvod } = v.uvod;
     const p = v.stranky;
     const zmena: Partial<SiteContent> = {
-      sekcie: { uvod, stranky: { onas: p.onas, kolektiv: p.kolektiv, cennik: p.cennik } },
+      sekcie: { uvod, stranky: { onas: p.onas, kolektiv: p.kolektiv, cennik: p.cennik, prvaNavsteva: p.prvaNavsteva } },
     };
     if (galeria !== value.uvod.galeria) zmena.gallery = { ...content.gallery, enabled: galeria };
     if (p.sluzby !== value.stranky.sluzby || p.poradenstvo !== value.stranky.poradenstvo || p.navody !== value.stranky.navody) {

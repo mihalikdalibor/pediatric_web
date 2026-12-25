@@ -1,7 +1,6 @@
 import { MapPin, MapPinOff, Phone, Mail, Clock, ArrowRight, Navigation, ExternalLink, Building2 } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ContactForm } from "./ContactForm";
 import { useContent } from "@/cms/store";
 import { useConsent } from "@/cms/consent";
 import { DAY_ORDER } from "@/data/content";
@@ -275,19 +274,6 @@ export function Contact({ blend = "blend-y blend-b-mist", hoursLink = true }: { 
             )}
           </div>
         </Reveal>
-
-        {/* ── Formulár ──
-            Vlastná kotva `#formular`, aby sa dalo odkázať priamo naň —
-            `#kontakt` skočí na začiatok sekcie, kde formulár ešte nevidno.
-
-            Kotva musí sedieť na NEHYBNOM obale, nie na Reveal. Ten sa
-            vysúva o 34 px nahor, takže by prehliadač doskroloval na miesto,
-            odkiaľ sa formulár vzápätí odsunie — a schoval by sa pod lištu. */}
-        <div id="formular" data-kotva className="mt-8 mx-auto w-full max-w-3xl">
-          <Reveal direction="up" delay={0.1}>
-            <ContactForm />
-          </Reveal>
-        </div>
       </div>
     </section>
   );
