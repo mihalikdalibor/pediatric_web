@@ -1,52 +1,57 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Reveal } from "@/components/ui/Reveal";
 import { CountUp } from "@/components/ui/CountUp";
 import { useContent } from "@/cms/store";
 import { Editable } from "@/cms/edit";
+import { sekciaZapnuta } from "@/data/content";
 
 /**
- * O ambulancii — celá obrazovka, ktorej dominujú obrie čísla.
+ * O ambulancii — jeden pokojný slide, všetko na stredovej osi:
+ * nadpis, čísla v rovnakých stĺpcoch s deliacou čiarou, jeden odkaz.
  *
- * Plocha má vlastnú sýtu farbu s ostrými hranami, takže sa zámerne nezlieva
- * so susednými sekciami. `teamLink` — odkaz na sekciu tímu, na úvode sa
- * vypína spolu s ňou.
+ * Na úvode je bez textu (`withText` = false), aby čísla nemali konkurenciu;
+ * celý text je na stránke O nás, kam vedie tlačidlo.
  */
-export function About({ teamLink = true }: { blend?: string; teamLink?: boolean }) {
-  const { about } = useContent();
-  // Dve čísla zaplnia šírku; pri viacerých sa písmo zmenší, nech sa zmestia.
-  const velke = about.stats.length <= 2;
+export function About({ withText = false }: { blend?: string; withText?: boolean }) {
+  const content = useContent();
+  const { about } = content;
+  const n = about.stats.length;
+  // Predložka („v“) nesmie ostať visieť na konci riadku.
+  const medzera = /(^|\s)\S$/.test(about.headingLead.trim()) ? "\u00a0" : " ";
 
   return (
     <section
       id="o-nas"
-      className="relative overflow-hidden flex items-center lg:min-h-[calc(100dvh-68px)] py-14 lg:py-12"
-      style={{ background: "radial-gradient(ellipse 70% 90% at 80% 100%, #D9F28F, transparent 70%), linear-gradient(135deg, #B4E24A, #9FD62F)" }}
+      className="relative overflow-hidden flex items-center lg:min-h-[calc(100dvh-68px)] py-16 lg:py-14"
+      style={{ background: "radial-gradient(ellipse 60% 70% at 50% 58%, #417F12, transparent 75%), #24500B" }}
     >
-      <div className="relative mx-auto w-full max-w-[1520px] px-6 sm:px-10 lg:px-14 grid lg:grid-cols-[1.05fr_1fr] gap-y-8 lg:gap-y-[clamp(1.5rem,5vh,3.5rem)] lg:gap-x-16 lg:items-end">
-        {/* Na mobile idú čísla hneď pod nadpis, text až za ne. */}
-          <Reveal direction="up">
-            <h2 className="font-heading font-black text-ink text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.04] tracking-tight text-balance">
-              <Editable path="about.headingLead" />{" "}
-              <Editable path="about.headingHighlight" />{" "}
-              <Editable path="about.headingTail" />
-            </h2>
-          </Reveal>
-          <Reveal direction="up" delay={0.1} className="order-2 lg:order-none">
-            <div className="space-y-3 text-ink text-[16px] lg:text-[17px] leading-relaxed font-medium">
+      <div aria-hidden className="absolute inset-0 grain pointer-events-none" />
+      <div className="relative mx-auto w-full max-w-[1320px] px-6 lg:px-8 text-center">
+        <Reveal direction="up">
+          <h2 className="font-heading font-extrabold text-white text-[clamp(1.7rem,3.2vw,2.9rem)] leading-[1.15] tracking-tight text-balance">
+            <Editable path="about.headingLead" />{medzera}
+            <Editable path="about.headingHighlight" />{" "}
+            <Editable path="about.headingTail" />
+          </h2>
+        </Reveal>
+
+        {withText && (
+          <Reveal direction="up" delay={0.1}>
+            <div className="mx-auto mt-6 max-w-[62ch] space-y-3 text-white/90 text-[16px] lg:text-[17px] leading-relaxed">
               <Editable path="about.p1" as="p" multiline />
               <Editable path="about.p2" as="p" multiline />
             </div>
           </Reveal>
+        )}
 
-        <dl className="order-1 lg:order-none lg:col-span-2 flex flex-col sm:flex-row sm:flex-wrap sm:justify-between gap-x-12 gap-y-8">
+        <dl className="mt-10 lg:mt-[7vh] flex flex-col sm:flex-row sm:justify-center divide-y divide-white/20 sm:divide-y-0 sm:divide-x">
           {about.stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse">
-              <dt className="mt-2 lg:mt-4 font-heading font-extrabold text-ink text-[clamp(1.35rem,2.5vw,2.4rem)] leading-tight">
-                {s.label}
-              </dt>
+            <div key={s.label} className="flex flex-col-reverse items-center py-8 sm:py-4 sm:px-[4.5vw] xl:px-16">
+              <dt className="mt-5 lg:mt-7 text-white font-semibold text-[clamp(1.05rem,1.6vw,1.5rem)] leading-snug">{s.label}</dt>
               <dd
-                className={`font-heading font-black text-brand-900 leading-[0.8] tracking-[-0.045em] ${
-                  velke ? "text-[34vw] sm:text-[19vw] lg:text-[min(20vw,32vh,20rem)]" : "text-[26vw] sm:text-[13vw] lg:text-[min(12.5vw,30vh,12.5rem)]"
+                className={`font-heading font-black text-brand-300 leading-[0.8] tracking-[-0.035em] ${
+                  n <= 2 ? "text-[27vw] sm:text-[min(15.5vw,34vh,15rem)]" : "text-[22vw] sm:text-[min(9.5vw,26vh,9rem)]"
                 }`}
               >
                 <CountUp value={s.number} />
@@ -55,10 +60,10 @@ export function About({ teamLink = true }: { blend?: string; teamLink?: boolean 
           ))}
         </dl>
 
-        {teamLink && (
-          <a href="#tim" className="btn order-3 lg:order-none justify-self-start px-8 py-4 text-[17px] text-white bg-brand-900 hover:-translate-y-[3px]">
-            Zoznámte sa s nami <ArrowRight size={18} />
-          </a>
+        {!withText && sekciaZapnuta(content, "onas") && (
+          <Link to="/o-nas" className="btn mt-8 lg:mt-[7vh] px-7 py-3.5 text-[16px] text-white border border-white/45 hover:bg-white/10">
+            Viac o ambulancii <ArrowRight size={17} />
+          </Link>
         )}
       </div>
     </section>

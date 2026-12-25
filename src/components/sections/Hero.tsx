@@ -18,7 +18,7 @@ const rise = (delay: number) => ({
  * Úvodná obrazovka: obrí nadpis VZADU, 3D medvedík VPREDU.
  *
  * Hĺbku robia tri vrstvy nad sebou (nadpis z-10, medvedík z-20, dve
- * veľké tlačidlá z-30), tieň medvedíka padajúci na písmená a jemný posun vrstiev
+ * tlačidlá z-30), tieň medvedíka padajúci na písmená a jemný posun vrstiev
  * za kurzorom. Medvedík smie prekryť len okraj písmen a nikdy nie dĺžeň
  * („detí“ sa bez neho číta ako „deti“) — pri zmene veľkostí to skontrolujte.
  *
@@ -67,7 +67,7 @@ export function Hero() {
     >
       <div aria-hidden className="absolute inset-0 grain pointer-events-none" />
 
-      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-68px)] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)] lg:pb-[var(--hb)]">
+      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-68px)] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)] lg:pb-16">
         {/* ── 1. vrstva: nadpis ── */}
         <motion.div style={{ x: textX, y: textY }} className="relative z-10 px-6 sm:px-10 lg:px-0 pt-7 lg:pt-6 lg:pb-6">
           <h1 className="font-heading font-black text-white leading-[0.96] tracking-[-0.03em] text-[clamp(2.7rem,14vw,7rem)] lg:text-[calc(var(--hu)*9.2)]">
@@ -80,7 +80,7 @@ export function Hero() {
         {/* ── 2. vrstva: 3D medvedík ── */}
         <motion.div
           style={{ x: bearX, y: bearY }}
-          className="pointer-events-none relative z-20 -mt-[13vw] sm:-mt-24 w-[106vw] -ml-[4vw] sm:w-[640px] sm:ml-[calc(50%-320px)] lg:absolute lg:mt-0 lg:ml-0 lg:left-[calc(var(--hx)+var(--hu)*40.8)] lg:-bottom-2 lg:w-[calc(var(--hu)*57)]"
+          className="pointer-events-none relative z-20 -mt-[13vw] sm:-mt-24 w-[106vw] -ml-[4vw] sm:w-[640px] sm:ml-[calc(50%-320px)] lg:absolute lg:mt-0 lg:ml-0 lg:left-[calc(var(--hx)+var(--hu)*40.8)] lg:-bottom-[6%] lg:w-[calc(var(--hu)*57)]"
         >
           <motion.img
             src={medved}
@@ -104,24 +104,25 @@ export function Hero() {
           <img src={kriz} alt="" width={420} height={420} className="hidden lg:block absolute w-[clamp(76px,7.4vw,116px)] right-[1.5%] top-[35%] mfloat-1" />
         </motion.div>
 
-        {/* ── 3. vrstva: dve veľké tlačidlá, každé na svojej polovici ── */}
-        <motion.div {...rise(0.55)} className="absolute z-30 inset-x-0 bottom-0 grid grid-cols-2 gap-3 lg:gap-6 px-4 pb-4 sm:px-8 sm:pb-6">
+        {/* ── 3. vrstva: dve tlačidlá — jedno pod nadpisom, druhé pod medvedíkom ── */}
+        <motion.div
+          {...rise(0.55)}
+          className="absolute z-30 inset-x-0 bottom-5 lg:bottom-9 grid grid-cols-2 gap-3 px-5 lg:block lg:px-0"
+        >
           <a
             href={clinic.bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn hero-btn text-white"
-            style={{ background: "linear-gradient(135deg, #DD4A0B, #B93A08)", boxShadow: "0 18px 44px rgba(20,40,5,0.45), inset 0 2px 0 rgba(255,255,255,0.25)" }}
+            className="btn hero-btn text-ink bg-[#FCD34D] hover:bg-[#FDE047] lg:absolute lg:bottom-0 lg:left-[var(--hx)]"
           >
             {hero.cta1}
-            <ArrowRight aria-hidden className="hidden sm:block" />
+            <ArrowRight aria-hidden size={17} className="hidden sm:block" />
           </a>
           <a
             href="#kontakt"
-            className="btn hero-btn text-ink"
-            style={{ background: "linear-gradient(135deg, #FDE047, #FBBF24)", boxShadow: "0 18px 44px rgba(20,40,5,0.45), inset 0 2px 0 rgba(255,255,255,0.6)" }}
+            className="btn hero-btn text-white bg-brand-900 hover:bg-brand-800 ring-1 ring-white/25 lg:absolute lg:bottom-0 lg:left-[calc(var(--hx)+var(--hu)*70.6)] lg:-translate-x-1/2"
           >
-            <Phone aria-hidden />
+            <Phone aria-hidden size={16} />
             {hero.cta2}
           </a>
         </motion.div>
