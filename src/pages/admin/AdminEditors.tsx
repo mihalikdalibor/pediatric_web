@@ -236,6 +236,16 @@ export function TextyTab() {
           <Field label="Hlavné tlačidlo" value={d.hero.cta1} onChange={(v) => set({ hero: { ...d.hero, cta1: v } })} />
           <Field label="Vedľajšie tlačidlo" value={d.hero.cta2} onChange={(v) => set({ hero: { ...d.hero, cta2: v } })} />
         </div>
+        <ImageField
+          label="Fotka v bubline"
+          url={d.hero.photo.url || undefined}
+          x={d.hero.photo.x}
+          y={d.hero.photo.y}
+          zoom={d.hero.photo.zoom}
+          onChange={(v) => set({ hero: { ...d.hero, photo: { ...d.hero.photo, ...v } } })}
+          hint="Najlepšie fotka na výšku alebo štvorec, aspoň 1200 × 1300 px, s tvárou okolo stredu – okraje orezáva tvar bubliny."
+        />
+        <Field label="Popis fotky (pre nevidiacich a vyhľadávače)" value={d.hero.photo.alt} onChange={(v) => set({ hero: { ...d.hero, photo: { ...d.hero.photo, alt: v } } })} />
       </Group>
 
       <Group title="O ambulancii" onReset={() => set({ about: clone(DEFAULT_CONTENT.about) })}>

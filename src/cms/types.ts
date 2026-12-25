@@ -193,6 +193,8 @@ export type SiteContent = {
     cta1: string;
     cta2: string;
     trust: { icon: string; label: string }[];
+    /** Fotka v bubline na úvode. Bez `url` sa ukáže prázdna bublina. */
+    photo: { url: string; alt: string; x: number; y: number; zoom: number };
   };
 
   trust: {

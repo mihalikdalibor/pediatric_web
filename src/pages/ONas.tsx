@@ -16,7 +16,7 @@ export default function ONas() {
         subtitle="Spoznajte ambulanciu, ktorá kladie dôraz na prevenciu, individuálny prístup a otvorenú komunikáciu s rodinami."
         waveColor="#FAFAF5"
       />
-      <About withText />
+      <About />
       {/* Iné poradie než na úvode, preto aj iné zlievanie. */}
       <Team blend="blend-y blend-b-cream" />
       <TrustBar blend="blend-y blend-b-mist" />

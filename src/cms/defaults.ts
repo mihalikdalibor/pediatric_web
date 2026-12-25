@@ -62,6 +62,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       { icon: "star", label: "VšZP · Dôvera · Union" },
       { icon: "stethoscope", label: "Dve atestácie z pediatrie" },
     ],
+    photo: { url: "", alt: "Detská ambulancia MUDr. Patrície Mihalíkovej", x: 50, y: 50, zoom: 1 },
   },
 
   trust: {

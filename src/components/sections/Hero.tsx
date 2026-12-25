@@ -1,9 +1,8 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Phone } from "lucide-react";
-import medved from "@/assets/hero/medved.webp";
-import medvedMaly from "@/assets/hero/medved-760.webp";
+import { ArrowRight, Heart, Phone } from "lucide-react";
 import kapsula from "@/assets/hero/kapsula.webp";
 import kriz from "@/assets/hero/kriz.webp";
+import srdce from "@/assets/hero/srdce.webp";
 import { useContent } from "@/cms/store";
 import { Editable } from "@/cms/edit";
 
@@ -14,21 +13,25 @@ const rise = (delay: number) => ({
   transition: { duration: 0.7, delay, ease: EASE },
 });
 
+/** Organický tvar bubliny v jednotkách 0–1, aby sa natiahol na každú veľkosť. */
+const BUBLINA =
+  "M.5 .02C.72 -.01 .93 .12 .98 .36C1.03 .62 .9 .93 .64 .98C.46 1.01 .38 .9 .22 .86C.05 .81 -.02 .62 .03 .42C.08 .18 .28 .05 .5 .02Z";
+
 /**
- * Úvodná obrazovka: obrí nadpis VZADU, 3D medvedík VPREDU.
+ * Úvodná obrazovka: obrí nadpis a obe tlačidlá vľavo, vpravo fotka v bubline.
  *
- * Hĺbku robia tri vrstvy nad sebou (nadpis z-10, medvedík z-20, dve
- * tlačidlá z-30), tieň medvedíka padajúci na písmená a jemný posun vrstiev
- * za kurzorom. Medvedík smie prekryť len okraj písmen a nikdy nie dĺžeň
- * („detí“ sa bez neho číta ako „deti“) — pri zmene veľkostí to skontrolujte.
+ * Fotka sa nahráva v administrácii (Texty webu → Úvodná sekcia). Hĺbku robí
+ * tieň, druhá bublina za fotkou a 3D doplnky, ktoré sa hýbu za kurzorom.
  *
- * Na počítači sa nadpis aj medvedík merajú tou istou jednotkou `--hu`
- * (pozri `.hero-3d` v index.css), takže sa prekrývajú rovnako na každom okne.
+ * Na počítači sa nadpis aj fotka merajú tou istou jednotkou `--hu` (pozri
+ * `.hero-3d` v index.css), takže k sebe sedia rovnako na každom okne.
  *
- * Obrázky sú vyrenderované v Blenderi, zdroj je v `tools/medved-3d.py`.
+ * Doplnky (aj odložený medvedík `medved.webp`) sú z Blenderu, zdroj je
+ * v `tools/medved-3d.py`.
  */
 export function Hero() {
   const { clinic, hero } = useContent();
+  const foto = hero.photo;
 
   // Posun vrstiev za myšou: −1 … 1 od stredu. Na dotyku a pri obmedzenom
   // pohybe ostáva všetko na mieste.
@@ -37,12 +40,10 @@ export function Hero() {
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 60, damping: 18 });
   const sy = useSpring(my, { stiffness: 60, damping: 18 });
-  // Nadpis a medvedík sa voči sebe pohnú len o pár pixelov, inak by pri kraji
-  // okna zakryl písmená. Hĺbku ťahajú najmä doplnky vpredu.
   const textX = useTransform(sx, (v) => v * -4);
   const textY = useTransform(sy, (v) => v * -3);
-  const bearX = useTransform(sx, (v) => v * 8);
-  const bearY = useTransform(sy, (v) => v * 5);
+  const fotoX = useTransform(sx, (v) => v * 8);
+  const fotoY = useTransform(sy, (v) => v * 5);
   const propX = useTransform(sx, (v) => v * 42);
   const propY = useTransform(sy, (v) => v * 26);
 
@@ -67,65 +68,69 @@ export function Hero() {
     >
       <div aria-hidden className="absolute inset-0 grain pointer-events-none" />
 
-      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-68px)] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)] lg:pb-16">
-        {/* ── 1. vrstva: nadpis ── */}
-        <motion.div style={{ x: textX, y: textY }} className="relative z-10 px-6 sm:px-10 lg:px-0 pt-7 lg:pt-6 lg:pb-6">
+      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-68px)] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)]">
+        {/* Nadpis a tlačidlá */}
+        <motion.div style={{ x: textX, y: textY }} className="relative z-10 px-6 sm:px-10 lg:px-0 pt-8 lg:pt-0">
           <h1 className="font-heading font-black text-white leading-[0.96] tracking-[-0.03em] text-[clamp(2.7rem,14vw,7rem)] lg:text-[calc(var(--hu)*9.2)]">
-            <motion.span {...rise(0.14)} className="block w-fit lg:text-[1.05em]"><Editable path="hero.headingLead" /></motion.span>
+            <motion.span {...rise(0.14)} className="block w-fit"><Editable path="hero.headingLead" /></motion.span>
             <motion.span {...rise(0.22)} className="block w-fit text-brand-300"><Editable path="hero.headingHighlight" /></motion.span>
             <motion.span {...rise(0.3)} className="block w-fit"><Editable path="hero.headingTail" /></motion.span>
           </h1>
+
+          <motion.div {...rise(0.45)} className="mt-7 lg:mt-[calc(var(--hu)*3.6)] flex flex-wrap gap-3 lg:gap-4">
+            <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn hero-btn text-ink bg-[#FCD34D] hover:bg-[#FDE047]">
+              {hero.cta1}
+              <ArrowRight aria-hidden size={17} />
+            </a>
+            <a href="#kontakt" className="btn hero-btn text-white bg-white/10 hover:bg-white/20 border border-white/55">
+              <Phone aria-hidden size={16} />
+              {hero.cta2}
+            </a>
+          </motion.div>
         </motion.div>
 
-        {/* ── 2. vrstva: 3D medvedík ── */}
-        <motion.div
-          style={{ x: bearX, y: bearY }}
-          className="pointer-events-none relative z-20 -mt-[13vw] sm:-mt-24 w-[106vw] -ml-[4vw] sm:w-[640px] sm:ml-[calc(50%-320px)] lg:absolute lg:mt-0 lg:ml-0 lg:left-[calc(var(--hx)+var(--hu)*40.8)] lg:-bottom-[6%] lg:w-[calc(var(--hu)*57)]"
-        >
-          <motion.img
-            src={medved}
-            srcSet={`${medvedMaly} 760w, ${medved} 1500w`}
-            sizes="(min-width: 1024px) 61vw, 100vw"
-            width={1500}
-            height={1500}
-            alt="Medvedík v lekárskom plášti máva a drží srdce"
-            fetchPriority="high"
-            initial={{ opacity: 0, y: 90, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.95, delay: 0.35, ease: EASE }}
-            className="block w-full h-auto origin-bottom"
-            style={{ filter: "drop-shadow(-14px 22px 22px rgba(14,38,4,0.5))" }}
-          />
-        </motion.div>
-
-        {/* 3D doplnky — najbližšie k divákovi, preto sa hýbu najviac */}
-        <motion.div aria-hidden style={{ x: propX, y: propY }} className="pointer-events-none absolute inset-0 z-20">
-          <img src={kapsula} alt="" width={420} height={420} className="absolute w-[21vw] max-w-[96px] right-[5%] top-[15%] lg:max-w-none lg:w-[clamp(96px,9.5vw,150px)] lg:right-[1%] lg:top-[5%] mfloat-2" />
-          <img src={kriz} alt="" width={420} height={420} className="hidden lg:block absolute w-[clamp(76px,7.4vw,116px)] right-[1.5%] top-[35%] mfloat-1" />
-        </motion.div>
-
-        {/* ── 3. vrstva: dve tlačidlá — jedno pod nadpisom, druhé pod medvedíkom ── */}
-        <motion.div
-          {...rise(0.55)}
-          className="absolute z-30 inset-x-0 bottom-5 lg:bottom-9 grid grid-cols-2 gap-3 px-5 lg:block lg:px-0"
-        >
-          <a
-            href={clinic.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn hero-btn text-ink bg-[#FCD34D] hover:bg-[#FDE047] lg:absolute lg:bottom-0 lg:left-[var(--hx)]"
+        {/* Fotka v bubline */}
+        <div className="mt-9 mb-10 lg:m-0 lg:absolute lg:inset-y-0 lg:left-[calc(var(--hx)+var(--hu)*55)] flex items-center justify-center">
+        <motion.div style={{ x: fotoX, y: fotoY }} className="relative w-[86vw] max-w-[520px] lg:max-w-none lg:w-[calc(var(--hu)*40.5)] aspect-[1/1.04]">
+          <svg aria-hidden width="0" height="0" className="absolute">
+            <clipPath id="bublina" clipPathUnits="objectBoundingBox"><path d={BUBLINA} /></clipPath>
+          </svg>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
+            className="absolute inset-0"
           >
-            {hero.cta1}
-            <ArrowRight aria-hidden size={17} className="hidden sm:block" />
-          </a>
-          <a
-            href="#kontakt"
-            className="btn hero-btn text-white bg-brand-900 hover:bg-brand-800 ring-1 ring-white/25 lg:absolute lg:bottom-0 lg:left-[calc(var(--hx)+var(--hu)*72.1)] lg:-translate-x-1/2"
-          >
-            <Phone aria-hidden size={16} />
-            {hero.cta2}
-          </a>
+            <svg aria-hidden viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
+              <path d={BUBLINA} fill="#7BC91E" transform="rotate(-20 .5 .5) translate(-.01 .015)" />
+            </svg>
+            <div className="absolute inset-0" style={{ filter: "drop-shadow(-10px 22px 26px rgba(14,38,4,0.45))" }}>
+              <div className="w-full h-full bg-[#E4F6BF]" style={{ clipPath: "url(#bublina)" }}>
+                {foto?.url ? (
+                  <img
+                    src={foto.url}
+                    alt={foto.alt}
+                    fetchPriority="high"
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: `${foto.x}% ${foto.y}%`, transform: `scale(${foto.zoom})`, transformOrigin: `${foto.x}% ${foto.y}%` }}
+                  />
+                ) : (
+                  <div className="w-full h-full grid place-content-center justify-items-center gap-3 text-brand-800">
+                    <Heart aria-hidden size={54} strokeWidth={1.6} />
+                    {import.meta.env.DEV && <span className="font-heading font-extrabold text-xl">Sem príde fotka</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+          {/* 3D doplnky — najbližšie k divákovi, preto sa hýbu najviac */}
+          <motion.div aria-hidden style={{ x: propX, y: propY }} className="pointer-events-none absolute inset-0">
+            <img src={srdce} alt="" width={420} height={420} className="absolute w-[34%] -left-[5%] -bottom-[3%] mfloat-1" />
+            <img src={kapsula} alt="" width={420} height={420} className="absolute w-[25%] -right-[3%] -top-[3%] mfloat-2" />
+            <img src={kriz} alt="" width={420} height={420} className="absolute w-[19%] right-[1%] bottom-[7%] mfloat-3" />
+          </motion.div>
         </motion.div>
+        </div>
       </div>
     </section>
   );

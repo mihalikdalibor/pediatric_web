@@ -32,7 +32,7 @@ export default function Home() {
     { kluc: "dovera", bg: "cream", render: (blend) => <TrustBar blend={blend} /> },
     { kluc: "oznamy", bg: "mint", render: (blend) => <Announcements blend={blend} /> },
     { kluc: "hodiny", bg: "cream", render: (blend) => <Hours blend={blend} /> },
-    { kluc: "oAmbulancii", bg: "cream", render: (blend) => <About blend={blend} /> },
+    { kluc: "oAmbulancii", bg: "cream", render: (blend) => <About blend={blend} teamLink={uvodZapnuta(content, "tim")} /> },
     { kluc: "starostlivost", bg: "mint", render: (blend) => <Care blend={blend} /> },
     { kluc: "galeria", bg: "cream", render: (blend) => <Gallery blend={blend} /> },
     { kluc: "tim", bg: "mint", render: (blend) => <Team blend={blend} /> },
