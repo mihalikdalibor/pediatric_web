@@ -120,7 +120,7 @@ export function Hero() {
           </a>
           <a
             href="#kontakt"
-            className="btn hero-btn text-white bg-brand-900 hover:bg-brand-800 ring-1 ring-white/25 lg:absolute lg:bottom-0 lg:left-[calc(var(--hx)+var(--hu)*70.6)] lg:-translate-x-1/2"
+            className="btn hero-btn text-white bg-brand-900 hover:bg-brand-800 ring-1 ring-white/25 lg:absolute lg:bottom-0 lg:left-[calc(var(--hx)+var(--hu)*72.1)] lg:-translate-x-1/2"
           >
             <Phone aria-hidden size={16} />
             {hero.cta2}

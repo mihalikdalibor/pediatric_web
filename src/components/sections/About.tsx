@@ -17,8 +17,6 @@ export function About({ withText = false }: { blend?: string; withText?: boolean
   const content = useContent();
   const { about } = content;
   const n = about.stats.length;
-  // Predložka („v“) nesmie ostať visieť na konci riadku.
-  const medzera = /(^|\s)\S$/.test(about.headingLead.trim()) ? "\u00a0" : " ";
 
   return (
     <section
@@ -30,8 +28,9 @@ export function About({ withText = false }: { blend?: string; withText?: boolean
       <div className="relative mx-auto w-full max-w-[1320px] px-6 lg:px-8 text-center">
         <Reveal direction="up">
           <h2 className="font-heading font-extrabold text-white text-[clamp(1.7rem,3.2vw,2.9rem)] leading-[1.15] tracking-tight text-balance">
-            <Editable path="about.headingLead" />{medzera}
-            <Editable path="about.headingHighlight" />{" "}
+            <Editable path="about.headingLead" />{" "}
+            {/* „v Topoľčanoch“ drží pokope, predložka neostane na konci riadku */}
+            <Editable path="about.headingHighlight" className="whitespace-nowrap" />{" "}
             <Editable path="about.headingTail" />
           </h2>
         </Reveal>
@@ -50,8 +49,8 @@ export function About({ withText = false }: { blend?: string; withText?: boolean
             <div key={s.label} className="flex flex-col-reverse items-center py-8 sm:py-4 sm:px-[4.5vw] xl:px-16">
               <dt className="mt-5 lg:mt-7 text-white font-semibold text-[clamp(1.05rem,1.6vw,1.5rem)] leading-snug">{s.label}</dt>
               <dd
-                className={`font-heading font-black text-brand-300 leading-[0.8] tracking-[-0.035em] ${
-                  n <= 2 ? "text-[27vw] sm:text-[min(15.5vw,34vh,15rem)]" : "text-[22vw] sm:text-[min(9.5vw,26vh,9rem)]"
+                className={`font-heading font-black text-brand-300 whitespace-nowrap leading-[0.8] tracking-[-0.035em] ${
+                  n <= 2 ? "text-[27vw] sm:text-[min(15.5vw,34vh,14.5rem)]" : "text-[22vw] sm:text-[min(9.5vw,26vh,9rem)]"
                 }`}
               >
                 <CountUp value={s.number} />
