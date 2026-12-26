@@ -977,8 +977,46 @@ html.cms-editing body {
 /* ============================================================
    REDUCED MOTION
    ============================================================ */
+/* ── Časté otázky: bubliny, ktoré samy prasknú ── */
+.faq-obal { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.faq-obal > * { grid-area: 1 / 1; }
+.faq-bublina {
+  display: grid; place-items: center; text-align: center;
+  width: min(100%, 430px); height: min(100%, 236px); padding: 1.5rem 2.75rem;
+  border-radius: 50% 50% 48% 52% / 54% 50% 50% 46%;
+  background:
+    radial-gradient(ellipse 13% 9% at 25% 21%, rgba(255,255,255,.95), rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 6% 5% at 34% 13%, rgba(255,255,255,.8), rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 60% 26% at 60% 96%, color-mix(in srgb, var(--farba) 75%, transparent), transparent 100%),
+    radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.04) 40%, color-mix(in srgb, var(--farba) 60%, transparent) 100%);
+  border: 2.5px solid color-mix(in srgb, var(--farba) 80%, white);
+  box-shadow: inset 0 0 34px color-mix(in srgb, var(--farba) 55%, transparent), 0 16px 40px rgba(0,20,30,.28);
+  animation: faq-vlna 5.5s ease-in-out infinite;
+}
+@keyframes faq-vlna {
+  0%, 100% { border-radius: 50% 50% 48% 52% / 54% 50% 50% 46%; transform: translateY(-5px) rotate(-.6deg); }
+  50% { border-radius: 47% 53% 53% 47% / 48% 55% 45% 52%; transform: translateY(7px) rotate(.8deg); }
+}
+.faq-kruh { width: 220px; height: 150px; border-radius: 50%; border: 9px solid var(--farba); opacity: 0; }
+.faq-kvapka { width: var(--v); height: var(--v); border-radius: 50%; background: var(--farba); opacity: 0; }
+.je-prasknuty .faq-bublina { animation: faq-puk .2s cubic-bezier(.3,0,.8,.6) forwards; }
+.je-prasknuty .faq-kruh { animation: faq-kruh .55s .13s cubic-bezier(.1,.7,.3,1) forwards; }
+.je-prasknuty .faq-kvapka { animation: faq-kvapka .75s .13s cubic-bezier(.12,.7,.35,1) forwards; }
+@keyframes faq-puk { 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes faq-kruh { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; border-width: 0; } }
+@keyframes faq-kvapka {
+  0% { transform: rotate(var(--u)) translateX(60px) scale(1.3); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--u)) translateX(calc(60px + var(--d))) scale(0); opacity: 0; }
+}
+.faq-karta { opacity: 0; transform: scale(.72); }
+.faq-karta.je-hotova { opacity: 1; transform: none; transition: opacity .2s .15s, transform .6s .15s cubic-bezier(.2,1.6,.4,1); }
+.faq-stupa { position: absolute; bottom: -70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.4), rgba(255,255,255,.05) 45%); animation: faq-stupa linear infinite; }
+@keyframes faq-stupa { to { transform: translate3d(24px, -1500px, 0); } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .faq-stupa { display: none; }
   *,
   *::before,
   *::after {

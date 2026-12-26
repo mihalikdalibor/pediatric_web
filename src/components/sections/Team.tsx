@@ -1,10 +1,9 @@
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { Link } from "react-router-dom";
-import { RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
 import { useContent } from "@/cms/store";
 import { sekciaZapnuta } from "@/data/content";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
+import { Obluk } from "@/components/decor/Obluk";
 import { hasPublicProfile, memberAnchor } from "@/lib/kolektiv";
 
 /** Farby avatara — musia sedieť s TONE_OPTIONS v administrácii. Používa ich aj stránka Kolektív. */
@@ -19,20 +18,21 @@ export const TEAM_TONE: Record<string, string> = {
   slate:  "linear-gradient(135deg, #A8BE8C 0%, #4F6B3A 100%)",
 };
 
-/** `blend` — pozri poznámku v TrustBar. */
-export function Team({ blend = "blend-y" }: { blend?: string }) {
+const BG = "#FF9457";
+
+export function Team() {
   const content = useContent();
   const { team, kolektiv } = content;
   return (
-    <section id="tim" className={`relative ${blend} py-24 bg-mint overflow-hidden`}>
-      <MedicalBackdrop seed={77} count={11} />
-      <div
-        className="absolute -top-20 -right-20 w-80 h-80 rounded-full border-2 border-brand-400/10 pointer-events-none spin-slow"
-        style={{ transformOrigin: "center" }}
-      />
+    <section id="tim" className="relative z-[1] [overflow-x:clip] py-20 lg:py-24" style={{ background: BG }}>
+      <Obluk position="top" color={BG} />
+      <Obluk position="bottom" color={BG} />
 
       <div className="relative mx-auto w-full max-w-5xl px-5 lg:px-8">
-        <SectionHeading eyebrow="Náš tím" title={team.heading} subtitle={team.subheading} />
+        <Reveal direction="up" className="text-center mb-10 lg:mb-14">
+          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance">{team.heading}</h2>
+          <p className="mt-4 text-ink text-[17px] lg:text-[20px]">{team.subheading}</p>
+        </Reveal>
 
         <RevealGroup className="flex flex-col sm:flex-row justify-center items-stretch gap-8" stagger={0.16}>
           {team.members.map((m) => (

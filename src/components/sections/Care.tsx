@@ -1,75 +1,135 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import kufor from "@/assets/kufrik/kufrik.webp";
+import fonendoskop from "@/assets/kufrik/fonendoskop.webp";
+import injekcia from "@/assets/kufrik/injekcia.webp";
+import teplomer from "@/assets/kufrik/teplomer.webp";
+import potvrdenie from "@/assets/kufrik/potvrdenie.webp";
+import poradna from "@/assets/kufrik/poradna.webp";
+import recept from "@/assets/kufrik/recept.webp";
+import { Reveal } from "@/components/ui/Reveal";
+import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
 import { sekciaZapnuta } from "@/data/content";
 import { Editable } from "@/cms/edit";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
-const TONES: Record<string, { from: string; to: string; fg: string; chip: string }> = {
-  brand: { from: "rgba(163,219,46,0.2)", to: "rgba(102,196,28,0.12)", fg: "#4F9D14", chip: "rgba(102,196,28,0.12)" },
-  coral: { from: "rgba(249,115,22,0.18)", to: "rgba(234,106,10,0.1)", fg: "#EA6A0A", chip: "rgba(249,115,22,0.1)" },
-  sky:   { from: "rgba(94,200,232,0.2)", to: "rgba(94,200,232,0.1)", fg: "#2C90B5", chip: "rgba(94,200,232,0.12)" },
-  gold:  { from: "rgba(251,191,36,0.22)", to: "rgba(245,158,11,0.12)", fg: "#B7791F", chip: "rgba(251,191,36,0.14)" },
-};
+const BG = "#A9DD3B";
+/** Predmety v poradí kariet; pri viacerých kartách sa opakujú. */
+const PREDMETY = [fonendoskop, injekcia, teplomer, potvrdenie, poradna, recept];
+const SNIMOK = 16;
+const obmedz = (v: number) => Math.min(1, Math.max(0, v));
 
-/** `blend` — pozri poznámku v TrustBar. */
-export function Care({ blend = "blend-y blend-b-cream" }: { blend?: string }) {
+/**
+ * S čím k nám môžete prísť — lekársky kufrík, z ktorého vyletia predmety.
+ *
+ * Všetko riadi rolovanie, klikať netreba. Kufrík má 16 snímok otvárania
+ * (Blender, `tools/kufrik-3d.py`), predmety letia oblúkom z neho na svoje
+ * miesto pri texte. Keď je sekcia v strede obrazovky, všetko už leží na mieste.
+ */
+export function Care() {
   const content = useContent();
   const { care } = content;
+  const plocha = useRef<HTMLDivElement>(null);
+  const kufrik = useRef<HTMLDivElement>(null);
+  const riadky = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    const k = kufrik.current;
+    const pl = plocha.current;
+    if (!k || !pl) return;
+    const polozky = riadky.current.filter(Boolean).map((li) => ({
+      li: li!, obal: li!.querySelector<HTMLElement>("[data-miesto]")!, obr: li!.querySelector<HTMLElement>("[data-predmet]")!, text: li!.querySelector<HTMLElement>("[data-text]")!,
+    }));
+    const pokoj = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let p = -1;
+
+    const krok = () => {
+      const vh = window.innerHeight;
+      const siroke = window.innerWidth >= 1024;
+      const rk = k.getBoundingClientRect();
+      const rp = pl.getBoundingClientRect();
+      // 0 = sekcia sa práve vynára zdola, 1 = kufrík je v pohodlnej výške na čítanie.
+      const c = pokoj ? 1 : siroke ? obmedz((vh * 0.74 - rp.top) / (vh * 0.46)) : obmedz((vh * 0.98 - rk.top) / (vh * 0.42));
+      p = p < 0 || pokoj ? c : p + (c - p) * 0.16;
+
+      const snimka = Math.round(obmedz(p / 0.42) * (SNIMOK - 1));
+      k.style.backgroundPosition = `${((snimka % 4) / 3) * 100}% ${(Math.floor(snimka / 4) / 3) * 100}%`;
+
+      const x0 = rk.left + rk.width / 2;
+      const y0 = rk.top + rk.height * 0.52;
+      polozky.forEach(({ li, obal, obr, text }, i) => {
+        const r = obal.getBoundingClientRect();
+        const t = pokoj ? 1 : siroke
+          ? obmedz((p - 0.26 - i * 0.055) / 0.42)
+          : obmedz((vh * 0.99 - li.getBoundingClientRect().top) / (vh * 0.26)) * (p > 0.35 ? 1 : 0);
+        const e = 1 - (1 - t) ** 3;
+        const dx = (x0 - (r.left + r.width / 2)) * (1 - e);
+        // Na mobile je kufrík ďaleko hore, predmet priletí len z kúska nad riadkom.
+        const dy = (siroke ? y0 - (r.top + r.height / 2) : -170) * (1 - e) - Math.sin(e * Math.PI) * (siroke ? 130 : 30);
+        obr.style.transform = `translate3d(${dx}px,${dy}px,0) rotate(${(1 - e) * (i % 2 ? 220 : -220)}deg) scale(${0.25 + 0.75 * e})`;
+        obr.style.opacity = String(obmedz(t * 8));
+        text.style.opacity = String(obmedz((t - 0.35) / 0.5));
+      });
+      raf = Math.abs(c - p) > 0.002 ? requestAnimationFrame(krok) : 0;
+    };
+    const spusti = () => { if (!raf) raf = requestAnimationFrame(krok); };
+    spusti();
+    window.addEventListener("scroll", spusti, { passive: true });
+    window.addEventListener("resize", spusti);
+    return () => { window.removeEventListener("scroll", spusti); window.removeEventListener("resize", spusti); cancelAnimationFrame(raf); };
+  }, [care.areas.length]);
+
+  const polovica = Math.ceil(care.areas.length / 2);
+
   return (
-    <section id="starostlivost" className={`relative ${blend} py-24 bg-mint overflow-hidden`}>
-      <MedicalBackdrop seed={55} count={12} />
-      <div className="absolute inset-0 cross-grid pointer-events-none" />
-      <div
-        className="absolute -top-24 -right-24 w-96 h-96 rounded-full border border-brand-400/15 pointer-events-none spin-slow"
-        style={{ transformOrigin: "center" }}
-      />
+    <section id="starostlivost" className="relative z-[1] [overflow-x:clip] py-16 lg:py-20" style={{ background: BG }}>
+      <Obluk position="top" color={BG} />
+      <Obluk position="bottom" color={BG} />
+      <div className="mx-auto w-full max-w-[1320px] px-5 lg:px-8">
+        <Reveal direction="up" className="text-center">
+          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance"><Editable path="care.heading" /></h2>
+          <p className="mt-4 text-ink text-[17px] lg:text-[20px]"><Editable path="care.subheading" /></p>
+        </Reveal>
 
-      <div className="relative mx-auto w-full max-w-[1320px] px-5 lg:px-8">
-        <SectionHeading
-          eyebrow={care.label}
-          title={care.heading}
-          subtitle={care.subheading}
-        />
-
-        <RevealGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" stagger={0.08}>
-          {care.areas.map((a, ai) => {
-            const t = TONES[a.tone] ?? TONES.brand;
-            return (
-              <motion.div key={a.title} variants={revealItem}>
-                <div className="card-premium h-full p-7 group relative overflow-hidden">
-                  <span className="card-glow" />
-                  {/* corner accent */}
-                  <span
-                    className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ background: `radial-gradient(circle, ${t.from}, transparent 70%)` }}
-                  />
-                  <span
-                    className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6"
-                    style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}
-                  >
-                    <Icon name={a.icon as IconName} size={26} style={{ color: t.fg }} strokeWidth={2} />
+        <div ref={plocha} className="relative mt-6 lg:mt-10 lg:grid lg:grid-cols-[1fr_minmax(340px,440px)_1fr] lg:gap-x-6 lg:items-center">
+          <div
+            ref={kufrik}
+            aria-hidden
+            className="mx-auto w-[min(76vw,330px)] lg:w-full aspect-square lg:row-start-1 lg:row-span-3 lg:col-start-2 -mb-2 lg:mb-0"
+            style={{ backgroundImage: `url(${kufor})`, backgroundSize: "400% 400%", filter: "drop-shadow(0 22px 22px rgba(30,50,5,.28))" }}
+          />
+          <ul className="contents">
+            {care.areas.map((a, i) => {
+              const vlavo = i < polovica;
+              const riadok = (vlavo ? i : i - polovica) + 1;
+              return (
+                <li
+                  key={i}
+                  ref={(el) => { riadky.current[i] = el; }}
+                  className={`relative z-10 flex items-center gap-4 lg:gap-5 py-4 lg:py-5 ${vlavo ? "lg:col-start-1 lg:flex-row-reverse lg:text-right" : "lg:col-start-3"} lg:row-start-[var(--r)]`}
+                  style={{ "--r": riadok } as Record<string, number>}
+                >
+                  <span data-miesto aria-hidden className="block w-[92px] h-[92px] lg:w-[138px] lg:h-[138px] flex-shrink-0">
+                    <img data-predmet src={PREDMETY[i % PREDMETY.length]} alt="" width={360} height={360} className="w-full h-full" style={{ filter: "drop-shadow(0 10px 10px rgba(30,50,5,.25))", willChange: "transform" }} />
                   </span>
-                  <Editable path={`care.areas.${ai}.title`} as="h3" className="relative font-heading font-bold text-ink text-[18px] mb-2.5" />
-                  <Editable path={`care.areas.${ai}.text`} as="p" multiline className="relative text-ink-light text-[14.5px] leading-relaxed" />
-                </div>
-              </motion.div>
-            );
-          })}
-        </RevealGroup>
+                  <div data-text className="min-w-0">
+                    <Editable path={`care.areas.${i}.title`} as="h3" className="font-heading font-extrabold text-ink text-[1.25rem] lg:text-[1.5rem] leading-tight" />
+                    <Editable path={`care.areas.${i}.text`} as="p" multiline className="mt-1.5 text-ink text-[15.5px] lg:text-[16px] leading-relaxed" />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         {sekciaZapnuta(content, "cennik") && (
-          <Reveal className="mt-12 text-center" delay={0.1}>
-            <p className="text-ink-light text-[15px] mb-5">
-              Prehľad samoplatných výkonov a ich cien nájdete v cenníku.
-            </p>
-            <Link to="/cennik" className="btn btn-ghost px-7 py-3.5 text-sm">
-              Zobraziť cenník <ArrowRight size={16} />
+          <div className="mt-8 lg:mt-10 text-center">
+            <Link to="/cennik" className="btn px-7 py-4 text-[16px] text-white bg-brand-900 hover:-translate-y-[3px]">
+              Zobraziť cenník <ArrowRight size={16} aria-hidden />
             </Link>
-          </Reveal>
+          </div>
         )}
       </div>
     </section>

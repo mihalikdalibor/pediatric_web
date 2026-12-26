@@ -18,7 +18,7 @@ export default function ONas() {
       />
       <About />
       {/* Iné poradie než na úvode, preto aj iné zlievanie. */}
-      <Team blend="blend-y blend-b-cream" />
+      <Team />
       <TrustBar blend="blend-y blend-b-mist" />
       <CtaBand />
     </>

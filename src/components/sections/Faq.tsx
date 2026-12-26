@@ -1,99 +1,98 @@
-import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import { ChevronDown, MessageCircleQuestion, ArrowRight } from "lucide-react";
-import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, Phone } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
+import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
-/** Subtle floating "?" marks. */
-function QuestionMarks() {
-  const marks = [
-    { l: "6%", t: "12%", s: 44, c: "#A3DB2E", d: "mfloat-1" },
-    { l: "88%", t: "20%", s: 36, c: "#F97316", d: "mfloat-2" },
-    { l: "12%", t: "74%", s: 30, c: "#5EC8E8", d: "mfloat-3" },
-    { l: "82%", t: "78%", s: 48, c: "#A3DB2E", d: "mfloat-4" },
-  ];
-  return (
-    <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-      {marks.map((m, i) => (
-        <span key={i} className={`absolute font-black ${m.d}`} style={{ left: m.l, top: m.t, fontSize: m.s, color: m.c, opacity: 0.12 }}>
-          ?
-        </span>
-      ))}
-    </div>
-  );
-}
+const BG = "#0C4A60";
+/** Farba bubliny a kvapiek po prasknutí. */
+const FARBY = ["#FFC93C", "#FF8A4C", "#A9DD3B", "#6FD0EC", "#FF9DB0"];
+const KVAPKY = 12;
 
-/** `blend` — pozri poznámku v TrustBar. */
-export function Faq({ blend = "blend-y blend-b-cream" }: { blend?: string }) {
+/** Bubliny stúpajúce v pozadí: poloha, veľkosť, trvanie a posun v sekundách. */
+const POZADIE = [[4, 26, 17, 0], [13, 54, 24, -9], [27, 18, 14, -4], [41, 36, 20, -14], [58, 22, 16, -2], [69, 60, 26, -18], [81, 30, 19, -7], [93, 44, 22, -12]];
+
+/**
+ * Časté otázky — každá príde v bubline, ktorá pri rolovaní sama praskne
+ * a nechá po sebe odpoveď. Klikať netreba.
+ *
+ * Odpovede sú v stránke od začiatku (čítačky, vyhľadávanie aj Ctrl+F ich
+ * nájdu) a majú svoje miesto, takže pri praskaní nič neposkočí. Bublina
+ * praskne raz a už sa nevráti.
+ */
+export function Faq() {
   const { faq, clinic } = useContent();
-  const [open, setOpen] = useState<number | null>(faq[0]?.id ?? null);
+  const mriezka = useRef<HTMLDivElement>(null);
+  const [prasknute, setPrasknute] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    const el = mriezka.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPrasknute(Object.fromEntries(faq.map((f) => [f.id, true])));
+      return;
+    }
+    const casovace: number[] = [];
+    // Praskne, keď je bublina celá nad spodnou štvrtinou obrazovky.
+    const io = new IntersectionObserver((zaznamy) => {
+      zaznamy.filter((z) => z.isIntersecting || z.boundingClientRect.top < 0).forEach((z, i) => {
+        io.unobserve(z.target);
+        const id = Number((z.target as HTMLElement).dataset.id);
+        casovace.push(window.setTimeout(() => setPrasknute((s) => ({ ...s, [id]: true })), 350 + i * 260));
+      });
+    }, { rootMargin: "0px 0px -24% 0px", threshold: 0.55 });
+    el.querySelectorAll("[data-id]").forEach((x) => io.observe(x));
+    return () => { io.disconnect(); casovace.forEach(clearTimeout); };
+  }, [faq]);
 
   return (
-    <section id="faq" className={`relative ${blend} py-24 bg-mint overflow-hidden`}>
-      <MedicalBackdrop seed={88} count={11} />
-      <QuestionMarks />
-      <div className="relative mx-auto w-full max-w-3xl px-5 lg:px-8">
-        <SectionHeading eyebrow="Otázky" title="Na čo sa rodičia pýtajú najčastejšie" />
+    <section id="faq" className="relative z-[1] [overflow-x:clip] py-16 lg:py-24" style={{ background: BG }}>
+      <Obluk position="top" color={BG} />
+      <Obluk position="bottom" color={BG} />
+      <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
+        {POZADIE.map(([x, v, t, o], i) => (
+          <span key={i} className="faq-stupa" style={{ left: `${x}%`, width: v, height: v, animationDuration: `${t}s`, animationDelay: `${o}s` }} />
+        ))}
+      </div>
 
-        <RevealGroup className="space-y-3.5" stagger={0.07}>
+      <div className="relative mx-auto w-full max-w-[1160px] px-5 lg:px-8">
+        <Reveal direction="up" className="text-center">
+          <h2 className="font-heading font-black text-white text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance mb-10 lg:mb-14">Na čo sa rodičia pýtajú najčastejšie</h2>
+        </Reveal>
+
+        <div ref={mriezka} className="grid lg:grid-cols-2 gap-5 lg:gap-7">
           {faq.map((f, i) => {
-            const isOpen = open === f.id;
+            const hotovo = !!prasknute[f.id];
+            const farba = FARBY[i % FARBY.length];
+            const posledna = i === faq.length - 1 && faq.length % 2 === 1;
             return (
-              <motion.div key={f.id} variants={revealItem}>
-                <div
-                  className="rounded-2xl border bg-white/85 backdrop-blur-sm overflow-hidden transition-all duration-300"
-                  style={{
-                    borderColor: isOpen ? "rgba(102,196,28,0.4)" : "rgba(226,239,196,0.9)",
-                    boxShadow: isOpen ? "0 12px 34px rgba(102,196,28,0.14)" : "0 2px 10px rgba(30,42,15,0.05)",
-                  }}
-                >
-                  <button onClick={() => setOpen(isOpen ? null : f.id)} className="w-full flex items-center gap-4 text-left px-5 py-5 group" aria-expanded={isOpen}>
-                    <span
-                      className="flex-shrink-0 w-9 h-9 rounded-xl grid place-items-center text-sm font-bold transition-all duration-300"
-                      style={{
-                        background: isOpen ? "linear-gradient(135deg, #66C41C, #A3DB2E)" : "rgba(163,219,46,0.14)",
-                        color: isOpen ? "#fff" : "#4F9D14",
-                        boxShadow: isOpen ? "0 6px 16px rgba(102,196,28,0.3)" : "none",
-                      }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex-1 font-heading font-bold text-ink text-[15.5px] leading-snug group-hover:text-brand-700 transition-colors">
-                      {f.question}
-                    </span>
-                    <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.25 }} style={{ color: isOpen ? "#66C41C" : "#86946A" }}>
-                      <ChevronDown size={20} />
-                    </motion.span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: "easeInOut" }} className="overflow-hidden">
-                        <div className="px-5 pb-6 pl-[68px]">
-                          <div className="h-px mb-4 rounded-full" style={{ background: "linear-gradient(90deg, rgba(163,219,46,0.4), transparent)" }} />
-                          <p className="text-ink-light leading-relaxed text-[14.5px]">{f.answer}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+              <div key={f.id} data-id={f.id} className={`relative min-h-[210px] ${posledna ? "lg:col-span-2" : ""}`} style={{ "--farba": farba } as CSSProperties}>
+                <article className={`faq-karta h-full rounded-[1.75rem] lg:rounded-[2.25rem] bg-white p-6 lg:p-8 ${hotovo ? "je-hotova" : ""}`}>
+                  <h3 className="font-heading font-extrabold text-ink text-[1.25rem] lg:text-[1.5rem] leading-tight">{f.question}</h3>
+                  <span aria-hidden className="block mt-4 mb-4 h-1.5 w-14 rounded-full" style={{ background: farba }} />
+                  <p className="text-ink text-[16px] lg:text-[17px] leading-relaxed whitespace-pre-line">{f.answer}</p>
+                </article>
+                <div aria-hidden className={`faq-obal ${hotovo ? "je-prasknuty" : ""}`}>
+                  <div className="faq-bublina" style={{ animationDelay: `${-i * 0.9}s` }}>
+                    <span className="font-heading font-extrabold text-white text-[1.2rem] lg:text-[1.45rem] leading-tight text-balance">{f.question}</span>
+                  </div>
+                  <span className="faq-kruh" />
+                  {Array.from({ length: KVAPKY }, (_, k) => (
+                    <span key={k} className="faq-kvapka" style={{ "--u": `${(360 / KVAPKY) * k + (k % 2) * 9}deg`, "--v": `${9 + (k % 4) * 5}px`, "--d": `${120 + (k % 3) * 46}px` } as CSSProperties} />
+                  ))}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </RevealGroup>
+        </div>
 
-        <Reveal className="mt-10" delay={0.1}>
-          <div className="rounded-3xl p-7 text-center bg-white/70 border border-line backdrop-blur-sm">
-            <MessageCircleQuestion size={26} className="text-brand-600 mx-auto mb-3" />
-            <p className="text-ink font-semibold mb-1">Nenašli ste odpoveď na svoju otázku?</p>
-            <p className="text-ink-light text-sm mb-5">Radi vám pomôžeme – ozvite sa nám telefonicky alebo e-mailom.</p>
-            <div className="flex flex-wrap gap-3 justify-center">
-              <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className="btn btn-brand px-6 py-3 text-sm">{clinic.phone}</a>
-              <a href="#kontakt" className="btn btn-ghost px-6 py-3 text-sm">Kontakt <ArrowRight size={15} /></a>
-            </div>
+        <div className="mt-10 lg:mt-14 text-center">
+          <p className="text-white text-[18px] lg:text-[20px] font-semibold">Nenašli ste odpoveď? Radi vám pomôžeme.</p>
+          <div className="mt-5 flex flex-wrap gap-3 justify-center">
+            <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className="btn px-7 py-4 text-[16px] text-ink bg-[#FFC93C] hover:bg-[#FFD869]"><Phone size={16} aria-hidden /> {clinic.phone}</a>
+            <a href="#kontakt" className="btn px-7 py-4 text-[16px] text-white border border-white/55 hover:bg-white/10">Kontakt <ArrowRight size={16} aria-hidden /></a>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
