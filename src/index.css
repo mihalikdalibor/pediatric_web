@@ -112,7 +112,7 @@
   /* Výšku stohu oznamovacích pásov dopĺňa SiteShell za behu. */
   --banner-h: 0px;
   /* Výška rozloženej hlavičky vrátane oblúka (na počítači viď nižšie). */
-  --lista: 178px;
+  --lista: 132px;
 }
 
 /* ============================================================
@@ -983,7 +983,7 @@ html.cms-editing body {
 .faq-stupa { will-change: transform; position: absolute; bottom: -70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.4), rgba(255,255,255,.05) 45%); animation: faq-stupa linear infinite; }
 @keyframes faq-stupa { to { transform: translate3d(24px, -1500px, 0); } }
 
-@media (min-width: 1024px) { :root { --lista: 252px; } }
+@media (min-width: 1024px) { :root { --lista: 214px; } }
 
 /* Časti hlavičky, ktoré sa po odrolovaní zložia na nulovú výšku. */
 .hlavicka-zlozi { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.22,1,.36,1), visibility .3s; }
