@@ -49,15 +49,6 @@ function useJsonLd() {
 }
 
 /**
- * Výška navigačnej lišty v nescrollovanom stave.
- *
- * Kedysi sem patril aj zelený pruh s číslom a stavom ambulancie. Ten je preč —
- * kontaktné údaje sa presunuli do bubliny pri tlačidle „Objednať sa“, kde ich
- * človek nájde vtedy, keď ich naozaj hľadá, a lišta je o 32 px nižšia.
- */
-const CHROME_H = 84;
-
-/**
  * Kam presne doskrolovať pri kotve.
  *
  * MUSÍ sedieť so `scroll-margin-top` v index.css. Na úvodnej stránke rieši
@@ -65,7 +56,7 @@ const CHROME_H = 84;
  * nižšie — keby si tie dve čísla nesedeli, tá istá kotva by skončila inde
  * podľa toho, odkiaľ človek prišiel.
  */
-const ANCHOR_OFFSET = CHROME_H;
+const ANCHOR_OFFSET = 84; // zložená hlavička a malá medzera
 
 /**
  * Sleduje výšku stohu oznamovacích pásov a vystaví ju ako CSS premennú
@@ -182,7 +173,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         />
       </header>
 
-      <main id="obsah" style={{ paddingTop: `calc(${CHROME_H}px + var(--banner-h, 0px))` }}>
+      <main id="obsah" className="[overflow-x:clip]" style={{ paddingTop: `calc(var(--lista) + var(--banner-h, 0px))` }}>
         {children}
       </main>
 

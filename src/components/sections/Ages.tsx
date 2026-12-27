@@ -95,7 +95,7 @@ export function Ages() {
 
         <div className="grid lg:grid-cols-[430px_1fr] lg:gap-16">
           {/* Meter s medvedíkom. Na mobile pás pod lištou, na počítači stĺpec. */}
-          <div aria-hidden className="sticky top-[60px] lg:top-[100px] z-10 self-start -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0 pt-3 pb-3 lg:p-0" style={{ background: BG }}>
+          <div aria-hidden className="sticky top-[62px] lg:top-[100px] z-10 self-start -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0 pt-3 pb-3 lg:p-0" style={{ background: BG }}>
             <div className="relative h-[210px] lg:h-[min(74vh,640px)] max-w-[430px] mx-auto">
               <div className="absolute left-0 bottom-0 top-0 w-[54px] lg:w-[76px] rounded-2xl bg-white overflow-hidden">
                 {Array.from({ length: 20 }, (_, i) => (i + 1) * 10).map((v) => (

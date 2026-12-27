@@ -111,8 +111,8 @@
 
   /* Výšku stohu oznamovacích pásov dopĺňa SiteShell za behu. */
   --banner-h: 0px;
-  /* Výška plávajúcej lišty — musí sedieť s CHROME_H v SiteShell.tsx. */
-  --lista: 84px;
+  /* Výška rozloženej hlavičky vrátane oblúka (na počítači viď nižšie). */
+  --lista: 178px;
 }
 
 /* ============================================================
@@ -983,7 +983,13 @@ html.cms-editing body {
 .faq-stupa { will-change: transform; position: absolute; bottom: -70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.4), rgba(255,255,255,.05) 45%); animation: faq-stupa linear infinite; }
 @keyframes faq-stupa { to { transform: translate3d(24px, -1500px, 0); } }
 
-/* Úvodný blok stránky siaha až pod plávajúcu lištu. */
+@media (min-width: 1024px) { :root { --lista: 252px; } }
+
+/* Časti hlavičky, ktoré sa po odrolovaní zložia na nulovú výšku. */
+.hlavicka-zlozi { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.22,1,.36,1), visibility .3s; }
+.hlavicka-zlozi.je-zlozena { grid-template-rows: 0fr; visibility: hidden; }
+
+/* Úvodný blok stránky siaha až pod hlavičku, aby pri jej zložení nevznikla medzera. */
 .pod-listou { margin-top: calc(-1 * (var(--lista) + var(--banner-h, 0px))); padding-top: calc(var(--lista) + var(--banner-h, 0px)); }
 
 /* Farebné bubliny: vyskočia pri príchode na obrazovku a ich tvar sa jemne vlní. */

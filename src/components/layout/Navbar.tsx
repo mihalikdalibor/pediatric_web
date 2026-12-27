@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowRight, ChevronDown, Phone, Mail, HeartPulse } from "lucide-react";
-import { QuickContact } from "./QuickContact";
+import { Menu, X, ArrowRight, ChevronDown, Phone, Mail, MapPin } from "lucide-react";
+import { Logo } from "@/components/decor/Logo";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { NAV_MENU, NAV_ANCHORS, sekciaZapnuta, uvodZapnuta, type NavEntry, type NavLeaf } from "@/data/content";
 import { useContent } from "@/cms/store";
-import { useScrolled, useScrollSpy, useScrollProgress } from "@/hooks/useUi";
-import { cn } from "@/lib/utils";
+import { useScrolled, useScrollSpy } from "@/hooks/useUi";
+import { cn, getClinicStatus, nextOpenLabel, type ClinicStatus } from "@/lib/utils";
 
 /**
  * Odkaz na kotvu úvodnej stránky.
@@ -44,17 +44,29 @@ function AnchorLink({
 
 export function Navbar({ notices }: { notices?: React.ReactNode }) {
   const content = useContent();
-  const { clinic } = content;
+  const { clinic, hours, vacation } = content;
   const location = useLocation();
   const isHome = location.pathname === "/";
-  const scrolled = useScrolled(20);
-  const progress = useScrollProgress();
+  const scrolled = useScrolled(90);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number>();
+
+  /* Po odrolovaní (a pri otvorenom mobilnom menu) sa hlavička zloží do
+     jedného riadku. Výšku rozloženej hlavičky pozná aj CSS (`--lista`). */
+  const zlozena = scrolled || mobileOpen;
+
+  // Živý stav ambulancie do horného pásu.
+  const [stav, setStav] = useState<ClinicStatus>("closed");
+  useEffect(() => {
+    const tik = () => setStav(getClinicStatus(hours, vacation).status);
+    tik();
+    const id = window.setInterval(tik, 60_000);
+    return () => window.clearInterval(id);
+  }, [hours, vacation]);
 
   /*
    * Menu je statická konštanta, ale niektoré sekcie sa dajú v administrácii
@@ -126,236 +138,142 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
     closeTimer.current = window.setTimeout(() => setOpenGroup(null), 140);
   };
 
+  const telefon = `tel:${clinic.phone.replace(/\s/g, "")}`;
+  const vPase = "inline-flex items-center gap-2 hover:underline underline-offset-4 decoration-2";
+  const objednat = "inline-flex items-center justify-center rounded-full bg-[#FFC93C] hover:bg-[#FFD869] text-ink font-bold whitespace-nowrap transition-colors";
+  const polozka = (active: boolean) =>
+    cn("relative inline-flex items-center gap-1 px-3 xl:px-4 py-2 font-heading font-extrabold text-[16px] xl:text-[17px] whitespace-nowrap transition-colors duration-200", active ? "text-[#24500B]" : "text-ink hover:text-[#38700F]");
+  const ciara = <motion.span layoutId="nav-ciara" className="absolute inset-x-3 xl:inset-x-4 bottom-0.5 h-[3px] rounded-full bg-[#E2542B]" transition={{ type: "spring", stiffness: 380, damping: 32 }} />;
+
   return (
-    <motion.nav
-      initial={{ y: -16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
-    >
-      {/* Oznamy sú úplne hore, dve časti lišty plávajú pod nimi. */}
+    <nav aria-label="Hlavná ponuka" className="relative">
+      {/* Oznamy sú úplne hore, hlavička je pod nimi. */}
       <div className="relative z-0 pointer-events-auto">{notices}</div>
 
-      {/* Lišta má dve časti: vľavo bublina s menom, vpravo ponuka.
-          Medzi nimi je voľno, cez ktoré vidno stránku — preto hlavička
-          neprijíma kliknutia, iba jej časti (`pointer-events-auto`).
-          `z-20` drží rozbalené panely nad oznamami aj nad mobilným menu. */}
-      <div
-        ref={navRef}
-        className={cn(
-          "relative z-20 mx-auto w-full max-w-[1400px] px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-3",
-          "transition-[padding] duration-500",
-          scrolled ? "pt-2" : "pt-3",
-        )}
-      >
-        {/* Bublina s menom */}
-        <Link
-          to="/"
-          className={cn(
-            "pointer-events-auto group relative flex items-center gap-2.5 min-w-0 lg:flex-shrink-0 rounded-full bg-[#24500B] ring-[3px] ring-white pl-1.5 pr-5 xl:pr-7",
-            "shadow-[0_10px_30px_rgba(20,40,5,0.22)] transition-[height] duration-500",
-            scrolled ? "h-[54px]" : "h-[60px]",
-          )}
-        >
-          <span className="grid place-items-center flex-shrink-0 h-[calc(100%-10px)] aspect-square rounded-full bg-[#FFC93C] transition-transform duration-500 ease-spring group-hover:scale-110 group-hover:-rotate-12">
-            <HeartPulse size={26} strokeWidth={2.3} className="text-[#24500B]" aria-hidden />
-          </span>
-          <span className="leading-tight min-w-0">
-            <span className="block font-heading font-extrabold text-white text-[14px] sm:text-[16px] tracking-tight truncate">
-              {clinic.doctor}
-            </span>
-            <span className="block lg:hidden xl:block text-[10.5px] sm:text-[11.5px] text-white/85 font-medium truncate">
-              {clinic.tagline}
-            </span>
-          </span>
-        </Link>
+      <div ref={navRef} className="relative z-20 pointer-events-auto">
+        {/* ── Pás s kontaktom ── */}
+        <div className={cn("hlavicka-zlozi bg-[#24500B] text-white", zlozena && "je-zlozena")}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="mx-auto max-w-[1320px] h-[50px] px-4 sm:px-6 flex items-center justify-between sm:justify-center gap-5 lg:gap-8 text-[15px] font-semibold whitespace-nowrap">
+              <span className="hidden lg:inline-flex items-center gap-2.5">
+                <span aria-hidden className={cn("w-2.5 h-2.5 rounded-full", stav === "open" ? "bg-[#A9DD3B]" : "bg-[#FF9457]")} />
+                {stav === "open" ? "Teraz máme otvorené" : nextOpenLabel(hours, vacation)}
+              </span>
+              <a href={telefon} className={vPase}><Phone size={16} aria-hidden /> {clinic.phone}</a>
+              <a href={`mailto:${clinic.email}`} className={cn(vPase, "hidden sm:inline-flex")}><Mail size={16} aria-hidden /> {clinic.email}</a>
+              <AnchorLink isHome={isHome} href="#kontakt" className={cn(vPase, "hidden xl:inline-flex")}><MapPin size={16} aria-hidden /> {clinic.address1}</AnchorLink>
+              <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className={cn(objednat, "h-[36px] px-5 text-[15px]")}>Objednať sa</a>
+            </div>
+          </div>
+        </div>
 
-        {/* Ponuka */}
-        <div
-          className={cn(
-            "pointer-events-auto relative flex-shrink-0 flex items-center gap-0 xl:gap-3 rounded-full bg-white pl-1.5 xl:pl-3 pr-1.5",
-            "shadow-[0_10px_30px_rgba(20,40,5,0.16)] transition-[height] duration-500",
-            scrolled ? "h-[54px]" : "h-[60px]",
-          )}
-        >
-        {/* Desktop menu */}
-        <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
-          {menu.map((entry) => {
-            const active = isEntryActive(entry);
+        {/* ── Biela plocha: logo, meno a ponuka. Spodok je oblúk, najhrubší v strede. ── */}
+        <div className="relative z-10 flow-root bg-white">
+          <div className={cn("hlavicka-zlozi", zlozena && "je-zlozena")}>
+            <div className="min-h-0 overflow-hidden">
+              <Link to="/" className="group mx-auto flex w-fit flex-col items-center px-4 whitespace-nowrap pt-2.5 lg:pt-3 text-center">
+                <Logo className="h-[50px] lg:h-[62px] w-auto transition-transform duration-500 ease-spring group-hover:-rotate-6 group-hover:scale-105" />
+                <span className="mt-1 font-heading font-black text-ink text-[19px] lg:text-[23px] leading-tight tracking-[-0.015em]">{clinic.doctor}</span>
+                <span className="text-ink-light text-[clamp(12px,3.4vw,13.5px)] lg:text-[14.5px] leading-snug">{clinic.tagline}</span>
+              </Link>
+            </div>
+          </div>
 
-            if (entry.kind === "link") {
-              const cls = cn(
-                "relative px-2.5 xl:px-3.5 py-2 rounded-full text-[14px] xl:text-[14.5px] font-semibold transition-colors duration-200",
-                active ? "text-brand-800" : "text-ink hover:text-brand-700",
-              );
-              const inner = (
-                <>
-                  {active && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-brand-100/80 ring-1 ring-brand-200"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative">{entry.label}</span>
-                </>
-              );
-              return entry.to ? (
-                <Link key={entry.label} to={entry.to} className={cls}>{inner}</Link>
-              ) : (
-                <AnchorLink key={entry.label} isHome={isHome} href={entry.href!} className={cls}>
-                  {inner}
-                </AnchorLink>
-              );
-            }
+          {/* Mobil: tlačidlo menu, po zložení aj logo s menom a telefón */}
+          <div className={cn("lg:hidden", zlozena ? "relative h-[56px]" : "h-0")}>
+            {zlozena && (
+              <>
+                <a href={telefon} aria-label={`Zavolať na ${clinic.phone}`} className="absolute left-3 top-1/2 -translate-y-1/2 grid place-items-center w-12 h-12 text-[#24500B]"><Phone size={23} aria-hidden /></a>
+                <Link to="/" className="absolute inset-x-16 inset-y-0 flex items-center justify-center gap-2.5 min-w-0">
+                  <Logo className="h-[34px] w-auto flex-shrink-0" />
+                  <span className="font-heading font-black text-ink text-[16px] sm:text-[18px] tracking-[-0.01em] truncate">{clinic.doctor}</span>
+                </Link>
+              </>
+            )}
+            <button
+              className={cn("absolute right-3 grid place-items-center w-12 h-12 text-[#24500B]", zlozena ? "top-1/2 -translate-y-1/2" : "top-3")}
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? "Zatvoriť menu" : "Otvoriť menu"}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X size={28} strokeWidth={2.4} aria-hidden /> : <Menu size={28} strokeWidth={2.4} aria-hidden />}
+            </button>
+          </div>
 
-            const open = openGroup === entry.label;
-            return (
-              <div
-                key={entry.label}
-                className="relative"
-                onMouseEnter={() => hoverOpen(entry.label)}
-                onMouseLeave={hoverClose}
-              >
-                <button
-                  onClick={() => setOpenGroup(open ? null : entry.label)}
-                  aria-expanded={open}
-                  aria-haspopup="true"
-                  className={cn(
-                    "relative inline-flex items-center gap-1 px-2.5 xl:px-3.5 py-2 rounded-full text-[14px] xl:text-[14.5px] font-semibold transition-colors duration-200",
-                    active || open ? "text-brand-800" : "text-ink hover:text-brand-700",
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-brand-100/80 ring-1 ring-brand-200"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative">{entry.label}</span>
-                  <motion.span className="relative" animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.22 }}>
-                    <ChevronDown size={14} />
-                  </motion.span>
-                </button>
-
-                <AnimatePresence>
-                  {open && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      /* Vycentrovanie musí ísť cez motion `x`, nie cez triedu
-                         -translate-x-1/2 — framer prepisuje celý transform. */
-                      style={{ x: "-50%" }}
-                      className="absolute left-1/2 top-full pt-3 w-[330px]"
-                    >
-                      <div className="relative rounded-3xl bg-white border border-line shadow-hover overflow-hidden p-2">
-                        {/* šípka smerom k tlačidlu */}
-                        <span
-                          aria-hidden
-                          className="absolute left-1/2 -top-[7px] -translate-x-1/2 w-3.5 h-3.5 rotate-45 bg-white border-l border-t border-line"
-                        />
-                        <div className="relative">
+          {/* Počítač: ponuka v strede */}
+          <div className={cn("hidden lg:flex items-center justify-center transition-[height,margin] duration-300", zlozena ? "h-[54px] -mb-1" : "h-[46px] mt-0.5 -mb-9")}>
+            {zlozena && (
+              <Link to="/" aria-label={`${clinic.doctor} – úvod`} className="mr-4 xl:mr-6 transition-transform duration-300 hover:scale-105"><Logo className="h-[40px] w-auto" /></Link>
+            )}
+            {menu.map((entry) => {
+              const active = isEntryActive(entry);
+              if (entry.kind === "link") {
+                const inner = <>{entry.label}{active && ciara}</>;
+                return entry.to ? (
+                  <Link key={entry.label} to={entry.to} className={polozka(active)}>{inner}</Link>
+                ) : (
+                  <AnchorLink key={entry.label} isHome={isHome} href={entry.href!} className={polozka(active)}>{inner}</AnchorLink>
+                );
+              }
+              const open = openGroup === entry.label;
+              return (
+                <div key={entry.label} className="relative" onMouseEnter={() => hoverOpen(entry.label)} onMouseLeave={hoverClose}>
+                  <button onClick={() => setOpenGroup(open ? null : entry.label)} aria-expanded={open} aria-haspopup="true" className={polozka(active || open)}>
+                    {entry.label}
+                    <ChevronDown size={16} strokeWidth={2.6} aria-hidden className={cn("transition-transform duration-200", open && "rotate-180")} />
+                    {active && ciara}
+                  </button>
+                  <AnimatePresence>
+                    {open && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 5 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        /* Vycentrovanie musí ísť cez motion `x`, nie cez triedu
+                           -translate-x-1/2 — framer prepisuje celý transform. */
+                        style={{ x: "-50%" }}
+                        className="absolute left-1/2 top-full pt-2 w-[300px]"
+                      >
+                        <div className="rounded-[1.5rem] bg-white p-2.5 shadow-[0_18px_44px_rgba(20,40,5,0.22)]">
                           {entry.items.map((leaf) => {
-                            const leafActive = isLeafActive(leaf);
                             const body = (
                               <>
-                                <span
-                                  className={cn(
-                                    "grid place-items-center w-9 h-9 rounded-xl flex-shrink-0 transition-colors duration-300",
-                                    leafActive
-                                      ? "bg-brand-500 text-white"
-                                      : "bg-brand-50 text-brand-700 group-hover/item:bg-brand-100",
-                                  )}
-                                >
-                                  <Icon name={leaf.icon as IconName} size={16} strokeWidth={2.1} />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[13.5px] font-bold text-ink leading-tight">
-                                    {leaf.label}
-                                  </span>
-                                  <span className="block text-[11.5px] text-ink-muted leading-snug mt-0.5">
-                                    {leaf.desc}
-                                  </span>
-                                </span>
-                                <ArrowRight
-                                  size={14}
-                                  className="flex-shrink-0 text-brand-600 opacity-0 -translate-x-1 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300"
-                                />
+                                <span className="block font-heading font-extrabold text-[16.5px] leading-tight text-ink">{leaf.label}</span>
+                                <span className="block text-[13.5px] text-ink-light leading-snug mt-0.5">{leaf.desc}</span>
                               </>
                             );
-                            const cls = cn(
-                              "group/item flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-colors duration-200",
-                              leafActive ? "bg-brand-50" : "hover:bg-brand-50/70",
-                            );
+                            const cls = cn("block rounded-2xl px-4 py-2.5 transition-colors duration-150", isLeafActive(leaf) ? "bg-[#E3F3C4]" : "hover:bg-[#FFF1CC]");
                             return leaf.to ? (
                               <Link key={leaf.label} to={leaf.to} className={cls}>{body}</Link>
                             ) : (
-                              <AnchorLink
-                                key={leaf.label}
-                                isHome={isHome}
-                                href={leaf.href!}
-                                className={cls}
-                                onClick={() => setOpenGroup(null)}
-                              >
-                                {body}
-                              </AnchorLink>
+                              <AnchorLink key={leaf.label} isHome={isHome} href={leaf.href!} className={cls} onClick={() => setOpenGroup(null)}>{body}</AnchorLink>
                             );
                           })}
                         </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+            {zlozena && (
+              <>
+                <a href={telefon} className="ml-3 xl:ml-6 inline-flex items-center gap-2 font-bold text-[16px] text-ink whitespace-nowrap hover:underline underline-offset-4 decoration-2"><Phone size={17} aria-hidden /> {clinic.phone}</a>
+                <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className={cn(objednat, "ml-4 xl:ml-6 h-[40px] px-5 text-[15.5px]")}>Objednať sa</a>
+              </>
+            )}
+          </div>
         </div>
-
-        {/* Akcie */}
-        <div className="flex items-center gap-0 sm:gap-2">
-          {/* Bublina s číslom, e-mailom a stavom ambulancie. Nahradila
-              samotný `tel:` odkaz — ten na počítači aj tak nič neurobil. */}
-          <QuickContact isHome={isHome} />
-          <a
-            href={clinic.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn px-5 xl:px-6 h-[46px] text-[14.5px] text-white bg-[#C2410C] hover:bg-[#A8370A] hidden sm:inline-flex"
-          >
-            Objednať sa <ArrowRight size={15} />
-          </a>
-          <button
-            className="lg:hidden w-12 h-12 rounded-full flex items-center justify-center text-ink-light hover:text-brand-700 hover:bg-brand-50 transition-colors"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Zatvoriť menu" : "Otvoriť menu"}
-            aria-expanded={mobileOpen}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={mobileOpen ? "x" : "menu"}
-                initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
-                animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
-                transition={{ duration: 0.18 }}
-              >
-                {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        </div>
-
-        {/* Ukazovateľ scrollu — tenká linka na spodku ponuky. Orezáva ju
-            vlastný obal, aby rozbalené panely mohli z ponuky vyčnievať. */}
-        <span aria-hidden className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
-          <span
-            className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#66C41C] via-[#FFC93C] to-[#FF8A4C] origin-left"
-            style={{ transform: `scaleX(${progress})`, transition: "transform 80ms linear" }}
-          />
-        </span>
-        </div>
+        <svg
+          aria-hidden
+          viewBox="0 0 1440 64"
+          preserveAspectRatio="none"
+          className={cn("relative -mt-px block w-full overflow-visible pointer-events-none transition-[height] duration-300", zlozena ? "h-[12px]" : "h-[26px] lg:h-[64px]")}
+        >
+          <path fill="rgba(20,40,5,0.16)" d="M0 0V5Q720 133 1440 5V0Z" />
+          <path fill="#fff" d="M0 0Q720 128 1440 0Z" />
+        </svg>
       </div>
 
       {/* Mobilné menu */}
@@ -381,18 +299,18 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto lg:hidden overflow-hidden mx-3 mt-2 rounded-[1.75rem] bg-white shadow-hover"
+            className="pointer-events-auto lg:hidden overflow-hidden relative z-10 mx-3 mt-1 rounded-[1.75rem] bg-white shadow-hover"
           >
             <div
               className="p-4 space-y-1.5 overflow-y-auto no-scrollbar"
-              style={{ maxHeight: "calc(100dvh - 96px - var(--banner-h, 0px))" }}
+              style={{ maxHeight: "calc(100dvh - 84px - var(--banner-h, 0px))" }}
             >
               <div className="flex gap-2 mb-3">
                 <a
                   href={clinic.bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-coral flex-1 py-3.5 text-sm"
+                  className="btn flex-1 py-3.5 text-[16px] text-ink bg-[#FFC93C]"
                 >
                   Objednať sa <ArrowRight size={16} />
                 </a>
@@ -403,9 +321,6 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
                 >
                   <Phone size={17} />
                 </a>
-                {/* Na mobile sa bublina rýchleho kontaktu nezobrazuje — ťuknutie
-                    na číslo tam rovno volá, takže by bola len prekážkou navyše.
-                    E-mail však musí zostať dostupný, keď zmizol horný pruh. */}
                 <a
                   href={`mailto:${clinic.email}`}
                   aria-label={`Napísať na ${clinic.email}`}
@@ -530,6 +445,6 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   );
 }

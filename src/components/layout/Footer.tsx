@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, ArrowRight, Heart, Settings } from "lucide-react";
-import { BrandMark } from "@/components/decor/BrandMark";
+import { Logo } from "@/components/decor/Logo";
 import { CookieSettingsLink } from "./CookieBanner";
 import { FOOTER_ANCHORS, FOOTER_ROUTES, sekciaZapnuta, uvodZapnuta } from "@/data/content";
 import { useContent } from "@/cms/store";
@@ -35,7 +35,7 @@ export function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-5">
-              <BrandMark size={44} />
+              <Logo className="h-[52px] w-auto" farba="#FFFFFF" svetla="#24500B" />
               <div>
                 <span className="block font-heading font-extrabold text-white text-lg leading-tight">
                   {clinic.doctor}

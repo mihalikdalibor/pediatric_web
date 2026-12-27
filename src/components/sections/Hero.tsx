@@ -68,7 +68,7 @@ export function Hero() {
     >
       <div aria-hidden className="absolute inset-0 grain pointer-events-none" />
 
-      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-84px)] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)]">
+      <div className="hero-3d relative w-full lg:min-h-[calc(100dvh-var(--lista))] lg:flex lg:flex-col lg:justify-center lg:pl-[var(--hx)]">
         {/* Nadpis a tlačidlá */}
         <motion.div style={{ x: textX, y: textY }} className="relative z-10 px-6 sm:px-10 lg:px-0 pt-8 lg:pt-0">
           <h1 className="font-heading font-black text-white leading-[0.96] tracking-[-0.03em] text-[clamp(2.7rem,14vw,7rem)] lg:text-[calc(var(--hu)*9.2)]">

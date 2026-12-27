@@ -6,7 +6,7 @@ import { FloatingMedical } from "@/components/decor/FloatingMedical";
 export default function NotFound() {
   return (
     <section
-      className="relative min-h-[78vh] grid place-items-center overflow-hidden text-center px-6"
+      className="pod-listou relative min-h-[calc(78vh+var(--lista))] grid place-items-center overflow-hidden text-center px-6"
       style={{ background: "linear-gradient(140deg, #3E7A11 0%, #57AC17 40%, #66C41C 100%)" }}
     >
       <div className="absolute inset-0 dot-grid pointer-events-none" />
