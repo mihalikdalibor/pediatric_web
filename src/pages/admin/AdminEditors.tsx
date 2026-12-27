@@ -346,25 +346,6 @@ export function TextyTab() {
         <Area label="Správa po odoslaní" value={d.newsletter.soon} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, soon: v } })} />
       </Group>
 
-      <Group title="Prečo nám rodičia dôverujú" onReset={() => set({ trust: clone(DEFAULT_CONTENT.trust) })}>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Štítok" value={d.trust.eyebrow} onChange={(v) => set({ trust: { ...d.trust, eyebrow: v } })} />
-          <Field label="Nadpis" value={d.trust.heading} onChange={(v) => set({ trust: { ...d.trust, heading: v } })} />
-        </div>
-        {d.trust.pillars.map((p, i) => (
-          <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
-            <div className="grid sm:grid-cols-2 gap-2">
-              <Select label="Ikona" value={p.icon} onChange={(v) =>
-                set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, icon: v } : x) } })} options={ICON_OPTIONS} />
-              <Field label="Nadpis" value={p.title} onChange={(v) =>
-                set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
-            </div>
-            <Area label="Text" value={p.text} rows={2} onChange={(v) =>
-              set({ trust: { ...d.trust, pillars: d.trust.pillars.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
-          </div>
-        ))}
-      </Group>
-
       <Group title="Starostlivosť (karty na úvode)" onReset={() => set({ care: clone(DEFAULT_CONTENT.care) })}>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Štítok" value={d.care.label} onChange={(v) => set({ care: { ...d.care, label: v } })} />

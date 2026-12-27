@@ -16,7 +16,7 @@ const CONFIG: Record<Category, { icon: IconName; color: string; bg: string }> = 
   "Zmena": { icon: "zap", color: "#8B5CF6", bg: "rgba(139,92,246,0.1)" },
 };
 
-/** `blend` — pozri poznámku v TrustBar. */
+/** `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). */
 export function Announcements({ blend = "blend-y blend-b-cream" }: { blend?: string }) {
   const { announcements } = useContent();
   const visible = useMemo(() => visibleAnnouncements(announcements), [announcements]);

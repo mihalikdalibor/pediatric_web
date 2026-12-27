@@ -440,6 +440,12 @@ export const DEFAULT_CONTENT: SiteContent = {
       answer:
         "Pri akútnych stavoch mimo ordinačných hodín kontaktujte Lekársku službu prvej pomoci pre deti a dorast v Topoľčanoch, prípadne pri život ohrozujúcich stavoch volajte linku 155.",
     },
+    {
+      id: 6,
+      question: "Kedy sa môžem prísť poradiť o vývoji dieťaťa?",
+      answer:
+        "Na poradňu pre rodičov sú vyhradené popoludnia od utorka do piatku. Termín si rezervujte online cez eCasenku alebo telefonicky.",
+    },
   ],
 
   services: [

@@ -8,7 +8,7 @@ import { Editable } from "@/cms/edit";
  * O ambulancii — text aj čísla spolu v jednej veľkej zelenej bubline.
  * Čísla sú menšie bublinky na jej pravej strane.
  *
- * `blend` — pozri poznámku v TrustBar. `teamLink` — odkaz na sekciu tímu,
+ * `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). `teamLink` — odkaz na sekciu tímu,
  * na úvode sa vypína spolu s ňou.
  */
 export function About({ blend = "blend-y blend-b-mint", teamLink = true }: { blend?: string; teamLink?: boolean }) {

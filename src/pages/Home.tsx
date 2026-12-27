@@ -46,7 +46,7 @@ export default function Home() {
     { kluc: "faq", bg: null, render: () => <Faq /> },
     { kluc: "poistovne", bg: "mist", render: (blend) => <Insurance blend={blend} /> },
     { kluc: "vyzva", bg: "mist", render: () => <CtaBand /> },
-    { kluc: null, bg: "cream", render: (blend) => <Contact blend={blend} hoursLink={uvodZapnuta(content, "hodiny")} /> },
+    { kluc: null, bg: null, render: () => <Contact hoursLink={uvodZapnuta(content, "hodiny")} /> },
     { kluc: "newsletter", bg: null, render: () => <Newsletter /> },
     { kluc: null, bg: null, render: () => <FormSection /> },
   ];

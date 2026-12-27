@@ -50,7 +50,7 @@ const SCENE_META = [
   },
 ] as const;
 
-/** `blend` — pozri poznámku v TrustBar. */
+/** `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). */
 export function Gallery({ blend = "blend-y blend-b-mint" }: { blend?: string }) {
   const { gallery } = useContent();
   // Texty prichádzajú z CMS, kresby sú napevno — obrázky sa neupravujú.

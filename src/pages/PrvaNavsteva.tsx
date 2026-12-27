@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { ArrowRight, Check, Phone } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
+import lokomotiva from "@/assets/predmety/vlacik.webp";
 import { Trat } from "@/components/decor/Trat";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useContent } from "@/cms/store";
@@ -17,9 +18,9 @@ export default function PrvaNavsteva() {
 
   return (
     <>
-      <PageHero eyebrow="Pre nových pacientov" eyebrowIcon="heartHandshake" title={f.title} subtitle={f.intro} waveColor="#FAFAF5" />
+      <PageHero eyebrow="Pre nových pacientov" eyebrowIcon="heartHandshake" title={f.title} subtitle={f.intro} ton="modra" obrazok={lokomotiva} />
       <div className="relative bg-cream overflow-hidden">
-        <div ref={trat} className="relative mx-auto w-full max-w-[1200px] px-3 sm:px-6 lg:px-8 pt-16 lg:pt-20 pb-20 lg:pb-28">
+        <div ref={trat} className="relative mx-auto w-full max-w-[1200px] px-3 sm:px-6 lg:px-8 pt-24 lg:pt-28 pb-20 lg:pb-28">
           <Trat box={trat} />
 
           <ol className="relative z-10 space-y-[150px] lg:space-y-[210px]">

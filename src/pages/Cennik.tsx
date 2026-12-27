@@ -1,30 +1,29 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
-import { ChevronDown, Info, ArrowRight, Wallet, MessageSquareText } from "lucide-react";
+import { ArrowRight, Check, Wallet } from "lucide-react";
+import mince from "@/assets/predmety/mince.webp";
 import { PageHero } from "@/components/layout/PageHero";
-import { Reveal, motion } from "@/components/ui/Reveal";
+import { HelpStrip } from "@/components/layout/HelpStrip";
+import { Reveal } from "@/components/ui/Reveal";
+import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
+import { sekciaZapnuta } from "@/data/content";
 import { formatPrice } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/useUi";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
+const FARBY = ["#A9DD3B", "#8FD8EF", "#FF9DB0", "#FFC93C", "#FF9457"];
+
+/** Cenník — každý výkon na jednom riadku, cena vo farebnej bubline a popis rovno pod názvom. */
 export default function Cennik() {
   usePageTitle("Cenník");
-  const { services, servicesNote } = useContent();
-  const [open, setOpen] = useState<number | null>(null);
-  const hasDesc = (d: string) => !!(d && d.trim().length);
+  const content = useContent();
+  const { services, servicesNote, clinic } = content;
 
   // Zoskupenie podľa kategórií v poradí výskytu.
-  const groups = useMemo(() => {
-    const order: string[] = [];
-    const map = new Map<string, typeof services>();
-    for (const s of services) {
-      const cat = s.category || "Ostatné";
-      if (!map.has(cat)) { map.set(cat, []); order.push(cat); }
-      map.get(cat)!.push(s);
-    }
-    return order.map((cat) => ({ cat, items: map.get(cat)! }));
+  const skupiny = useMemo(() => {
+    const m = new Map<string, typeof services>();
+    for (const s of services) m.set(s.category || "Ostatné", [...(m.get(s.category || "Ostatné") ?? []), s]);
+    return [...m];
   }, [services]);
 
   return (
@@ -33,114 +32,67 @@ export default function Cennik() {
         eyebrow="Samoplatné výkony"
         eyebrowIcon="creditCard"
         title="Cenník"
-        subtitle="Prehľad výkonov, ktoré nie sú hradené zdravotnou poisťovňou. Ceny sú uvedené vrátane DPH. Kliknutím na položku zobrazíte podrobnosti."
+        subtitle="Výkony, ktoré neplatí zdravotná poisťovňa. Ceny sú vrátane DPH."
+        ton="zlta"
+        obrazok={mince}
       />
 
-      <section className="relative bg-cream py-16 overflow-hidden">
-        <MedicalBackdrop seed={121} count={10} />
-        <div className="relative mx-auto w-full max-w-4xl px-5 lg:px-8">
-          <Reveal>
-            <div className="rounded-[28px] overflow-hidden border border-line shadow-card bg-white">
-              {/* header */}
-              <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-6 py-4 border-b border-line" style={{ background: "rgba(163,219,46,0.08)" }}>
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-brand-800">Výkon / Služba</span>
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-brand-800 text-right w-28 sm:w-32">Cena s DPH</span>
-                <span className="w-5" />
+      <section className="relative bg-cream pt-24 pb-24 lg:pt-28 lg:pb-32">
+        <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 space-y-12 lg:space-y-14">
+          {skupiny.map(([kat, polozky], i) => {
+            const farba = FARBY[i % FARBY.length];
+            return (
+              <div key={kat}>
+                <h2 className="font-heading font-black text-ink text-[clamp(1.7rem,3.4vw,2.5rem)] tracking-[-0.02em] leading-tight mb-4">{kat}</h2>
+                <ul className="space-y-4">
+                  {polozky.map((s) => (
+                    <li key={s.id}>
+                      <Reveal direction="up">
+                        <div className="grid sm:grid-cols-[1fr_auto] items-center gap-x-8 gap-y-4 rounded-[2.25rem] bg-white pl-7 pr-7 sm:pr-5 lg:pl-9 py-5">
+                          <div>
+                            <h3 className="font-heading font-extrabold text-ink text-[1.2rem] lg:text-[1.4rem] leading-snug">{s.name}</h3>
+                            {s.description?.trim() && <p className="mt-1.5 text-ink-light text-[16px] leading-relaxed whitespace-pre-line max-w-[62ch]">{s.description}</p>}
+                          </div>
+                          <span className="justify-self-start sm:justify-self-end grid place-items-center min-w-[164px] min-h-[76px] px-6 text-center font-heading font-black text-ink text-[1.55rem] leading-tight tabular-nums [border-radius:48%_52%_46%_54%/56%_48%_52%_44%]" style={{ background: farba }}>
+                            {formatPrice(s.price, s.unit)}
+                          </span>
+                        </div>
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              {groups.map((group) => (
-                <div key={group.cat}>
-                  {/* category row */}
-                  <div className="px-6 py-2.5 bg-mint/60 border-b border-line/60">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">{group.cat}</span>
-                  </div>
-                  <ul className="divide-y divide-line/70">
-                    {group.items.map((s) => {
-                      const expandable = hasDesc(s.description);
-                      const isOpen = open === s.id;
-                      return (
-                        <li key={s.id}>
-                          <button
-                            onClick={() => expandable && setOpen(isOpen ? null : s.id)}
-                            className={`w-full grid grid-cols-[1fr_auto_auto] gap-4 items-center px-6 py-4 text-left transition-colors ${
-                              expandable ? "hover:bg-brand-50/60 cursor-pointer" : "cursor-default"
-                            } ${isOpen ? "bg-brand-50/60" : ""}`}
-                            aria-expanded={isOpen}
-                          >
-                            <span className="flex items-center gap-2 flex-wrap">
-                              <span className="font-semibold text-ink text-[14.5px]">{s.name}</span>
-                              {expandable && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border border-brand-400/40 text-brand-700 bg-brand-50">
-                                  <Info size={9} /> detail
-                                </span>
-                              )}
-                            </span>
-                            <span className="text-right w-28 sm:w-32 font-bold text-[15px] tabular-nums text-brand-700">
-                              {formatPrice(s.price, s.unit)}
-                            </span>
-                            <span className="w-5 flex justify-end text-ink-muted">
-                              {expandable ? (
-                                <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                                  <ChevronDown size={18} />
-                                </motion.span>
-                              ) : <span className="w-5" />}
-                            </span>
-                          </button>
-
-                          <AnimatePresence initial={false}>
-                            {expandable && isOpen && (
-                              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: "easeInOut" }} className="overflow-hidden">
-                                <div className="px-6 pb-5 pt-1" style={{ background: "rgba(240,252,217,0.4)" }}>
-                                  <p className="text-sm text-ink-light leading-relaxed pt-3 border-t border-brand-400/20 whitespace-pre-line">{s.description}</p>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          {/* Platba a kontakt.
-              Obe karty sú `items-center` — obsah druhej je o riadok kratší
-              a pri zarovnaní k vrchu pôsobila dvojica krivo. */}
-          <Reveal delay={0.1}>
-            <div className="mt-6 grid sm:grid-cols-2 gap-4">
-              <div className="card-premium p-6 flex items-center gap-4">
-                <span className="w-11 h-11 rounded-2xl grid place-items-center flex-shrink-0" style={{ background: "rgba(102,196,28,0.12)" }}>
-                  <Wallet size={20} className="text-brand-700" />
-                </span>
-                <div>
-                  <p className="font-heading font-bold text-ink mb-1">Platba</p>
-                  <p className="text-sm text-ink-light leading-relaxed">{servicesNote}</p>
-                </div>
-              </div>
-
-              {/* Router `Link`, nie `<a>` — obyčajný odkaz by z /cennik natiahol
-                  celý dokument znova a odroloval zhora nadol. */}
-              <Link
-                to="/#formular"
-                className="card-premium group p-6 flex items-center justify-center gap-4 transition-transform duration-300 hover:-translate-y-0.5"
-              >
-                <span className="w-11 h-11 rounded-2xl grid place-items-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" style={{ background: "rgba(249,115,22,0.1)" }}>
-                  <MessageSquareText size={20} className="text-coral-dark" />
-                </span>
-                <div>
-                  <p className="font-heading font-bold text-ink mb-1">Potrebujete poradiť?</p>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                    Napíšte nám
-                    <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </Link>
-            </div>
-          </Reveal>
+            );
+          })}
+          <p className="flex items-start gap-4 text-ink text-[17px] leading-relaxed"><Wallet size={26} aria-hidden className="flex-shrink-0 mt-0.5 text-brand-800" /> {servicesNote}</p>
         </div>
       </section>
+
+      <section className="relative z-[1] bg-[#24500B] text-white py-14 lg:py-20">
+        <Obluk position="top" color="#24500B" />
+        <Obluk position="bottom" color="#24500B" />
+        <div className="mx-auto w-full max-w-[1080px] px-5 lg:px-8 grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-14 items-center">
+          <Reveal direction="up">
+            <h2 className="font-heading font-black text-white text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.04] tracking-[-0.025em] text-balance">Bežnú starostlivosť platí poisťovňa</h2>
+            <p className="mt-4 text-[17.5px] leading-relaxed">Zmluvu máme so všetkými tromi zdravotnými poisťovňami na Slovensku.</p>
+            {sekciaZapnuta(content, "sluzby") && (
+              <Link to="/sluzby" className="btn mt-7 px-7 py-4 text-[16px] text-ink bg-[#FFC93C] hover:bg-[#FFD869]">Pozrieť služby <ArrowRight size={17} aria-hidden /></Link>
+            )}
+          </Reveal>
+          <ul className="space-y-3">
+            {clinic.insurers.map((p, i) => (
+              <li key={p}>
+                <Reveal direction="left" delay={i * 0.1}>
+                  <span className="flex items-center gap-4 rounded-full bg-white text-ink pl-3 pr-7 py-3 font-heading font-extrabold text-[1.2rem]">
+                    <span className="grid place-items-center w-11 h-11 rounded-full bg-[#A9DD3B]"><Check size={24} strokeWidth={3} aria-hidden /></span>{p}
+                  </span>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <div className="pt-20 bg-cream"><HelpStrip /></div>
     </>
   );
 }

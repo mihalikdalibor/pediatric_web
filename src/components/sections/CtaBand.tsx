@@ -7,7 +7,7 @@ import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 export function CtaBand() {
   const { clinic } = useContent();
   return (
-    <section className="relative py-12 bg-mist overflow-hidden">
+    <section className="relative pt-12 pb-28 bg-mist overflow-hidden">
       <MedicalBackdrop seed={143} count={8} />
       <div className="relative mx-auto w-full max-w-[1320px] px-5 lg:px-8">
         <Reveal direction="scale">

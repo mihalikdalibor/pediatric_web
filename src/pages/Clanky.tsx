@@ -1,3 +1,7 @@
+import clanokObr from "@/assets/predmety/clanok.webp";
+import { sekciaZapnuta } from "@/data/content";
+import kniha from "@/assets/predmety/kniha.webp";
+import poradna from "@/assets/kufrik/poradna.webp";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, EyeOff, User } from "lucide-react";
@@ -96,7 +100,7 @@ function Obalka({ post, cat, vysoka = false }: { post: BlogPost; cat?: BlogCateg
         "relative overflow-hidden bg-cream flex-shrink-0",
         vysoka ? "h-full min-h-[220px]" : "h-44",
       )}
-      style={post.cover ? undefined : { background: `linear-gradient(140deg, ${t.tint}, rgba(255,255,255,0.6))` }}
+      style={post.cover ? undefined : vysoka ? { background: "#8FD8EF" } : { background: `linear-gradient(140deg, ${t.tint}, rgba(255,255,255,0.6))` }}
     >
       {post.cover ? (
         <img
@@ -108,7 +112,9 @@ function Obalka({ post, cat, vysoka = false }: { post: BlogPost; cat?: BlogCateg
         />
       ) : (
         <span className="absolute inset-0 grid place-items-center transition-transform duration-700 group-hover:scale-110">
-          <Icon name={(post.icon || "fileText") as IconName} size={vysoka ? 74 : 54} strokeWidth={1.5} style={{ color: t.full, opacity: 0.5 }} />
+          {vysoka
+            ? <img src={clanokObr} alt="" className="h-[170px] lg:h-[230px] w-auto" />
+            : <Icon name={(post.icon || "fileText") as IconName} size={54} strokeWidth={1.5} style={{ color: t.full, opacity: 0.5 }} />}
         </span>
       )}
     </div>
@@ -138,7 +144,8 @@ function Karta({ post, cat }: { post: BlogPost; cat?: BlogCategory }) {
 /* ─── Zoznam ──────────────────────────────────────────────────── */
 
 export function Clanky() {
-  const { blog } = useContent();
+  const content = useContent();
+  const { blog } = content;
   usePageTitle(blog.title);
   useMetaDescription(blog.intro);
 
@@ -171,10 +178,9 @@ export function Clanky() {
 
   return (
     <>
-      <PageHero eyebrow="Pre rodičov" eyebrowIcon="fileText" title={blog.title} subtitle={blog.intro} />
+      <PageHero eyebrow="Pre rodičov" eyebrowIcon="fileText" title={blog.title} subtitle={blog.intro} ton="zelena" obrazok={clanokObr} />
 
-      <section className="relative bg-cream py-16 overflow-hidden">
-        <MedicalBackdrop seed={91} count={10} />
+      <section className="relative bg-cream pt-24 pb-14 lg:pt-28 lg:pb-20">
         <div className="relative mx-auto w-full max-w-[1100px] px-5 lg:px-8">
           {pouziteRubriky.length > 1 && (
             <Reveal className="flex flex-wrap justify-center gap-2 mb-10" direction="none">
@@ -214,6 +220,25 @@ export function Clanky() {
         </div>
       </section>
 
+      <section className="relative bg-cream pb-20 lg:pb-28">
+        <div className="mx-auto w-full max-w-[1100px] px-5 lg:px-8 grid sm:grid-cols-2 gap-5 lg:gap-7">
+          {([["navody", "/navody", "Návody a rady", "Objednanie, prvá návšteva, recepty", "#8FD8EF", kniha], ["poradenstvo", "/poradenstvo", "Poradenstvo", "Kedy volať a kedy prísť do poradne", "#FF9DB0", poradna]] as const)
+            .filter(([k]) => sekciaZapnuta(content, k))
+            .map(([k, to, nadpis, text, farba, obr]) => (
+              <Reveal key={k} direction="up">
+                <Link to={to} className="group flex items-center gap-5 rounded-[2.5rem] px-7 py-6 text-ink" style={{ background: farba }}>
+                  <img src={obr} alt="" loading="lazy" className="w-[104px] h-[104px] object-contain transition-transform duration-500 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
+                  <span className="flex-1">
+                    <span className="block font-heading font-extrabold text-[1.45rem] leading-tight">{nadpis}</span>
+                    <span className="block mt-1 text-[16px] leading-snug">{text}</span>
+                  </span>
+                  <ArrowRight size={24} aria-hidden className="flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
+                </Link>
+              </Reveal>
+            ))}
+        </div>
+      </section>
+
       <HelpStrip />
     </>
   );
@@ -248,23 +273,22 @@ function FiltrTlacidlo({
 function HlavnaKarta({ post, cat }: { post: BlogPost; cat?: BlogCategory }) {
   return (
     <Reveal>
-      <Link to={`/clanky/${post.slug}`} className="card-premium group grid md:grid-cols-[minmax(0,42%)_1fr] overflow-hidden">
-        <span className="card-glow" />
+      <Link to={`/clanky/${post.slug}`} className="relative group grid md:grid-cols-[minmax(0,44%)_1fr] overflow-hidden rounded-[2.5rem] lg:rounded-[3.5rem] bg-[#FFC93C]">
         <Obalka post={post} cat={cat} vysoka />
-        <div className="relative p-7 lg:p-9 flex flex-col justify-center">
+        <div className="relative p-7 lg:p-12 flex flex-col justify-center">
           <div className="flex flex-wrap items-center gap-2">
             <RubrikaPill cat={cat} />
-            <span className="inline-flex items-center rounded-full bg-gold/20 px-3 py-1 text-[11.5px] font-bold text-[#92500E]">
+            <span className="inline-flex items-center rounded-full bg-ink px-3 py-1 text-[12.5px] font-bold text-white">
               Odporúčame
             </span>
           </div>
-          <h2 className="font-heading font-black text-ink text-[24px] lg:text-[27px] leading-tight mt-3.5 mb-3 group-hover:text-brand-700 transition-colors">
+          <h2 className="font-heading font-black text-ink text-[clamp(1.7rem,3vw,2.5rem)] leading-[1.08] tracking-[-0.015em] text-balance mt-4 mb-3">
             {post.title}
           </h2>
-          <p className="text-ink-light text-[15px] leading-relaxed line-clamp-3">{post.perex}</p>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <Meta post={post} />
-            <span className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-brand-700 group-hover:gap-2.5 transition-all">
+          <p className="text-ink text-[17px] leading-relaxed line-clamp-3">{post.perex}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="[&_*]:!text-ink"><Meta post={post} /></div>
+            <span className="inline-flex items-center gap-1.5 text-[16px] font-bold text-ink group-hover:gap-2.5 transition-all">
               Čítať článok <ArrowRight size={16} />
             </span>
           </div>
@@ -330,7 +354,7 @@ export function Clanok() {
         title={post.title}
         subtitle={post.perex}
       >
-        <div className="flex justify-center">
+        <div className="flex">
           <Meta post={post} svetle />
         </div>
       </PageHero>
@@ -338,12 +362,12 @@ export function Clanok() {
       {/* Bez `overflow-hidden`: karta článku sa zámerne dvíha do zeleného
           pásu a orezanie by jej na mobile ukroji­lo prvý riadok. Ikony na
           pozadí si orezanie riešia samy vo vlastnom obale. */}
-      <section className="relative bg-cream pb-16">
+      <section className="relative bg-cream pt-24 pb-16">
         <MedicalBackdrop seed={44} count={8} />
 
         <div className="relative mx-auto w-full max-w-3xl px-5 lg:px-8">
           {!post.published && (
-            <div className="-mt-10 mb-8 rounded-2xl border border-gold/50 bg-gold/12 px-5 py-4 flex items-start gap-3">
+            <div className="mb-8 rounded-2xl border border-gold/50 bg-gold/12 px-5 py-4 flex items-start gap-3">
               <EyeOff size={18} className="text-[#92500E] flex-shrink-0 mt-0.5" />
               <p className="text-[13.5px] text-[#7A430C] leading-relaxed">
                 <strong>Nezverejnený článok.</strong> V zozname článkov sa neukazuje, ale kto pozná

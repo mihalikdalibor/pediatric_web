@@ -46,7 +46,7 @@ function Slot({
   );
 }
 
-/** `blend` — pozri poznámku v TrustBar. */
+/** `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). */
 export function Hours({ blend = "blend-y" }: { blend?: string }) {
   const { clinic, hours, hoursInfo, hoursSection, vacation } = useContent();
   const [now, setNow] = useState(() => new Date());

@@ -11,7 +11,7 @@ const insurers = [
   { name: "Union", logo: union, scale: 1 },
 ];
 
-/** `blend` — pozri poznámku v TrustBar. */
+/** `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). */
 export function Insurance({ blend = "blend-y" }: { blend?: string }) {
   return (
     <section className={`relative ${blend} py-16 bg-mist overflow-hidden`}>

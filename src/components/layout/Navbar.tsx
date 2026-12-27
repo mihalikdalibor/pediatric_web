@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowRight, ChevronDown, Phone, Mail } from "lucide-react";
-import { BrandMark } from "@/components/decor/BrandMark";
+import { Menu, X, ArrowRight, ChevronDown, Phone, Mail, HeartPulse } from "lucide-react";
 import { QuickContact } from "./QuickContact";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { NAV_MENU, NAV_ANCHORS, sekciaZapnuta, uvodZapnuta, type NavEntry, type NavLeaf } from "@/data/content";
@@ -134,51 +133,60 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
-      {/* Samotná lišta. Pozadie a tieň patria len jej — nie oznamom pod ňou
-          ani rozbalenému mobilnému menu, ktoré majú vlastné plochy. */}
-      {/* `z-20` je tu kvôli rozbaleným panelom: vyčnievajú z lišty nadol,
-          cez oznamovacie pásy. Bez neho by ich pásy prekryli — sú v DOM
-          neskôr, takže by sa kreslili navrch. */}
-      <div
-        className={cn(
-          "relative z-20 transition-[background-color,box-shadow,border-color] duration-500",
-          scrolled
-            ? "bg-white/95 backdrop-blur-xl shadow-[0_6px_30px_rgba(30,42,15,0.10)] border-b border-line/70"
-            : "bg-white/85 backdrop-blur-xl border-b border-line/40",
-        )}
-      >
+      {/* Oznamy sú úplne hore, dve časti lišty plávajú pod nimi. */}
+      <div className="relative z-0 pointer-events-auto">{notices}</div>
+
+      {/* Lišta má dve časti: vľavo bublina s menom, vpravo ponuka.
+          Medzi nimi je voľno, cez ktoré vidno stránku — preto hlavička
+          neprijíma kliknutia, iba jej časti (`pointer-events-auto`).
+          `z-20` drží rozbalené panely nad oznamami aj nad mobilným menu. */}
       <div
         ref={navRef}
         className={cn(
-          "mx-auto w-full max-w-[1320px] px-4 sm:px-5 lg:px-8 flex items-center justify-between gap-3",
-          "transition-[height] duration-500",
-          scrolled ? "h-[60px]" : "h-[68px]",
+          "relative z-20 mx-auto w-full max-w-[1400px] px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-3",
+          "transition-[padding] duration-500",
+          scrolled ? "pt-2" : "pt-3",
         )}
       >
-        {/* Značka */}
-        <Link to="/" className="flex items-center gap-3 min-w-0 lg:flex-shrink-0 group">
-          <span className="flex-shrink-0 transition-transform duration-500 ease-spring group-hover:scale-105 group-hover:-rotate-6">
-            <BrandMark size={scrolled ? 34 : 38} />
+        {/* Bublina s menom */}
+        <Link
+          to="/"
+          className={cn(
+            "pointer-events-auto group relative flex items-center gap-2.5 min-w-0 lg:flex-shrink-0 rounded-full bg-[#24500B] ring-[3px] ring-white pl-1.5 pr-5 xl:pr-7",
+            "shadow-[0_10px_30px_rgba(20,40,5,0.22)] transition-[height] duration-500",
+            scrolled ? "h-[54px]" : "h-[60px]",
+          )}
+        >
+          <span className="grid place-items-center flex-shrink-0 h-[calc(100%-10px)] aspect-square rounded-full bg-[#FFC93C] transition-transform duration-500 ease-spring group-hover:scale-110 group-hover:-rotate-12">
+            <HeartPulse size={26} strokeWidth={2.3} className="text-[#24500B]" aria-hidden />
           </span>
           <span className="leading-tight min-w-0">
-            <span className="block font-heading font-extrabold text-ink text-[14px] sm:text-[15px] tracking-tight truncate">
+            <span className="block font-heading font-extrabold text-white text-[14px] sm:text-[16px] tracking-tight truncate">
               {clinic.doctor}
             </span>
-            <span className="block text-[10px] sm:text-[10.5px] text-ink-muted font-medium tracking-wide truncate">
+            <span className="block lg:hidden xl:block text-[10.5px] sm:text-[11.5px] text-white/85 font-medium truncate">
               {clinic.tagline}
             </span>
           </span>
         </Link>
 
+        {/* Ponuka */}
+        <div
+          className={cn(
+            "pointer-events-auto relative flex-shrink-0 flex items-center gap-0 xl:gap-3 rounded-full bg-white pl-1.5 xl:pl-3 pr-1.5",
+            "shadow-[0_10px_30px_rgba(20,40,5,0.16)] transition-[height] duration-500",
+            scrolled ? "h-[54px]" : "h-[60px]",
+          )}
+        >
         {/* Desktop menu */}
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
           {menu.map((entry) => {
             const active = isEntryActive(entry);
 
             if (entry.kind === "link") {
               const cls = cn(
-                "relative px-3.5 py-2 rounded-full text-[13.5px] font-semibold transition-colors duration-200",
-                active ? "text-brand-800" : "text-ink-light hover:text-brand-700",
+                "relative px-2.5 xl:px-3.5 py-2 rounded-full text-[14px] xl:text-[14.5px] font-semibold transition-colors duration-200",
+                active ? "text-brand-800" : "text-ink hover:text-brand-700",
               );
               const inner = (
                 <>
@@ -214,8 +222,8 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
                   aria-expanded={open}
                   aria-haspopup="true"
                   className={cn(
-                    "relative inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-[13.5px] font-semibold transition-colors duration-200",
-                    active || open ? "text-brand-800" : "text-ink-light hover:text-brand-700",
+                    "relative inline-flex items-center gap-1 px-2.5 xl:px-3.5 py-2 rounded-full text-[14px] xl:text-[14.5px] font-semibold transition-colors duration-200",
+                    active || open ? "text-brand-800" : "text-ink hover:text-brand-700",
                   )}
                 >
                   {active && (
@@ -243,7 +251,7 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
                       style={{ x: "-50%" }}
                       className="absolute left-1/2 top-full pt-3 w-[330px]"
                     >
-                      <div className="relative rounded-3xl bg-white/95 backdrop-blur-xl border border-line shadow-hover overflow-hidden p-2">
+                      <div className="relative rounded-3xl bg-white border border-line shadow-hover overflow-hidden p-2">
                         {/* šípka smerom k tlačidlu */}
                         <span
                           aria-hidden
@@ -307,7 +315,7 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
         </div>
 
         {/* Akcie */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-0 sm:gap-2">
           {/* Bublina s číslom, e-mailom a stavom ambulancie. Nahradila
               samotný `tel:` odkaz — ten na počítači aj tak nič neurobil. */}
           <QuickContact isHome={isHome} />
@@ -315,12 +323,12 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
             href={clinic.bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-coral px-5 py-2.5 text-[13px] hidden sm:inline-flex"
+            className="btn px-5 xl:px-6 h-[46px] text-[14.5px] text-white bg-[#C2410C] hover:bg-[#A8370A] hidden sm:inline-flex"
           >
             Objednať sa <ArrowRight size={15} />
           </a>
           <button
-            className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-ink-light hover:text-brand-700 hover:bg-brand-50 transition-colors"
+            className="lg:hidden w-12 h-12 rounded-full flex items-center justify-center text-ink-light hover:text-brand-700 hover:bg-brand-50 transition-colors"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Zatvoriť menu" : "Otvoriť menu"}
             aria-expanded={mobileOpen}
@@ -338,19 +346,17 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
             </AnimatePresence>
           </button>
         </div>
-      </div>
 
-        {/* Ukazovateľ scrollu — patrí na spodok lišty, nie pod rozbalené menu. */}
-        <div
-          className="absolute bottom-0 left-0 h-[2.5px] w-full bg-gradient-to-r from-brand-600 via-brand-400 to-coral origin-left"
-          style={{ transform: `scaleX(${progress})`, transition: "transform 80ms linear" }}
-        />
+        {/* Ukazovateľ scrollu — tenká linka na spodku ponuky. Orezáva ju
+            vlastný obal, aby rozbalené panely mohli z ponuky vyčnievať. */}
+        <span aria-hidden className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+          <span
+            className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#66C41C] via-[#FFC93C] to-[#FF8A4C] origin-left"
+            style={{ transform: `scaleX(${progress})`, transition: "transform 80ms linear" }}
+          />
+        </span>
+        </div>
       </div>
-
-      {/* Oznamy zostávajú prilepené hneď pod lištou — rozbalenie menu ich
-          neodsúva, menu sa otvára až pod nimi. `z-0` ich drží pod panelmi
-          z lišty, ktoré na ne zhora dosadajú. */}
-      <div className="relative z-0">{notices}</div>
 
       {/* Mobilné menu */}
       <AnimatePresence>
@@ -365,7 +371,7 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
             aria-hidden
             /* -z-10 drží stmavenie pod hlavičkou aj pod oznamovacími pásmi,
                ale stále nad obsahom stránky (celá hlavička je vlastná vrstva). */
-            className="lg:hidden fixed inset-0 -z-10 bg-ink/30 backdrop-blur-[2px]"
+            className="pointer-events-auto lg:hidden fixed inset-0 -z-10 bg-ink/40 backdrop-blur-[2px]"
           />
         )}
         {mobileOpen && (
@@ -375,11 +381,11 @@ export function Navbar({ notices }: { notices?: React.ReactNode }) {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden overflow-hidden bg-white/95 backdrop-blur-xl border-t border-line"
+            className="pointer-events-auto lg:hidden overflow-hidden mx-3 mt-2 rounded-[1.75rem] bg-white shadow-hover"
           >
             <div
-              className="px-4 pt-3 pb-6 space-y-1.5 overflow-y-auto no-scrollbar"
-              style={{ maxHeight: "calc(100dvh - 88px - var(--banner-h, 0px))" }}
+              className="p-4 space-y-1.5 overflow-y-auto no-scrollbar"
+              style={{ maxHeight: "calc(100dvh - 96px - var(--banner-h, 0px))" }}
             >
               <div className="flex gap-2 mb-3">
                 <a

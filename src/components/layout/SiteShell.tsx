@@ -55,7 +55,7 @@ function useJsonLd() {
  * kontaktné údaje sa presunuli do bubliny pri tlačidle „Objednať sa“, kde ich
  * človek nájde vtedy, keď ich naozaj hľadá, a lišta je o 32 px nižšia.
  */
-const CHROME_H = 68;
+const CHROME_H = 84;
 
 /**
  * Kam presne doskrolovať pri kotve.
@@ -65,7 +65,7 @@ const CHROME_H = 68;
  * nižšie — keby si tie dve čísla nesedeli, tá istá kotva by skončila inde
  * podľa toho, odkiaľ človek prišiel.
  */
-const ANCHOR_OFFSET = CHROME_H + 8;
+const ANCHOR_OFFSET = CHROME_H;
 
 /**
  * Sleduje výšku stohu oznamovacích pásov a vystaví ju ako CSS premennú
@@ -171,8 +171,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Pásy sú súčasťou fixnej hlavičky, takže zostávajú svietiť aj pri rolovaní.
-          Navbar ich vykreslí hneď pod lištu a mobilné menu otvorí až pod nimi. */}
-      <header className="fixed top-0 left-0 right-0 z-50">
+          Navbar ich vykreslí nad lištu. */}
+      <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
         <Navbar
           notices={
             <div ref={bannerRef}>
