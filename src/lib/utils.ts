@@ -86,40 +86,6 @@ export function getClinicStatus(
   return { status, todayKey, row };
 }
 
-const DAY_ACCUSATIVE: Record<DayKey, string> = {
-  pondelok: "v pondelok", utorok: "v utorok", streda: "v stredu", stvrtok: "vo štvrtok",
-  piatok: "v piatok", sobota: "v sobotu", nedela: "v nedeľu",
-};
-
-/** Popis najbližšieho otvorenia, napr. „Otvára zajtra o 7:30“. */
-export function nextOpenLabel(
-  hours: Record<DayKey, HoursRow>,
-  vacation: Vacation,
-  now = new Date(),
-): string {
-  if (vacationActive(vacation, now)) {
-    return vacation.to ? `Dovolenka do ${formatDateSk(vacation.to)}` : "Dovolenka";
-  }
-  for (let add = 0; add < 8; add++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + add);
-    if (vacationActive(vacation, d)) continue;
-    const key = JS_TO_DAY[d.getDay()];
-    const row = hours[key];
-    if (!row?.open) continue;
-    // Dnes môže nasledovať aj popoludnie — počas obeda sa otvára „dnes o 13:00“.
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const zaciatok = [row.mFrom, row.aFrom].find((z) => {
-      const min = parseTime(z);
-      return min != null && (add > 0 || nowMin < min);
-    });
-    if (!zaciatok) continue;
-    const dayWord = add === 0 ? "dnes" : add === 1 ? "zajtra" : DAY_ACCUSATIVE[key];
-    return `Otvára ${dayWord} o ${formatTime(zaciatok)}`;
-  }
-  return "";
-}
-
 /** Oznamy viditeľné dnes (aktívne + v dátumovom okne), zoradené podľa priority. */
 export function visibleAnnouncements(list: Announcement[], now = new Date()): Announcement[] {
   const today = todayIso(now);

@@ -141,8 +141,8 @@ export function DovolenkaTab() {
 export function HodinyTab() {
   const { content, patch } = useCms();
   const s = useSection(
-    { hours: content.hours, hoursInfo: content.hoursInfo },
-    (v) => patch({ hours: v.hours, hoursInfo: v.hoursInfo }),
+    { hours: content.hours },
+    (v) => patch({ hours: v.hours }),
   );
   const setRow = (day: DayKey, part: Partial<HoursRow>) =>
     s.setDraft({ ...s.draft, hours: { ...s.draft.hours, [day]: { ...s.draft.hours[day], ...part } } });
@@ -184,10 +184,6 @@ export function HodinyTab() {
             );
           })}
         </div>
-      </AdminCard>
-
-      <AdminCard title="Informačný text pod hodinami">
-        <Area label="Text" value={s.draft.hoursInfo} rows={2} onChange={(v) => s.setDraft({ ...s.draft, hoursInfo: v })} />
       </AdminCard>
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
@@ -450,7 +446,6 @@ export function TextyTab() {
           <Field label="Nadpis" value={d.hoursSection.heading} onChange={(v) => set({ hoursSection: { ...d.hoursSection, heading: v } })} />
           <Field label="Zvýraznená časť" value={d.hoursSection.highlight} onChange={(v) => set({ hoursSection: { ...d.hoursSection, highlight: v } })} />
         </div>
-        <Area label="Úvodný text" rows={3} value={d.hoursSection.intro} onChange={(v) => set({ hoursSection: { ...d.hoursSection, intro: v } })} />
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Víkendový riadok – popis" value={d.hoursSection.weekendLabel} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendLabel: v } })} />
           <Field label="Víkendový riadok – hodnota" value={d.hoursSection.weekendValue} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendValue: v } })} />

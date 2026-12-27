@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Palmtree } from "lucide-react";
+import { Palmtree } from "lucide-react";
 import { Reveal, motion } from "@/components/ui/Reveal";
 import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
 import { DAY_ORDER, DAY_LABELS, DAY_TO_JS } from "@/data/content";
-import { cn, formatDateSk, formatTime, getClinicStatus, nextOpenLabel } from "@/lib/utils";
+import { cn, formatDateSk, formatTime, getClinicStatus } from "@/lib/utils";
 
 const BG = "#8FD8EF";
 
-/** Šírky stĺpcov približne podľa dĺžky: dopoludnie je najdlhšie, obed najkratší. */
-const STLPCE = "grid grid-cols-3 sm:grid-cols-[1.15fr_1.9fr_1.15fr_1.5fr] gap-2 sm:gap-3";
+/** Všetky stĺpce sú rovnako široké, aby tabuľka sedela na stred. */
+const STLPCE = "grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3";
 const HODINY = "font-heading font-black text-ink tabular-nums whitespace-nowrap tracking-[-0.02em] text-[clamp(0.9rem,4vw,1.1rem)] sm:text-[1.2rem] lg:text-[1.85rem]";
 
 const rozsah = (od: string, po: string) => (od && po ? `${formatTime(od)} – ${formatTime(po)}` : "–");
@@ -19,14 +19,14 @@ const rozsah = (od: string, po: string) => (od && po ? `${formatTime(od)} – ${
  * (ordinácia, obed, poradenstvo), dnešný deň má tmavý názov.
  */
 export function Hours() {
-  const { clinic, hours, hoursInfo, hoursSection, vacation } = useContent();
+  const { hours, hoursSection, vacation } = useContent();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
   }, []);
 
-  const { status, row: dnes } = getClinicStatus(hours, vacation, now);
+  const { status } = getClinicStatus(hours, vacation, now);
   const dni = DAY_ORDER.filter((d) => hours[d].open);
   const dovolenka = status === "vacation";
 
@@ -39,26 +39,14 @@ export function Hours() {
     { nazov: vsadePoradna ? "Poradenstvo" : "Popoludní", farba: "#FF9DB0" },
   ];
 
-  const stav = dovolenka
-    ? ["#FFC93C", "Máme dovolenku", vacation.to ? `do ${formatDateSk(vacation.to)}` : ""]
-    : status === "open"
-      ? ["#4F9D14", "Práve máme otvorené", `dnes do ${formatTime(dnes?.aTo || dnes?.mTo || "")}`]
-      : ["#E2542B", "Práve máme zatvorené", nextOpenLabel(hours, vacation, now).toLowerCase()];
-
   return (
-    <section id="hodiny" className="relative z-[1] [overflow-x:clip] pt-16 pb-28 lg:pt-20 lg:pb-36" style={{ background: BG }}>
+    <section id="hodiny" className="relative z-[1] [overflow-x:clip] pt-12 pb-[136px] lg:pt-16 lg:pb-[152px]" style={{ background: BG }}>
       <Obluk position="top" color={BG} />
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <Reveal direction="up" className="text-center">
           <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance">
             {hoursSection.heading} {hoursSection.highlight}
           </h2>
-          {hoursSection.intro && <p className="mt-4 mx-auto max-w-[56ch] text-ink text-[17px] lg:text-[19px] leading-relaxed text-pretty">{hoursSection.intro}</p>}
-          <p className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-2.5 text-ink text-[16px] lg:text-[17px]">
-            <span aria-hidden className="w-3 h-3 rounded-full" style={{ background: stav[0] }} />
-            <strong className="font-bold">{stav[1]}</strong>
-            {stav[2] && <span>{stav[2]}</span>}
-          </p>
         </Reveal>
 
         {dovolenka && (
@@ -94,12 +82,12 @@ export function Hours() {
                 <div
                   role="rowheader"
                   className={cn(
-                    "col-span-3 sm:col-span-1 flex items-center gap-2.5 rounded-full sm:rounded-[1.75rem] px-5 lg:px-8 h-[42px] sm:h-[68px] lg:h-[84px] font-heading font-extrabold text-[1.1rem] sm:text-[1.15rem] lg:text-[1.5rem] tracking-[-0.01em]",
+                    "col-span-3 sm:col-span-1 flex items-center justify-center gap-3 rounded-full sm:rounded-[1.75rem] px-5 lg:px-8 h-[42px] sm:h-[68px] lg:h-[84px] font-heading font-extrabold text-[1.1rem] sm:text-[1.15rem] lg:text-[1.5rem] tracking-[-0.01em]",
                     jeDnes ? "bg-[#24500B] text-white" : "bg-white text-ink",
                   )}
                 >
                   {DAY_LABELS[d]}
-                  {jeDnes && <span className="sm:max-lg:hidden ml-auto rounded-full bg-[#FFC93C] text-ink text-[13px] lg:text-[14px] font-bold px-2.5 py-0.5">Dnes</span>}
+                  {jeDnes && <span className="sm:max-lg:hidden rounded-full bg-[#FFC93C] text-ink text-[13px] lg:text-[14px] font-bold px-2.5 py-0.5">Dnes</span>}
                 </div>
                 {casy.map((cas, i) => (
                   <motion.div
@@ -121,20 +109,13 @@ export function Hours() {
           })}
 
           <div role="row" className={cn(STLPCE, "pt-2 sm:pt-0")}>
-            <div role="rowheader" className="col-span-3 sm:col-span-1 flex items-center rounded-full sm:rounded-[1.75rem] bg-white text-ink px-5 lg:px-8 h-[42px] sm:h-[68px] lg:h-[84px] font-heading font-extrabold text-[1.1rem] sm:text-[1rem] lg:text-[1.4rem] tracking-[-0.01em]">
+            <div role="rowheader" className="col-span-3 sm:col-span-1 flex items-center justify-center text-center leading-tight rounded-full sm:rounded-[1.75rem] bg-white text-ink px-5 lg:px-8 h-[42px] sm:h-[68px] lg:h-[84px] font-heading font-extrabold text-[1.1rem] sm:text-[1rem] lg:text-[1.4rem] tracking-[-0.01em]">
               {hoursSection.weekendLabel}
             </div>
             <div role="cell" className="col-span-3 grid place-items-center rounded-[1.25rem] sm:rounded-[1.75rem] bg-[#FF9457] h-[56px] sm:h-[68px] lg:h-[84px]">
               <span className={HODINY}>{hoursSection.weekendValue}</span>
             </div>
           </div>
-        </div>
-
-        <div className="mt-9 lg:mt-12 flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-9 text-center lg:text-left">
-          <p className="text-ink text-[17px] lg:text-[18px] leading-relaxed max-w-[48ch] text-pretty">{hoursInfo}</p>
-          <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn flex-shrink-0 px-8 py-4 text-[17px] text-white bg-[#24500B] hover:bg-[#38700F]">
-            Objednať sa online <ArrowRight size={18} aria-hidden />
-          </a>
         </div>
       </div>
     </section>
