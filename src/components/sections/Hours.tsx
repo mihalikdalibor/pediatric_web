@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Palmtree } from "lucide-react";
-import fonendoskop from "@/assets/kufrik/fonendoskop.webp";
-import poradna from "@/assets/kufrik/poradna.webp";
-import jablko from "@/assets/predmety/jablko.webp";
 import { Reveal, motion } from "@/components/ui/Reveal";
 import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
@@ -37,9 +34,9 @@ export function Hours() {
   // Ak sa dni líšia, stĺpec je „Popoludní“ a poznámka sa ukáže pri čase.
   const vsadePoradna = dni.length > 0 && dni.every((d) => /porad/i.test(hours[d].note ?? ""));
   const stlpce = [
-    { nazov: "Ordinácia", farba: "#A9DD3B", obrazok: fonendoskop },
-    { nazov: "Obed", farba: "#FFC93C", obrazok: jablko },
-    { nazov: vsadePoradna ? "Poradenstvo" : "Popoludní", farba: "#FF9DB0", obrazok: poradna },
+    { nazov: "Ordinácia", farba: "#A9DD3B" },
+    { nazov: "Obed", farba: "#FFC93C" },
+    { nazov: vsadePoradna ? "Poradenstvo" : "Popoludní", farba: "#FF9DB0" },
   ];
 
   const stav = dovolenka
@@ -81,8 +78,7 @@ export function Hours() {
             <span role="columnheader" className="hidden sm:block"><span className="sr-only">Deň</span></span>
             {stlpce.map((s, i) => (
               <Reveal key={s.nazov} direction="up" delay={i * 0.08}>
-                <div role="columnheader" className="flex flex-col lg:flex-row items-center justify-center gap-x-3 pb-1 lg:pb-2">
-                  <img src={s.obrazok} alt="" loading="lazy" className="w-[68px] h-[68px] lg:w-[96px] lg:h-[96px] object-contain" />
+                <div role="columnheader" className="text-center pb-1">
                   <span className="font-heading font-extrabold text-ink text-[15px] sm:text-[1.15rem] lg:text-[1.6rem] tracking-[-0.01em]">{s.nazov}</span>
                 </div>
               </Reveal>
