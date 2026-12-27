@@ -6,6 +6,7 @@ import { Obluk } from "@/components/decor/Obluk";
 import { useContent } from "@/cms/store";
 import { useConsent } from "@/cms/consent";
 import { DAY_ORDER } from "@/data/content";
+import { formatTime } from "@/lib/utils";
 
 const BG = "#6FD0EC";
 
@@ -44,7 +45,7 @@ export function Contact({ hoursLink = true }: { hoursLink?: boolean }) {
     { icon: Phone, label: "Zavolajte nám", value: clinic.phone, bg: "#FFC93C", href: `tel:${clinic.phone.replace(/\s/g, "")}` },
     { icon: Mail, label: "Napíšte nám", value: clinic.email, bg: "#FF9457", href: `mailto:${clinic.email}` },
     { icon: MapPin, label: "Príďte za nami", value: `${clinic.address1}\n${clinic.address2}`, bg: "#A9DD3B", href: mapsSearch, external: true },
-    { icon: Clock, label: "Ordinujeme", value: prvy ? `Po – Pia od ${prvy.mFrom.replace(/^0/, "")}` : "", bg: "#FFFFFF", href: hoursLink ? "#hodiny" : undefined },
+    { icon: Clock, label: "Ordinujeme", value: prvy ? `Po – Pia od ${formatTime(prvy.mFrom)}` : "", bg: "#FFFFFF", href: hoursLink ? "#hodiny" : undefined },
   ];
 
   return (

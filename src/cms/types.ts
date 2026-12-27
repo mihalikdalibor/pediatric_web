@@ -279,7 +279,7 @@ export type SiteContent = {
   hours: Record<DayKey, HoursRow>;
   hoursInfo: string;
 
-  /** Sekcia s ordinačnými hodinami — nadpisy a popisky ciferníka. */
+  /** Sekcia s ordinačnými hodinami — nadpisy a popisky tabuľky. */
   hoursSection: {
     label: string;
     heading: string;

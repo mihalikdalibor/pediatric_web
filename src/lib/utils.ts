@@ -33,6 +33,11 @@ function parseTime(v: string): number | null {
   return h * 60 + m;
 }
 
+/** „08:00“ → „8:00“ — do viet a tabuľky bez úvodnej nuly. */
+export function formatTime(t: string): string {
+  return t.replace(/^0(?=\d)/, "");
+}
+
 /** „7:30“ → 7.5. Neplatný alebo prázdny vstup → null. */
 export function timeToHours(v: string): number | null {
   const m = parseTime(v);
@@ -101,13 +106,16 @@ export function nextOpenLabel(
     if (vacationActive(vacation, d)) continue;
     const key = JS_TO_DAY[d.getDay()];
     const row = hours[key];
-    if (!row?.open || !row.mFrom) continue;
-    const startMin = parseTime(row.mFrom);
-    if (startMin == null) continue;
+    if (!row?.open) continue;
+    // Dnes môže nasledovať aj popoludnie — počas obeda sa otvára „dnes o 13:00“.
     const nowMin = now.getHours() * 60 + now.getMinutes();
-    if (add === 0 && nowMin >= startMin) continue;
+    const zaciatok = [row.mFrom, row.aFrom].find((z) => {
+      const min = parseTime(z);
+      return min != null && (add > 0 || nowMin < min);
+    });
+    if (!zaciatok) continue;
     const dayWord = add === 0 ? "dnes" : add === 1 ? "zajtra" : DAY_ACCUSATIVE[key];
-    return `Otvára ${dayWord} o ${row.mFrom}`;
+    return `Otvára ${dayWord} o ${formatTime(zaciatok)}`;
   }
   return "";
 }

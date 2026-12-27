@@ -20,6 +20,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { useContent } from "@/cms/store";
 import { DAY_ORDER, sekciaZapnuta } from "@/data/content";
 import { usePageTitle } from "@/hooks/useUi";
+import { formatTime } from "@/lib/utils";
 import type { Article } from "@/cms/types";
 
 const FARBY = ["#A9DD3B", "#FFC93C", "#8FD8EF", "#FF9DB0", "#FF9457", "#FFF1CC"];
@@ -107,13 +108,13 @@ function KedyPoradna() {
       <Obluk position="bottom" color="#0C4A60" />
       <div className="mx-auto w-full max-w-[1240px] px-5 lg:px-8">
         <Reveal className="text-center"><h2 className={`${NADPIS} text-white mb-10 lg:mb-12`}>Kedy je poradňa</h2></Reveal>
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-7">
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-8 lg:gap-6">
           {dni.map((d, i) => (
-            <li key={d}>
+            <li key={d} className="w-[calc(50%-8px)] sm:w-[200px] lg:w-[calc(20%-20px)]">
               <Bublina farba={FARBY[i % FARBY.length]} tvar={i} poradie={i}>
                 <div className="grid place-items-center content-center text-center text-ink min-h-[150px] lg:min-h-[210px] px-3">
                   <span className="text-[17px] lg:text-[20px] font-semibold">{DNI[d]}</span>
-                  <span className="font-heading font-black text-[1.35rem] sm:text-[1.7rem] lg:text-[2.1rem] tracking-[-0.02em] whitespace-nowrap tabular-nums">{hours[d].aFrom} – {hours[d].aTo}</span>
+                  <span className="font-heading font-black text-[1.35rem] sm:text-[1.5rem] lg:text-[1.75rem] tracking-[-0.02em] whitespace-nowrap tabular-nums">{formatTime(hours[d].aFrom)} – {formatTime(hours[d].aTo)}</span>
                 </div>
               </Bublina>
             </li>

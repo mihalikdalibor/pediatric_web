@@ -35,7 +35,7 @@ export default function Home() {
   // (null = sekcia s vlastnou sýtou farbou; tá sa nezlieva, hranu jej robí oblúk)
   const bloky: { kluc: UvodKluc | null; bg: keyof typeof BLEND_B | null; render: (blend: string) => ReactNode }[] = [
     { kluc: "oznamy", bg: "mint", render: (blend) => <Announcements blend={blend} /> },
-    { kluc: "hodiny", bg: "cream", render: (blend) => <Hours blend={blend} /> },
+    { kluc: "hodiny", bg: null, render: () => <Hours /> },
     { kluc: "vek", bg: null, render: () => <Ages /> },
     { kluc: "oAmbulancii", bg: "cream", render: (blend) => <About blend={blend} teamLink={uvodZapnuta(content, "tim")} /> },
     { kluc: "novi", bg: null, render: () => <NewPatients /> },

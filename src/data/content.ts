@@ -54,7 +54,7 @@ export function uvodZapnuta(content: SiteContent, kluc?: UvodKluc): boolean {
 export const UVOD_SEKCIE: { kluc: UvodKluc | null; label: string; hint: string }[] = [
   { kluc: null,            label: "Hlavný pás (hero)",            hint: "Vždy zobrazený." },
   { kluc: "oznamy",        label: "Oznamy",                        hint: "Aktuálne oznamy pre pacientov." },
-  { kluc: "hodiny",        label: "Ordinačné hodiny",              hint: "Ciferník a tabuľka hodín." },
+  { kluc: "hodiny",        label: "Ordinačné hodiny",              hint: "Farebná tabuľka hodín." },
   { kluc: "vek",           label: "Starostlivosť v každom veku",   hint: "Tri karty s fotkami podľa veku." },
   { kluc: "oAmbulancii",   label: "O ambulancii",                  hint: "Text o ambulancii a čísla." },
   { kluc: "novi",          label: "Prijímame nových pacientov",    hint: "Fotka a krátke pokyny. Vypnite, keď je kapacita plná." },

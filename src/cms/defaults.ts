@@ -281,11 +281,11 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
 
   hours: {
-    pondelok: { open: true, mFrom: "07:30", mTo: "12:00", lFrom: "12:00", lTo: "12:30", aFrom: "12:30", aTo: "16:00", note: "" },
-    utorok:   { open: true, mFrom: "07:30", mTo: "12:00", lFrom: "12:00", lTo: "12:30", aFrom: "12:30", aTo: "15:00", note: "Poradňa" },
-    streda:   { open: true, mFrom: "07:30", mTo: "12:00", lFrom: "12:00", lTo: "12:30", aFrom: "12:30", aTo: "15:00", note: "Poradňa" },
-    stvrtok:  { open: true, mFrom: "07:30", mTo: "12:00", lFrom: "12:00", lTo: "12:30", aFrom: "12:30", aTo: "15:00", note: "Poradňa" },
-    piatok:   { open: true, mFrom: "07:30", mTo: "12:00", lFrom: "12:00", lTo: "12:30", aFrom: "12:30", aTo: "14:00", note: "Poradňa" },
+    pondelok: { open: true, mFrom: "08:00", mTo: "12:00", lFrom: "12:00", lTo: "13:00", aFrom: "13:00", aTo: "15:00", note: "Poradenstvo" },
+    utorok:   { open: true, mFrom: "08:00", mTo: "12:00", lFrom: "12:00", lTo: "13:00", aFrom: "13:00", aTo: "15:00", note: "Poradenstvo" },
+    streda:   { open: true, mFrom: "08:00", mTo: "12:00", lFrom: "12:00", lTo: "13:00", aFrom: "13:00", aTo: "15:00", note: "Poradenstvo" },
+    stvrtok:  { open: true, mFrom: "08:00", mTo: "12:00", lFrom: "12:00", lTo: "13:00", aFrom: "13:00", aTo: "15:00", note: "Poradenstvo" },
+    piatok:   { open: true, mFrom: "08:00", mTo: "12:00", lFrom: "12:00", lTo: "13:00", aFrom: "13:00", aTo: "15:00", note: "Poradenstvo" },
     sobota:   { open: false, mFrom: "", mTo: "", lFrom: "", lTo: "", aFrom: "", aTo: "", note: "Zatvorené" },
     nedela:   { open: false, mFrom: "", mTo: "", lFrom: "", lTo: "", aFrom: "", aTo: "", note: "Zatvorené" },
   },
@@ -297,7 +297,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     heading: "Kedy nás nájdete",
     highlight: "v ambulancii",
     intro:
-      "Ordinujeme päť dní v týždni. Ciferník ukazuje dnešný deň naživo – zelené oblúky sú ordinačný čas, oranžová značka je práve teraz.",
+      "Dopoludnie patrí vyšetreniam, popoludnie vašim otázkam.",
     weekendLabel: "Sobota – Nedeľa",
     weekendValue: "Zatvorené",
   },
@@ -444,7 +444,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       id: 6,
       question: "Kedy sa môžem prísť poradiť o vývoji dieťaťa?",
       answer:
-        "Na poradňu pre rodičov sú vyhradené popoludnia od utorka do piatku. Termín si rezervujte online cez eCasenku alebo telefonicky.",
+        "Na poradenstvo pre rodičov sú vyhradené popoludnia od pondelka do piatka. Termín si rezervujte online cez eCasenku alebo telefonicky.",
     },
   ],
 
@@ -548,7 +548,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         {
           icon: "messageHeart",
           title: "Poradňa",
-          text: "Popoludňajšie poradenské hodiny (utorok až piatok) pre rodičov – otázky o raste, vývoji a starostlivosti o dieťa.",
+          text: "Popoludňajšie poradenské hodiny (pondelok až piatok) pre rodičov – otázky o raste, vývoji a starostlivosti o dieťa.",
         },
         {
           icon: "clipboardCheck",
@@ -573,9 +573,9 @@ export const DEFAULT_CONTENT: SiteContent = {
           id: 1,
           icon: "messageHeart",
           title: "Poradňa pre rodičov",
-          perex: "Popoludňajšie poradenské hodiny od utorka do piatku.",
+          perex: "Popoludňajšie poradenské hodiny od pondelka do piatka.",
           body:
-            "Poradňa prebieha v popoludňajších hodinách od utorka do piatku (utorok až štvrtok do 15:00, v piatok do 14:00).\n\nPoradňa je priestor pre vaše otázky o raste, vývoji a starostlivosti o dieťa. Odporúčame sa vopred objednať online cez eCasenku alebo telefonicky.",
+            "Poradňa prebieha od pondelka do piatka od 13:00 do 15:00.\n\nPoradňa je priestor pre vaše otázky o raste, vývoji a starostlivosti o dieťa. Odporúčame sa vopred objednať online cez eCasenku alebo telefonicky.",
         },
         {
           id: 2,

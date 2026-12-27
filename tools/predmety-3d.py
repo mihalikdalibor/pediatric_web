@@ -59,7 +59,22 @@ elif w=='recept':
     for i in range(24):
         a=2*math.pi*i/24; box((.625*math.cos(a),.625*math.sin(a),.62),(.05,.05,.26),WHITE,.02,(0,0,a))
     e=group((math.radians(6),math.radians(12),0)); 
-if w=='telefon':
+if w=='jablko':
+    N,M=96,72; V=[]; F=[]
+    for i in range(M+1):
+        t=math.pi*i/M; rr=.86*math.sin(t)**.9*(1+.13*math.cos(t)) if 0<i<M else .0005
+        z=.78*math.cos(t)-.34*math.exp(-(t/.42)**2)+.2*math.exp(-((math.pi-t)/.4)**2)
+        for k in range(N):
+            f=2*math.pi*k/N; q=1+.035*math.cos(5*f)*max(0,-math.cos(t)); V.append((rr*q*math.cos(f),rr*q*math.sin(f),z))
+    for i in range(M):
+        for k in range(N): F.append((i*N+k,(i+1)*N+k,(i+1)*N+(k+1)%N,i*N+(k+1)%N))
+    me=D.meshes.new('jablko'); me.from_pydata(V,[],F); me.update(); o=D.objects.new('jablko',me); S.collection.objects.link(o)
+    for pl in me.polygons: pl.use_smooth=True
+    me.materials.append(RED)
+    tube([(0,0,.38),(.03,0,.75),(.14,0,1.05)],.06,mat('stopka','#7A4B22',.7))
+    ball((.42,-.02,.95),(.36,.09,.17),LIME); ball((-.4,-.7,.26),(.09,.04,.16),WHITE)
+    group((math.radians(6),math.radians(-9),math.radians(10))); OS=2.5; CZ=.1
+elif w=='telefon':
     box((0,0,0),(1.05,.2,1.95),INK,.16); box((0,-.1,.03),(.9,.06,1.68),BLUE,.08); disc((0,-.17,.2),.32,.1,WHITE,Y,.03); heart((0,-.27,.18),.2,RED,(0,0,0))
     for s,c in ((-1,RED),(1,LIME)): disc((s*.22,-.17,-.52),.15,.1,c,Y,.04)
     for r in (.42,.66): 
