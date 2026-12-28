@@ -5,8 +5,14 @@ import tinedzer from "@/assets/vek/tinedzer.webp";
 import { Reveal } from "@/components/ui/Reveal";
 import { Foto } from "@/components/ui/Foto";
 import { Obluk } from "@/components/decor/Obluk";
+import fonendoskop from "@/assets/kufrik/fonendoskop.webp";
+import injekcia from "@/assets/kufrik/injekcia.webp";
+import potvrdenie from "@/assets/kufrik/potvrdenie.webp";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 
+/** Predmety na miesto fotiek, kým nie sú nahraté. */
+const NAHRADY = [fonendoskop, injekcia, potvrdenie];
 const BG = "#FFC93C";
 const TONY = ["#FFE9AE", "#CFEBF5", "#FFD9C2"];
 
@@ -90,7 +96,7 @@ export function Ages() {
       <Obluk position="bottom" color={BG} />
       <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <Reveal direction="up">
-          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance mb-6 lg:mb-10">{ages.heading}</h2>
+          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance mb-6 lg:mb-10"><Editable path="ages.heading" /></h2>
         </Reveal>
 
         <div className="grid lg:grid-cols-[430px_1fr] lg:gap-16">
@@ -121,9 +127,9 @@ export function Ages() {
           <div className="relative pt-6 lg:pt-0 space-y-6 lg:space-y-[16vh] lg:pb-[8vh]">
             {ages.items.map((it, i) => (
               <article key={i} ref={(k) => { karty.current[i] = k; }} className="rounded-[2rem] lg:rounded-[2.75rem] bg-white p-4 sm:p-5 lg:p-6">
-                <Foto foto={it.photo} icon={it.icon} tone={TONY[i % TONY.length]} className="aspect-[1.9] rounded-[1.5rem] lg:rounded-[2rem]" />
+                <Foto foto={it.photo} nahrada={NAHRADY[i % NAHRADY.length]} tone={TONY[i % TONY.length]} className="aspect-[1.9] rounded-[1.5rem] lg:rounded-[2rem]" />
                 <div className="px-2 lg:px-4 pt-5 pb-3 lg:pt-7 lg:pb-5">
-                  <h3 className="font-heading font-extrabold text-ink text-[1.6rem] lg:text-[2.2rem] leading-tight">{it.title}</h3>
+                  <h3 className="font-heading font-extrabold text-ink text-[1.6rem] lg:text-[2.2rem] leading-tight"><Editable path={`ages.items.${i}.title`}>{it.title}</Editable></h3>
                   <ul className="mt-4 space-y-2 text-ink text-[16px] lg:text-[18px] leading-snug">
                     {it.points.split("\n").filter(Boolean).map((p) => (
                       <li key={p} className="flex gap-3"><span aria-hidden className="mt-[.45em] w-2.5 h-2.5 rounded-full bg-coral flex-shrink-0" />{p}</li>

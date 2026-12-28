@@ -308,7 +308,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     heading: "Nahliadnite k nám",
     highlight: "pred návštevou",
     subheading:
-      "Kreslená prehliadka toho, ako u nás návšteva prebieha – krok za krokom, aby deti aj rodičia vedeli, čo čakať.",
+      "Krok za krokom, aby deti aj rodičia vedeli, čo ich čaká.",
     footnote: "Obrázky sú ilustrácie kreslené pre tento web, nie fotografie ambulancie.",
     steps: [
       {
@@ -355,7 +355,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       "Vložená mapa s polohou ambulancie. Google pri jej načítaní vidí vašu IP adresu a ukladá si vlastné súbory cookies.",
     mapBlockedTitle: "Mapa je vypnutá",
     mapBlockedText:
-      "Na zobrazenie mapy potrebujeme váš súhlas, pretože ju načítava Google. Adresu nájdete aj vyššie a otvoriť sa dá priamo v mapách.",
+      "Mapu načítava Google, preto na ňu potrebujeme váš súhlas.",
     mapBlockedButton: "Zobraziť mapu",
   },
 
@@ -364,6 +364,23 @@ export const DEFAULT_CONTENT: SiteContent = {
     title: "Pracujeme na webe",
     text: "Stránku práve upravujeme, o chvíľu bude späť. Ambulancia funguje bez zmeny – ak nás potrebujete, zavolajte alebo napíšte.",
     showContact: true,
+  },
+
+  texty: {
+    oznamy: "Čo je u nás nové",
+    faq: "Na čo sa rodičia pýtajú najčastejšie",
+    poistovne: "Zmluvu máme so všetkými poisťovňami",
+    onasIntro: "Dôraz na prevenciu, individuálny prístup a otvorenú komunikáciu s rodinami.",
+    zasadyNadpis: "Ako pracujeme",
+    zasady: [
+      { title: "Radšej predchádzame", text: "Pri preventívnych prehliadkach sledujeme rast, vývin aj celkový zdravotný stav vášho dieťaťa." },
+      { title: "Každé dieťa je iné", text: "Vyšetrenie aj vysvetlenie prispôsobíme jeho veku a povahe." },
+      { title: "Hovoríme zrozumiteľne", text: "Poviete nám, čo vás trápi. My vám vysvetlíme, čo sme zistili a čo bude ďalej." },
+    ],
+    cennikIntro: "Výkony, ktoré neplatí zdravotná poisťovňa. Ceny sú vrátane DPH.",
+    cennikPoistovna: "Bežnú starostlivosť platí poisťovňa",
+    cennikPoistovnaText: "Zmluvu máme so všetkými tromi zdravotnými poisťovňami na Slovensku.",
+    ozvite: "Ozvite sa nám",
   },
 
   announcements: [
@@ -375,7 +392,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       priority: 5,
       banner: false,
       active: true,
-      dateFrom: "2025-01-15",
+      dateFrom: null,
       dateTo: null,
     },
     {
@@ -386,7 +403,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       priority: 3,
       banner: false,
       active: true,
-      dateFrom: "2025-01-10",
+      dateFrom: null,
       dateTo: null,
     },
     {
@@ -397,7 +414,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       priority: 2,
       banner: false,
       active: true,
-      dateFrom: "2025-01-01",
+      dateFrom: null,
       dateTo: null,
     },
   ],
@@ -648,7 +665,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       tim: true,
       faq: true,
       poistovne: true,
-      vyzva: true,
+      vyzva: false,
       vek: true,
       novi: true,
       prvaNavsteva: true,

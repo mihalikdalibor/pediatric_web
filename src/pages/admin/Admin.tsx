@@ -6,7 +6,7 @@ import {
   ShieldAlert, UploadCloud, History, ShieldCheck, HardHat, Images, Newspaper, Contact,
   ToggleRight, ArrowUpRight,
 } from "lucide-react";
-import { BrandMark } from "@/components/decor/BrandMark";
+import { Logo } from "@/components/decor/Logo";
 import { useCms } from "@/cms/store";
 import { looksLikeContent } from "@/cms/store";
 import * as api from "@/cms/api";
@@ -299,7 +299,7 @@ export default function Admin() {
       {/* Sidebar */}
       <aside className="lg:w-64 lg:min-h-screen bg-white border-b lg:border-b-0 lg:border-r border-line flex-shrink-0">
         <div className="p-5 flex items-center gap-3 border-b border-line">
-          <BrandMark size={36} />
+          <Logo className="h-[36px] w-auto flex-shrink-0" />
           <div className="leading-tight min-w-0">
             <p className="font-heading font-extrabold text-ink text-[13.5px] truncate">Administrácia</p>
             <p className="text-[11px] text-ink-muted truncate">Prihlásený: {user}</p>

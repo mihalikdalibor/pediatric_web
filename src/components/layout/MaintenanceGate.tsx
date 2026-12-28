@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Phone, Mail, Clock, Eye, Settings } from "lucide-react";
-import { BrandMark } from "@/components/decor/BrandMark";
+import { Logo } from "@/components/decor/Logo";
 import { MaintenanceScene } from "@/components/decor/MaintenanceScene";
 import { FloatingMedical } from "@/components/decor/FloatingMedical";
 import { useContent } from "@/cms/store";
@@ -75,7 +75,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
         className="relative w-full max-w-2xl text-center"
       >
         <div className="flex items-center justify-center gap-3 mb-8">
-          <BrandMark size={44} />
+          <Logo className="h-[44px] w-auto flex-shrink-0" />
           <span className="leading-tight text-left">
             <span className="block font-heading font-extrabold text-ink text-[15px]">{clinic.doctor}</span>
             <span className="block text-[11px] text-ink-muted font-medium">{clinic.tagline}</span>

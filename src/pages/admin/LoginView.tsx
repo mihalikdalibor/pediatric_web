@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Lock, ShieldCheck, ServerOff, User } from "lucide-react";
-import { BrandMark } from "@/components/decor/BrandMark";
+import { Logo } from "@/components/decor/Logo";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { authState, login, isOk } from "@/cms/api";
 import { cn } from "@/lib/utils";
@@ -109,7 +109,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
       >
         <div className="rounded-3xl bg-white border border-line shadow-hover p-8">
           <div className="flex flex-col items-center text-center mb-7">
-            <BrandMark size={52} />
+            <Logo className="h-[52px] w-auto flex-shrink-0" />
             <h1 className="font-heading font-extrabold text-ink text-xl mt-4">Administrácia obsahu</h1>
             <p className="text-ink-muted text-[13px] mt-1">Detská ambulancia · Topoľčany</p>
           </div>

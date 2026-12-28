@@ -2,6 +2,7 @@ import { ArrowRight, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Bublina } from "@/components/ui/Bublina";
 import { Obluk } from "@/components/decor/Obluk";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 
 const BG = "#0C4A60";
@@ -26,15 +27,15 @@ export function Faq() {
 
       <div className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <Reveal direction="up" className="text-center">
-          <h2 className="font-heading font-black text-white text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance mb-10 lg:mb-14">Na čo sa rodičia pýtajú najčastejšie</h2>
+          <h2 className="font-heading font-black text-white text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance mb-10 lg:mb-14"><Editable path="texty.faq" /></h2>
         </Reveal>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-9 lg:gap-x-7 lg:gap-y-11">
           {faq.map((f, i) => (
             <Bublina key={f.id} farba={FARBY[i % FARBY.length]} tvar={i} poradie={i % 3} className={i % 3 === 1 ? "lg:translate-y-7" : ""}>
               <article className="h-full flex flex-col justify-center px-[13%] py-14 lg:min-h-[350px]">
-                <h3 className="font-heading font-extrabold text-ink text-[1.3rem] lg:text-[1.4rem] leading-[1.18] text-balance">{f.question}</h3>
-                <p className="mt-3 text-ink text-[16px] leading-[1.55] whitespace-pre-line">{f.answer}</p>
+                <h3 className="font-heading font-extrabold text-ink text-[1.3rem] lg:text-[1.4rem] leading-[1.18] text-balance"><Editable path={`faq.${i}.question`}>{f.question}</Editable></h3>
+                <p className="mt-3 text-ink text-[16px] leading-[1.55] whitespace-pre-line"><Editable path={`faq.${i}.answer`} multiline>{f.answer}</Editable></p>
               </article>
             </Bublina>
           ))}

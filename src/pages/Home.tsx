@@ -34,18 +34,18 @@ export default function Home() {
   // kluc: sekcia, ktorú sa dá vypnúť (null = vždy zobrazená) · bg: farba pozadia, do ktorej sa zlieva predošlá sekcia
   // (null = sekcia s vlastnou sýtou farbou; tá sa nezlieva, hranu jej robí oblúk)
   const bloky: { kluc: UvodKluc | null; bg: keyof typeof BLEND_B | null; render: (blend: string) => ReactNode }[] = [
-    { kluc: "oznamy", bg: "mint", render: (blend) => <Announcements blend={blend} /> },
+    { kluc: "oznamy", bg: "cream", render: (blend) => <Announcements blend={blend} /> },
     { kluc: "hodiny", bg: null, render: () => <Hours /> },
     { kluc: "vek", bg: null, render: () => <Ages /> },
     { kluc: "oAmbulancii", bg: "cream", render: (blend) => <About blend={blend} teamLink={uvodZapnuta(content, "tim")} /> },
     { kluc: "novi", bg: null, render: () => <NewPatients /> },
     { kluc: "prvaNavsteva", bg: null, render: () => <FirstVisitBand /> },
     { kluc: "starostlivost", bg: null, render: () => <Care /> },
-    { kluc: "galeria", bg: "cream", render: (blend) => <Gallery blend={blend} /> },
+    { kluc: "galeria", bg: null, render: () => <Gallery /> },
     { kluc: "tim", bg: null, render: () => <Team /> },
     { kluc: "faq", bg: null, render: () => <Faq /> },
-    { kluc: "poistovne", bg: "mist", render: (blend) => <Insurance blend={blend} /> },
-    { kluc: "vyzva", bg: "mist", render: () => <CtaBand /> },
+    { kluc: "poistovne", bg: null, render: () => <Insurance /> },
+    { kluc: "vyzva", bg: null, render: () => <CtaBand /> },
     { kluc: null, bg: null, render: () => <Contact hoursLink={uvodZapnuta(content, "hodiny")} /> },
     { kluc: "newsletter", bg: null, render: () => <Newsletter /> },
     { kluc: null, bg: null, render: () => <FormSection /> },

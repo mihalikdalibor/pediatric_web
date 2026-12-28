@@ -1,22 +1,12 @@
-import { ArrowRight, Stethoscope } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
+import { Reveal } from "@/components/ui/Reveal";
+import { Portret } from "@/components/ui/Portret";
+import { Obluk } from "@/components/decor/Obluk";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 import { sekciaZapnuta } from "@/data/content";
-import { Obluk } from "@/components/decor/Obluk";
 import { hasPublicProfile, memberAnchor } from "@/lib/kolektiv";
-
-/** Farby avatara — musia sedieť s TONE_OPTIONS v administrácii. Používa ich aj stránka Kolektív. */
-export const TEAM_TONE: Record<string, string> = {
-  brand:  "linear-gradient(135deg, #A3DB2E 0%, #66C41C 100%)",
-  coral:  "linear-gradient(135deg, #FBBF24 0%, #F97316 100%)",
-  sky:    "linear-gradient(135deg, #7DD3F0 0%, #2C90B5 100%)",
-  gold:   "linear-gradient(135deg, #FDE68A 0%, #D97706 100%)",
-  violet: "linear-gradient(135deg, #C4B5FD 0%, #7C3AED 100%)",
-  rose:   "linear-gradient(135deg, #FDA4AF 0%, #E11D48 100%)",
-  teal:   "linear-gradient(135deg, #7EE7D3 0%, #0D9488 100%)",
-  slate:  "linear-gradient(135deg, #A8BE8C 0%, #4F6B3A 100%)",
-};
 
 const BG = "#FF9457";
 
@@ -24,77 +14,41 @@ export function Team() {
   const content = useContent();
   const { team, kolektiv } = content;
   return (
-    <section id="tim" className="relative z-[1] [overflow-x:clip] py-20 lg:py-24" style={{ background: BG }}>
+    <section id="tim" className="relative z-[1] [overflow-x:clip] py-16 lg:py-24" style={{ background: BG }}>
       <Obluk position="top" color={BG} />
       <Obluk position="bottom" color={BG} />
 
-      <div className="relative mx-auto w-full max-w-5xl px-5 lg:px-8">
-        <Reveal direction="up" className="text-center mb-10 lg:mb-14">
-          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance">{team.heading}</h2>
-          <p className="mt-4 text-ink text-[17px] lg:text-[20px]">{team.subheading}</p>
+      <div className="relative mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
+        <Reveal direction="up" className="text-center mb-9 lg:mb-14">
+          <h2 className="font-heading font-black text-ink text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance"><Editable path="team.heading" /></h2>
+          <p className="mt-4 text-ink text-[17px] lg:text-[20px]"><Editable path="team.subheading" /></p>
         </Reveal>
 
-        <RevealGroup className="flex flex-col sm:flex-row justify-center items-stretch gap-8" stagger={0.16}>
-          {team.members.map((m) => (
-            <motion.div key={m.id} variants={revealItem} className="flex-1 max-w-sm mx-auto w-full">
-              <div className="card-premium h-full p-8 text-center group">
-                <span className="card-glow" />
-                <div className="relative inline-block mb-6">
-                  <span
-                    className="absolute inset-0 rounded-full blur-xl opacity-0 group-hover:opacity-70 transition-opacity duration-500"
-                    style={{ background: TEAM_TONE[m.tone] ?? TEAM_TONE.brand, transform: "scale(1.05)" }}
-                  />
-                  {/* S fotkou ju ukážeme, bez nej ostanú iniciály na farbe.
-                      Výrez a priblíženie nastavuje administrácia. */}
-                  <span
-                    className="relative grid place-items-center w-40 h-40 rounded-full overflow-hidden text-white font-heading font-black text-5xl shadow-card transition-transform duration-500 group-hover:scale-105"
-                    style={{ background: TEAM_TONE[m.tone] ?? TEAM_TONE.brand }}
-                  >
-                    {m.photo ? (
-                      <img
-                        src={m.photo}
-                        alt={m.name}
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover"
-                        style={{
-                          objectPosition: `${m.photoX ?? 50}% ${m.photoY ?? 50}%`,
-                          transform: `scale(${m.photoZoom ?? 1})`,
-                        }}
-                      />
-                    ) : (
-                      m.initials
+        <ul className="flex flex-wrap justify-center gap-4 lg:gap-8">
+          {team.members.map((m, i) => (
+            <li key={m.id} className="w-full sm:w-[calc(50%-8px)] lg:w-[calc(50%-16px)] max-w-[500px]">
+              <Reveal direction="up" delay={i * 0.1} className="h-full">
+                {/* Na mobile vedľa seba, aby dve karty nezabrali dve obrazovky. */}
+                <div className="group relative h-full rounded-[2.25rem] lg:rounded-[3rem] bg-white p-5 lg:p-9 flex sm:flex-col items-center gap-5 lg:gap-6 sm:text-center">
+                  <Portret osoba={m} meno={m.name} inicialy={m.initials} ton={m.tone} className="flex-shrink-0 w-[104px] sm:w-[190px] lg:w-[230px] aspect-[1/1.06] text-[2.4rem] sm:text-6xl" />
+                  <div className="min-w-0">
+                    <h3 className="font-heading font-extrabold text-ink text-[1.25rem] lg:text-[1.7rem] leading-tight tracking-[-0.01em]">{m.name}</h3>
+                    <p className="mt-1 text-ink-light text-[15.5px] lg:text-[17px] leading-snug">{m.role}</p>
+                    {hasPublicProfile(m) && sekciaZapnuta(content, "kolektiv") && (
+                      <Link
+                        to={`/kolektiv#${memberAnchor(m, team.members)}`}
+                        aria-label={`${kolektiv.moreLabel} – ${m.name}`}
+                        className="mt-2.5 lg:mt-4 inline-flex items-center gap-1.5 text-[#38700F] font-bold text-[16px] group-hover:underline underline-offset-4 decoration-2 after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
+                      >
+                        {kolektiv.moreLabel} <ArrowRight size={16} aria-hidden />
+                      </Link>
                     )}
-                    <span className="absolute inset-[6px] rounded-full border-2 border-white/40 pointer-events-none" />
-                  </span>
-                  <span
-                    className="absolute bottom-2 right-2 w-11 h-11 rounded-full grid place-items-center shadow-lg"
-                    style={{ background: "linear-gradient(135deg, #66C41C, #A3DB2E)" }}
-                  >
-                    <Stethoscope size={19} className="text-white" />
-                  </span>
+                  </div>
                 </div>
-
-                <h3 className="font-heading font-extrabold text-ink text-xl mb-2">{m.name}</h3>
-                <div className="flex items-center justify-center gap-2">
-                  <span className="h-px w-5 bg-brand-400" />
-                  <p className="text-brand-700 text-[12px] font-bold uppercase tracking-[0.1em]">{m.role}</p>
-                  <span className="h-px w-5 bg-brand-400" />
-                </div>
-
-                {hasPublicProfile(m) && sekciaZapnuta(content, "kolektiv") && (
-                  <Link
-                    to={`/kolektiv#${memberAnchor(m, team.members)}`}
-                    aria-label={`${kolektiv.moreLabel} – ${m.name}`}
-                    className="mt-5 inline-flex items-center gap-1.5 text-brand-700 hover:text-brand-800 font-bold text-[13.5px] transition-colors after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
-                  >
-                    {kolektiv.moreLabel}
-                    <ArrowRight size={15} />
-                  </Link>
-                )}
-              </div>
-            </motion.div>
+              </Reveal>
+            </li>
           ))}
-        </RevealGroup>
+        </ul>
       </div>
     </section>
   );

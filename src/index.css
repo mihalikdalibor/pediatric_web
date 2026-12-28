@@ -107,7 +107,6 @@
    * vyskakovacím oknom by zmizol — natívny je vypnutý, takže by tam
    * nebolo vidieť vôbec nič a človek by klikal naslepo.
    */
-  --z-cursor: 400;
 
   /* Výšku stohu oznamovacích pásov dopĺňa SiteShell za behu. */
   --banner-h: 0px;
@@ -363,38 +362,12 @@
     background 0.3s ease;
   cursor: pointer;
 }
-.btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  transition: left 0.6s var(--ease-smooth);
-}
-.btn:hover::before { left: 120%; }
 .btn:active { transform: translateY(1px) scale(0.99); }
 
-.btn-brand {
-  background: linear-gradient(135deg, #7bc91e 0%, #a3db2e 50%, #8bd42a 100%);
-  color: #fff;
-  box-shadow: 0 10px 30px rgba(102, 196, 28, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-.btn-brand:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 42px rgba(102, 196, 28, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-.btn-coral {
-  background: linear-gradient(135deg, #f97316 0%, #ea6a0a 100%);
-  color: #fff;
-  box-shadow: 0 10px 30px rgba(249, 115, 22, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.btn-coral:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 42px rgba(249, 115, 22, 0.46);
-}
+.btn-brand { background: #24500b; color: #fff; }
+.btn-brand:hover { background: #38700f; }
+.btn-coral { background: #b93a0c; color: #fff; }
+.btn-coral:hover { background: #a0320a; }
 
 .btn-white {
   background: rgba(255, 255, 255, 0.97);
@@ -402,7 +375,6 @@
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 .btn-white:hover {
-  transform: translateY(-3px);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
 }
 
@@ -415,7 +387,6 @@
 .btn-outline:hover {
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.9);
-  transform: translateY(-3px);
 }
 
 .btn-ghost {
@@ -426,7 +397,6 @@
 .btn-ghost:hover {
   background: rgba(102, 196, 28, 0.14);
   border-color: rgba(102, 196, 28, 0.4);
-  transform: translateY(-3px);
 }
 
 /* ============================================================
@@ -586,119 +556,6 @@
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* ============================================================
-   VLASTNÝ KURZOR
-   Guľôčka + oneskorený prstenec.
-   Zapína ho komponent <Cursor /> iba pri presnom ukazovateli.
-   ============================================================ */
-html.cursor-custom,
-html.cursor-custom body,
-html.cursor-custom a,
-html.cursor-custom button,
-html.cursor-custom [role="button"],
-html.cursor-custom summary,
-html.cursor-custom label {
-  cursor: none;
-}
-/* Písanie chce vidieť systémový kurzor; nad mapou (iframe) tiež. */
-html.cursor-custom input,
-html.cursor-custom textarea,
-html.cursor-custom select,
-html.cursor-custom [contenteditable="true"] {
-  cursor: auto;
-}
-html.cursor-custom.cursor-native,
-html.cursor-custom.cursor-native * {
-  cursor: auto;
-}
-
-/* Triedy `cursor-grab` / `cursor-grabbing` prebíjajú `cursor: none`,
-   takže by sa nad ťahacou plochou objavil natívny kurzor NAVYŠE
-   k vlastnému. Kým beží vlastný, potláčame ich. */
-html.cursor-custom:not(.cursor-native) .cursor-grab,
-html.cursor-custom:not(.cursor-native) .cursor-grabbing {
-  cursor: none;
-}
-
-.cursor-root {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-cursor);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.cursor-root.is-visible { opacity: 1; }
-.cursor-root.over-frame { opacity: 0; }
-
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  will-change: transform;
-}
-
-/* Vnútorný tvar — sem patria všetky prechody, aby rAF prepisoval
-   len transform vonkajšieho prvku (bez prekresľovania layoutu). */
-.cursor-dot > i,
-.cursor-ring > i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  border-radius: 999px;
-  transform: translate(-50%, -50%) scale(1);
-  transition: transform 0.32s var(--ease-spring), background-color 0.3s ease,
-    border-color 0.3s ease, opacity 0.3s ease;
-}
-
-.cursor-dot > i {
-  width: 11px;
-  height: 11px;
-  background: radial-gradient(circle at 34% 30%, #d7f39c 0%, #a3db2e 38%, #66c41c 75%, #4f9d14 100%);
-  box-shadow: 0 0 14px rgba(102, 196, 28, 0.6), 0 2px 5px rgba(30, 42, 15, 0.3),
-    inset 0 -1px 2px rgba(30, 42, 15, 0.25);
-}
-
-/* Prstenec je krížik — rozmer mu dáva vnorené SVG, takže translate(-50%,-50%)
-   zo spoločného pravidla ho presne vycentruje na bod dráhy. */
-.cursor-ring > svg,
-.cursor-ring > i > svg {
-  display: block;
-  width: 34px;
-  height: 34px;
-  overflow: visible;
-}
-.cursor-ring path {
-  /* Výplň zámerne veľmi slabá — krížik je kurzor, nesmie zakrývať text pod sebou. */
-  fill: rgba(163, 219, 46, 0.07);
-  stroke: rgba(102, 196, 28, 0.5);
-  stroke-width: 1.1;
-  transition: fill 0.3s ease, stroke 0.3s ease;
-}
-
-/* Nad odkazom sa krížik mierne zväčší a celý sa jemne prefarbí do oranžova. */
-.cursor-root.is-hover .cursor-ring > i {
-  transform: translate(-50%, -50%) scale(1.25);
-}
-.cursor-root.is-hover .cursor-ring path {
-  fill: rgba(249, 115, 22, 0.24);
-  stroke: rgba(249, 115, 22, 0.75);
-}
-.cursor-root.is-hover .cursor-dot > i {
-  transform: translate(-50%, -50%) scale(0.55);
-}
-/* Stlačenie — krátke „cvaknutie“. */
-.cursor-root.is-down .cursor-ring > i {
-  transform: translate(-50%, -50%) scale(0.8);
-}
-.cursor-root.is-down .cursor-dot > i {
-  transform: translate(-50%, -50%) scale(1.35);
-}
 
 /* ============================================================
    REŽIM ÚPRAV NA STRÁNKE

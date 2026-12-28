@@ -86,14 +86,5 @@ export function getClinicStatus(
   return { status, todayKey, row };
 }
 
-/** Oznamy viditeľné dnes (aktívne + v dátumovom okne), zoradené podľa priority. */
-export function visibleAnnouncements(list: Announcement[], now = new Date()): Announcement[] {
-  const today = todayIso(now);
-  return list
-    .filter((a) => a.active)
-    .filter((a) => !a.dateFrom || a.dateFrom <= today)
-    .filter((a) => !a.dateTo || a.dateTo >= today)
-    .sort((a, b) => (b.priority || 0) - (a.priority || 0));
-}
-
+export { visibleAnnouncements } from "./oznamy";
 export { DAY_LABELS };

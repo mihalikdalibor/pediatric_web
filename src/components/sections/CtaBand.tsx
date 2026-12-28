@@ -1,46 +1,20 @@
-import { ArrowRight, Phone, CalendarHeart } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { FloatingMedical } from "@/components/decor/FloatingMedical";
 import { useContent } from "@/cms/store";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
+/** Výzva na objednanie. Predvolene vypnutá — to isté tlačidlo má hlavička aj Kontakt hneď pod ňou. */
 export function CtaBand() {
   const { clinic } = useContent();
   return (
-    <section className="relative pt-12 pb-28 bg-mist overflow-hidden">
-      <MedicalBackdrop seed={143} count={8} />
-      <div className="relative mx-auto w-full max-w-[1320px] px-5 lg:px-8">
-        <Reveal direction="scale">
-          <div
-            className="relative overflow-hidden rounded-[40px] px-7 sm:px-12 py-14 text-center"
-            style={{ background: "linear-gradient(135deg, #2C5A0E 0%, #4F9D14 45%, #66C41C 100%)" }}
-          >
-            <div className="absolute inset-0 dot-grid pointer-events-none" />
-            <FloatingMedical variant="onGreen" density="sparse" />
-            <div className="blob anim-blob-b" style={{ width: 360, height: 360, top: "-30%", left: "10%", background: "radial-gradient(circle, rgba(252,211,77,0.2), transparent 70%)" }} />
-
-            <div className="relative z-10 max-w-2xl mx-auto">
-              <span className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-6 bg-white/15 glow-pulse">
-                <CalendarHeart size={30} className="text-white" />
-              </span>
-              <h2 className="font-heading font-extrabold text-white text-[clamp(1.8rem,4vw,2.6rem)] leading-[1.12] tracking-tight mb-4">
-                Objednajte sa <span className="shimmer-text">online</span>
-              </h2>
-              <p className="text-white/85 text-[17px] leading-relaxed mb-9">
-                Termín si vyberiete v eCasenke, alebo nám zavolajte.
-              </p>
-              <div className="flex flex-wrap gap-4 justify-center">
-                <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-white px-8 py-4 text-[15px]">
-                  Objednať sa online <ArrowRight size={17} />
-                </a>
-                <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className="btn btn-outline px-8 py-4 text-[15px]">
-                  <Phone size={16} /> {clinic.phone}
-                </a>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+    <section className="relative bg-[#24500B] pt-16 pb-28 lg:pt-20 lg:pb-32 text-center">
+      <Reveal className="mx-auto max-w-[900px] px-5">
+        <h2 className="font-heading font-black text-white text-[clamp(2.2rem,5.6vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-balance">Objednajte sa online</h2>
+        <p className="mt-4 text-white text-[18px] leading-relaxed">Termín si vyberiete v eCasenke, alebo nám zavolajte.</p>
+        <div className="mt-7 flex flex-wrap gap-3 justify-center">
+          <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn px-8 py-4 text-[16px] text-ink bg-[#FFC93C] hover:bg-[#FFD869]">Objednať sa online <ArrowRight size={17} aria-hidden /></a>
+          <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className="btn px-8 py-4 text-[16px] text-white border border-white/55 hover:bg-white/10"><Phone size={16} aria-hidden /> {clinic.phone}</a>
+        </div>
+      </Reveal>
     </section>
   );
 }

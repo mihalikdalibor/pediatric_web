@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 import { sekciaZapnuta } from "@/data/content";
 
@@ -14,8 +15,8 @@ export function FirstVisitBand() {
         <Reveal direction="up">
           <div className="rounded-[1.75rem] bg-[#FFF8EA] px-7 py-8 lg:px-10 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
             <div className="flex-1">
-              <h2 className="font-heading font-extrabold text-ink text-[clamp(1.6rem,2.8vw,2.2rem)] leading-tight">{f.cardTitle}</h2>
-              <p className="mt-1.5 text-ink-light text-[16.5px] leading-relaxed">{f.cardText}</p>
+              <h2 className="font-heading font-extrabold text-ink text-[clamp(1.6rem,2.8vw,2.2rem)] leading-tight"><Editable path="firstVisit.cardTitle" /></h2>
+              <p className="mt-1.5 text-ink-light text-[16.5px] leading-relaxed"><Editable path="firstVisit.cardText" /></p>
             </div>
             <div className="flex flex-wrap gap-3">
               {sekciaZapnuta(content, "prvaNavsteva") && (

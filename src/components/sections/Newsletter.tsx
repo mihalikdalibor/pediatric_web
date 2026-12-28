@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Obluk } from "@/components/decor/Obluk";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 
 const BG = "#FBC54A";
@@ -17,13 +18,12 @@ export function Newsletter() {
   const odosli = (e: FormEvent) => { e.preventDefault(); setHotovo(true); };
 
   return (
-    <section id="newsletter" className="relative z-[1] py-12 lg:py-14" style={{ background: BG }}>
+    <section id="newsletter" className="relative z-[1] pt-12 pb-[92px] lg:pt-14 lg:pb-[104px]" style={{ background: BG }}>
       <Obluk position="top" color={BG} />
-      <Obluk position="bottom" color={BG} />
       <div className="mx-auto w-full max-w-[1240px] px-5 lg:px-8 grid lg:grid-cols-2 gap-7 lg:gap-14 items-center">
         <div>
-          <h2 className="font-heading font-extrabold text-ink text-[clamp(1.6rem,2.8vw,2.2rem)] leading-tight text-balance">{n.heading}</h2>
-          <p className="mt-2 text-ink text-[16.5px] leading-relaxed">{n.text}</p>
+          <h2 className="font-heading font-extrabold text-ink text-[clamp(1.6rem,2.8vw,2.2rem)] leading-tight text-balance"><Editable path="newsletter.heading" /></h2>
+          <p className="mt-2 text-ink text-[16.5px] leading-relaxed"><Editable path="newsletter.text" /></p>
         </div>
         <div aria-live="polite">
           {hotovo ? (

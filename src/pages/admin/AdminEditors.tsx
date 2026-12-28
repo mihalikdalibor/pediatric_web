@@ -7,7 +7,7 @@ import type {
   Announcement, Vacation, HoursRow, DayKey, TeamMember, TeamProfile, Faq, Service, Article, SiteContent,
   SekciaKluc, UvodKluc, Fotka,
 } from "@/cms/types";
-import { DAY_ORDER, DAY_LABELS, STRANKY, UVOD_SEKCIE, sekciaZapnuta, uvodZapnuta } from "@/data/content";
+import { DAY_ORDER, DAY_LABELS, STRANKY, UVOD_SEKCIE, sekciaZapnuta, uvodPrepinac } from "@/data/content";
 import {
   Field, Area, Select, Toggle, AdminCard, ListItemCard, AddButton, SaveBar,
   ImageField, moveItem, nextId, ICON_OPTIONS, useSection, Group, ResetButton, clone,
@@ -1214,7 +1214,7 @@ export function SekcieTab() {
   const { content, patch } = useCms();
   const value: SekcieDraft = {
     uvod: Object.fromEntries(
-      UVOD_SEKCIE.filter((x) => x.kluc).map((x) => [x.kluc, uvodZapnuta(content, x.kluc!)]),
+      UVOD_SEKCIE.filter((x) => x.kluc).map((x) => [x.kluc, uvodPrepinac(content, x.kluc!)]),
     ) as Record<UvodKluc, boolean>,
     stranky: Object.fromEntries(STRANKY.map((x) => [x.kluc, sekciaZapnuta(content, x.kluc)])) as Record<SekciaKluc, boolean>,
   };

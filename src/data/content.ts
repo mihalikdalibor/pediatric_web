@@ -2,6 +2,7 @@
  * Statické konštanty webu (navigácia, dni). Všetok EDITOVATEĽNÝ obsah
  * žije v CMS vrstve: src/cms/defaults.ts + useContent().
  */
+import { visibleAnnouncements } from "@/lib/oznamy";
 import type { DayKey, SekciaKluc, SiteContent, UvodKluc } from "@/cms/types";
 
 export type { DayKey };
@@ -47,7 +48,14 @@ export function sekciaZapnuta(content: SiteContent, kluc?: SekciaKluc): boolean 
 export function uvodZapnuta(content: SiteContent, kluc?: UvodKluc): boolean {
   if (!kluc) return true;
   if (kluc === "galeria") return content.gallery?.enabled !== false;
+  // Bez aktuálneho oznamu sekcia na stránke nie je, tak na ňu nesmie viesť ani odkaz.
+  if (kluc === "oznamy" && !visibleAnnouncements(content.announcements).length) return false;
   return content.sekcie?.uvod?.[kluc] !== false;
+}
+
+/** Poloha prepínača v administrácii — bez ohľadu na to, či má sekcia práve čo ukázať. */
+export function uvodPrepinac(content: SiteContent, kluc: UvodKluc): boolean {
+  return kluc === "galeria" ? content.gallery?.enabled !== false : content.sekcie?.uvod?.[kluc] !== false;
 }
 
 /** Sekcie úvodu v poradí na stránke – popisky pre admin. Poradie musí sedieť s tabuľkou `bloky` v Home.tsx. null = nedá sa vypnúť. */
@@ -142,26 +150,30 @@ export const NAV_PARENTS = {
 };
 
 /** Odkazy v pätičke. */
-export const FOOTER_ANCHORS: { label: string; href: string; uvod?: UvodKluc }[] = [
-  { label: "Úvod", href: "#uvod" },
-  { label: "O nás", href: "#o-nas", uvod: "oAmbulancii" },
-  { label: "Oznamy", href: "#oznamy", uvod: "oznamy" },
-  { label: "Otváracie hodiny", href: "#hodiny", uvod: "hodiny" },
-  { label: "Starostlivosť", href: "#starostlivost", uvod: "starostlivost" },
-  { label: "Galéria", href: "#galeria", uvod: "galeria" },
-  { label: "Náš tím", href: "#tim", uvod: "tim" },
-  { label: "Kontakt", href: "#kontakt" },
-];
+type OdkazPaticky = { label: string; to: string; sekcia?: SekciaKluc; uvod?: UvodKluc };
 
-export const FOOTER_ROUTES: { label: string; to: string; sekcia?: SekciaKluc }[] = [
-  { label: "O nás", to: "/o-nas", sekcia: "onas" },
-  { label: "Kolektív", to: "/kolektiv", sekcia: "kolektiv" },
-  { label: "Prvá návšteva", to: "/prva-navsteva", sekcia: "prvaNavsteva" },
-  { label: "Cenník", to: "/cennik", sekcia: "cennik" },
-  { label: "Služby", to: "/sluzby", sekcia: "sluzby" },
-  { label: "Poradenstvo", to: "/poradenstvo", sekcia: "poradenstvo" },
-  { label: "Návody & Rady", to: "/navody", sekcia: "navody" },
-  { label: "Články", to: "/clanky", sekcia: "blog" },
+export const FOOTER_STLPCE: { nadpis: string; odkazy: OdkazPaticky[] }[] = [
+  {
+    nadpis: "Ambulancia",
+    odkazy: [
+      { label: "O nás", to: "/o-nas", sekcia: "onas" },
+      { label: "Kolektív", to: "/kolektiv", sekcia: "kolektiv" },
+      { label: "Služby", to: "/sluzby", sekcia: "sluzby" },
+      { label: "Cenník", to: "/cennik", sekcia: "cennik" },
+      { label: "Otváracie hodiny", to: "/#hodiny", uvod: "hodiny" },
+      { label: "Kontakt", to: "/#kontakt" },
+    ],
+  },
+  {
+    nadpis: "Pre rodičov",
+    odkazy: [
+      { label: "Prvá návšteva", to: "/prva-navsteva", sekcia: "prvaNavsteva" },
+      { label: "Poradenstvo", to: "/poradenstvo", sekcia: "poradenstvo" },
+      { label: "Návody a rady", to: "/navody", sekcia: "navody" },
+      { label: "Články", to: "/clanky", sekcia: "blog" },
+      { label: "Časté otázky", to: "/#faq", uvod: "faq" },
+    ],
+  },
 ];
 
 export const DAY_ORDER: DayKey[] = [

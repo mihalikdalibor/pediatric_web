@@ -1,7 +1,6 @@
 import { Routes, Route, Outlet } from "react-router-dom";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { MaintenanceGate } from "@/components/layout/MaintenanceGate";
-import { Cursor } from "@/components/ui/Cursor";
 import Home from "@/pages/Home";
 import ONas from "@/pages/ONas";
 import Kolektiv from "@/pages/Kolektiv";
@@ -39,7 +38,6 @@ function ShellLayout() {
 export default function App() {
   return (
     <MaintenanceGate>
-      <Cursor />
       <Routes>
         {/* Administrácia — bez verejného chrome */}
         <Route path="/admin" element={<Admin />} />

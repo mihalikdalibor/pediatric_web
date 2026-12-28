@@ -364,6 +364,20 @@ export type SiteContent = {
     };
   };
 
+  /** Nadpisy a krátke texty sekcií, ktoré nemajú vlastný blok. */
+  texty: {
+    oznamy: string;
+    faq: string;
+    poistovne: string;
+    onasIntro: string;
+    zasadyNadpis: string;
+    zasady: { title: string; text: string }[];
+    cennikIntro: string;
+    cennikPoistovna: string;
+    cennikPoistovnaText: string;
+    ozvite: string;
+  };
+
   pages: {
     sluzby: { enabled: boolean; title: string; intro: string; items: { icon: string; title: string; text: string }[] };
     poradenstvo: { enabled: boolean; title: string; intro: string; articles: Article[] };

@@ -1,42 +1,34 @@
-import { ShieldCheck } from "lucide-react";
-import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
 import vseob from "@/assets/vseob_logo.png";
 import dovera from "@/assets/dovera-logo.webp";
 import union from "@/assets/union-logo.png";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
+import { Reveal } from "@/components/ui/Reveal";
+import { Editable } from "@/cms/edit";
 
-const insurers = [
-  { name: "Všeobecná zdravotná poisťovňa", logo: vseob, scale: 1.8 },
-  { name: "Dôvera", logo: dovera, scale: 1 },
-  { name: "Union", logo: union, scale: 1 },
+const POISTOVNE = [
+  { nazov: "Všeobecná zdravotná poisťovňa", logo: vseob, mierka: 2.1 },
+  { nazov: "Dôvera", logo: dovera, mierka: 1 },
+  { nazov: "Union", logo: union, mierka: 1 },
 ];
 
-/** `blend` — triedy, ktorými sa sekcia zlieva do farby susedov (viď Home.tsx). */
-export function Insurance({ blend = "blend-y" }: { blend?: string }) {
+/** Zmluvné poisťovne — jedna veta a tri logá. */
+export function Insurance() {
   return (
-    <section className={`relative ${blend} py-16 bg-mist overflow-hidden`}>
-      <MedicalBackdrop seed={110} count={8} />
-      <div className="absolute inset-0 cross-grid pointer-events-none" />
-      <div className="relative mx-auto w-full max-w-5xl px-5 lg:px-8">
-        <Reveal className="flex items-center justify-center gap-3 mb-10">
-          <ShieldCheck size={18} className="text-brand-700" />
-          <p className="text-center text-xs uppercase tracking-[0.18em] text-brand-800 font-bold">Zazmluvnené poisťovne</p>
-          <ShieldCheck size={18} className="text-brand-700" />
+    <section id="poistovne" className="relative bg-[#FFF1CC] pt-24 pb-24 lg:pt-28 lg:pb-32">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8 text-center">
+        <Reveal>
+          <h2 className="font-heading font-black text-ink text-[clamp(1.8rem,3.8vw,3rem)] leading-[1.06] tracking-[-0.02em] text-balance"><Editable path="texty.poistovne" /></h2>
         </Reveal>
-
-        <RevealGroup className="flex flex-col sm:flex-row items-center justify-center gap-6" stagger={0.12}>
-          {insurers.map((ins) => (
-            <motion.div key={ins.name} variants={revealItem} className="group">
-              <div className="relative bg-white border border-line rounded-3xl overflow-hidden shadow-soft transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-card" style={{ width: 224, height: 104 }}>
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" style={{ background: "linear-gradient(90deg, #A3DB2E, #66C41C)" }} />
-                <div className="w-full h-full grid place-items-center p-4">
-                  <img src={ins.logo} alt={ins.name} className="h-[58px] object-contain transition-transform duration-300 group-hover:scale-105" style={{ transform: `scale(${ins.scale})` }} loading="lazy" />
+        <ul className="mt-8 lg:mt-10 grid grid-cols-3 gap-2.5 sm:gap-6">
+          {POISTOVNE.map((p, i) => (
+            <li key={p.nazov}>
+              <Reveal direction="up" delay={i * 0.08}>
+                <div className="grid place-items-center h-[92px] sm:h-[132px] lg:h-[156px] rounded-[1.5rem] sm:rounded-[2.25rem] bg-white px-3 sm:px-7 overflow-hidden">
+                  <img src={p.logo} alt={p.nazov} loading="lazy" className="max-h-[44px] sm:max-h-[62px] lg:max-h-[72px] max-w-full object-contain" style={{ transform: `scale(${p.mierka})` }} />
                 </div>
-              </div>
-              <p className="text-center text-[11px] text-ink-light mt-2.5 font-medium opacity-80 group-hover:opacity-100 transition-opacity">{ins.name}</p>
-            </motion.div>
+              </Reveal>
+            </li>
           ))}
-        </RevealGroup>
+        </ul>
       </div>
     </section>
   );

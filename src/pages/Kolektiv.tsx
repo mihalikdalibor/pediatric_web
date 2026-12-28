@@ -1,6 +1,6 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { HelpStrip } from "@/components/layout/HelpStrip";
-import { TEAM_TONE } from "@/components/sections/Team";
+import { Portret } from "@/components/ui/Portret";
 import { Bublina } from "@/components/ui/Bublina";
 import fonendoskop from "@/assets/kufrik/fonendoskop.webp";
 import { Reveal } from "@/components/ui/Reveal";
@@ -9,22 +9,6 @@ import { usePageTitle, useMetaDescription } from "@/hooks/useUi";
 import { hasPublicProfile, memberAnchor, paragraphs } from "@/lib/kolektiv";
 
 const FARBY = ["#FFC93C", "#A9DD3B", "#8FD8EF", "#FF9DB0", "#FF9457"];
-
-/** Portrét v bubline; bez fotky sú na jej mieste iniciály. */
-function Portret({ osoba, meno, inicialy, ton, className }: {
-  osoba: { photo?: string; photoX?: number; photoY?: number; photoZoom?: number }; meno: string; inicialy: string; ton: string; className: string;
-}) {
-  return (
-    <div
-      className={`relative overflow-hidden grid place-items-center text-white font-heading font-black [border-radius:46%_54%_52%_48%/44%_40%_60%_56%] ${className}`}
-      style={{ background: TEAM_TONE[ton] ?? TEAM_TONE.brand }}
-    >
-      {osoba.photo ? (
-        <img src={osoba.photo} alt={meno} loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: `${osoba.photoX ?? 50}% ${osoba.photoY ?? 50}%`, transform: `scale(${osoba.photoZoom ?? 1})` }} />
-      ) : inicialy}
-    </div>
-  );
-}
 
 export default function Kolektiv() {
   const { team, kolektiv } = useContent();

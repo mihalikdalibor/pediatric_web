@@ -6,6 +6,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { HelpStrip } from "@/components/layout/HelpStrip";
 import { Reveal } from "@/components/ui/Reveal";
 import { Obluk } from "@/components/decor/Obluk";
+import { Editable } from "@/cms/edit";
 import { useContent } from "@/cms/store";
 import { sekciaZapnuta } from "@/data/content";
 import { formatPrice } from "@/lib/utils";
@@ -32,7 +33,7 @@ export default function Cennik() {
         eyebrow="Samoplatné výkony"
         eyebrowIcon="creditCard"
         title="Cenník"
-        subtitle="Výkony, ktoré neplatí zdravotná poisťovňa. Ceny sú vrátane DPH."
+        subtitle={content.texty.cennikIntro}
         ton="zlta"
         obrazok={mince}
       />
@@ -73,8 +74,8 @@ export default function Cennik() {
         <Obluk position="bottom" color="#24500B" />
         <div className="mx-auto w-full max-w-[1080px] px-5 lg:px-8 grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-14 items-center">
           <Reveal direction="up">
-            <h2 className="font-heading font-black text-white text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.04] tracking-[-0.025em] text-balance">Bežnú starostlivosť platí poisťovňa</h2>
-            <p className="mt-4 text-[17.5px] leading-relaxed">Zmluvu máme so všetkými tromi zdravotnými poisťovňami na Slovensku.</p>
+            <h2 className="font-heading font-black text-white text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.04] tracking-[-0.025em] text-balance"><Editable path="texty.cennikPoistovna" /></h2>
+            <p className="mt-4 text-[17.5px] leading-relaxed"><Editable path="texty.cennikPoistovnaText" /></p>
             {sekciaZapnuta(content, "sluzby") && (
               <Link to="/sluzby" className="btn mt-7 px-7 py-4 text-[16px] text-ink bg-[#FFC93C] hover:bg-[#FFD869]">Pozrieť služby <ArrowRight size={17} aria-hidden /></Link>
             )}

@@ -1,5 +1,6 @@
+import medved from "@/assets/hero/medved-760.webp";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Heart, Phone } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import kapsula from "@/assets/hero/kapsula.webp";
 import kriz from "@/assets/hero/kriz.webp";
 import srdce from "@/assets/hero/srdce.webp";
@@ -115,10 +116,7 @@ export function Hero() {
                     style={{ objectPosition: `${foto.x}% ${foto.y}%`, transform: `scale(${foto.zoom})`, transformOrigin: `${foto.x}% ${foto.y}%` }}
                   />
                 ) : (
-                  <div className="w-full h-full grid place-content-center justify-items-center gap-3 text-brand-800">
-                    <Heart aria-hidden size={54} strokeWidth={1.6} />
-                    {import.meta.env.DEV && <span className="font-heading font-extrabold text-xl">Sem príde fotka</span>}
-                  </div>
+                  <img src={medved} alt="" fetchPriority="high" className="w-full h-full object-contain object-bottom px-[16%] pt-[8%]" />
                 )}
               </div>
             </div>

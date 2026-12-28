@@ -7,7 +7,6 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, EyeOff, User } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { HelpStrip } from "@/components/layout/HelpStrip";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useContent } from "@/cms/store";
@@ -363,7 +362,6 @@ export function Clanok() {
           pásu a orezanie by jej na mobile ukroji­lo prvý riadok. Ikony na
           pozadí si orezanie riešia samy vo vlastnom obale. */}
       <section className="relative bg-cream pt-24 pb-16">
-        <MedicalBackdrop seed={44} count={8} />
 
         <div className="relative mx-auto w-full max-w-3xl px-5 lg:px-8">
           {!post.published && (

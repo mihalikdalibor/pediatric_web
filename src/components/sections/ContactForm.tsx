@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Send, CheckCircle2, AlertTriangle, Phone, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { useContent } from "@/cms/store";
 import { sendContact, authState, isOk } from "@/cms/api";
 import { cn } from "@/lib/utils";
-import { MedicalBackdrop } from "@/components/decor/MedicalBackdrop";
 
 type Fields = {
   name: string;
@@ -18,47 +16,43 @@ type Fields = {
 
 const EMPTY: Fields = { name: "", email: "", phone: "", topic: "", message: "", consent: false };
 
-function Input({
-  label,
-  value,
-  onChange,
-  error,
-  type = "text",
-  required = false,
-  hint,
-  ...rest
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  type?: string;
-  required?: boolean;
-  hint?: string;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type">) {
+/** Poradie polí na obrazovke — podľa neho sa po chybe nastaví kurzor na prvé chybné. */
+const PORADIE = ["name", "email", "phone", "message", "consent"] as const;
+
+const pole = (chyba?: string) => cn(
+  "w-full rounded-[1.25rem] border-2 bg-[#F6F8EF] px-5 text-[17px] text-ink outline-none transition-colors",
+  "focus:bg-white focus:border-[#38700F]",
+  chyba ? "border-[#B42318]" : "border-ink/25 hover:border-ink/50",
+);
+
+function Popis({ children, nepovinne }: { children: string; nepovinne?: boolean }) {
+  return (
+    <span className="block mb-2 font-bold text-ink text-[16px]">
+      {children}{nepovinne && <span className="font-normal text-ink-light"> (nepovinné)</span>}
+    </span>
+  );
+}
+
+const Chyba = ({ id, text }: { id: string; text?: string }) =>
+  text ? <span id={id} className="block mt-2 text-[15px] font-semibold text-[#B42318]">{text}</span> : null;
+
+function Input({ meno, label, value, onChange, error, nepovinne, ...rest }: {
+  meno: string; label: string; value: string; onChange: (v: string) => void; error?: string; nepovinne?: boolean;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
     <label className="block">
-      <span className="block text-[12.5px] font-bold text-ink-light mb-1.5">
-        {label}
-        {required && <span className="text-coral ml-0.5">*</span>}
-      </span>
+      <Popis nepovinne={nepovinne}>{label}</Popis>
       <input
-        type={type}
+        id={`f-${meno}`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        required={!nepovinne}
         aria-invalid={!!error}
-        className={cn(
-          "w-full rounded-xl border bg-white px-3.5 py-3 text-[14.5px] outline-none transition",
-          "focus:ring-2 focus:ring-brand-400/30",
-          error ? "border-red-300 focus:border-red-400" : "border-line focus:border-brand-400",
-        )}
+        aria-describedby={error ? `f-${meno}-chyba` : undefined}
+        className={cn(pole(error), "h-[58px]")}
         {...rest}
       />
-      {error ? (
-        <span className="block text-[12px] text-red-600 mt-1.5">{error}</span>
-      ) : hint ? (
-        <span className="block text-[12px] text-ink-muted mt-1.5">{hint}</span>
-      ) : null}
+      <Chyba id={`f-${meno}-chyba`} text={error} />
     </label>
   );
 }
@@ -82,6 +76,8 @@ export function ContactForm() {
   const [token, setToken] = useState("");
   const captcha = useRef<TurnstileHandle | null>(null);
 
+  const hotovo = useRef<HTMLHeadingElement>(null);
+
   // Pasca na botov — pole je pre človeka neviditeľné, bot ho vyplní.
   const [honey, setHoney] = useState("");
   // Čas otvorenia formulára; odoslanie za zlomok sekundy je strojové.
@@ -100,15 +96,22 @@ export function ContactForm() {
     setErrors((p) => (p[k] ? { ...p, [k]: "" } : p));
   };
 
+  /** Zobrazí chyby a presunie kurzor na prvé chybné pole. Vráti true, keď žiadna nie je. */
+  const ukazChyby = (e: Record<string, string>): boolean => {
+    setErrors(e);
+    const prve = PORADIE.find((k) => e[k]);
+    if (prve) document.getElementById(`f-${prve}`)?.focus();
+    return !Object.keys(e).length;
+  };
+
   const validate = (): boolean => {
     const e: Record<string, string> = {};
     if (f.name.trim().length < 2) e.name = "Uveďte prosím meno.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Uveďte platnú e-mailovú adresu.";
     if (f.phone.trim() && !/^[0-9+\s()/-]{6,}$/.test(f.phone.trim())) e.phone = "Číslo nevyzerá správne.";
-    if (f.message.trim().length < 10) e.message = "Napíšte prosím aspoň pár viet.";
+    if (f.message.trim().length < 10) e.message = "Napíšte nám prosím, s čím vám máme pomôcť.";
     if (!f.consent) e.consent = "Bez súhlasu správu odoslať nevieme.";
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    return ukazChyby(e);
   };
 
   const submit = async (ev: React.FormEvent) => {
@@ -130,6 +133,7 @@ export function ContactForm() {
 
     if (isOk(res)) {
       setState("sent");
+      window.setTimeout(() => hotovo.current?.focus(), 50);
       return;
     }
 
@@ -137,7 +141,7 @@ export function ContactForm() {
     captcha.current?.reset();
     setToken("");
     if (res.code === "validation" && res.fields) {
-      setErrors(res.fields);
+      ukazChyby(res.fields);
       return;
     }
     setFailure(res.error);
@@ -145,162 +149,108 @@ export function ContactForm() {
 
   if (!form?.enabled) return null;
 
+  const karta = "relative rounded-[2.25rem] lg:rounded-[3.25rem] bg-white px-5 py-7 sm:p-10 lg:p-12";
+  const telefon = `tel:${clinic.phone.replace(/\s/g, "")}`;
+
+  if (state === "sent") {
+    return (
+      <div className={cn(karta, "text-center py-14 lg:py-20")}>
+        <h3 ref={hotovo} tabIndex={-1} className="font-heading font-black text-ink text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.04] tracking-[-0.025em] outline-none">{form.successTitle}</h3>
+        <p className="mt-4 mx-auto max-w-[42ch] text-ink text-[18px] leading-relaxed text-pretty">{form.successText}</p>
+        <button type="button" onClick={() => { setF(EMPTY); setToken(""); openedAt.current = Date.now(); setState("idle"); }} className="mt-7 font-bold text-[16px] text-[#38700F] underline underline-offset-4 decoration-2 hover:no-underline">
+          Napísať ďalšiu správu
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative rounded-[28px] bg-white border border-line shadow-card overflow-hidden">
-      {/* Karta je biela a nepriehľadná, takže pozadie sekcie cez ňu nevidno —
-          ikony preto dostane vlastné. */}
-      <MedicalBackdrop seed={165} count={9} />
-      <AnimatePresence mode="wait">
-        {state === "sent" ? (
-          <motion.div
-            key="sent"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative p-8 sm:p-12 text-center"
-          >
-            <span className="mx-auto w-16 h-16 rounded-2xl grid place-items-center bg-brand-50 mb-5">
-              <CheckCircle2 size={30} className="text-brand-600" />
-            </span>
-            <h3 className="font-heading font-extrabold text-ink text-xl mb-2">{form.successTitle}</h3>
-            <p className="text-ink-light text-[15px] leading-relaxed max-w-md mx-auto text-pretty">
-              {form.successText}
+    <form onSubmit={submit} noValidate className={karta}>
+      {form.topics.length > 0 && (
+        <fieldset>
+          <legend className="mb-3 font-bold text-ink text-[16px]">Čo potrebujete?</legend>
+          <div className="flex flex-wrap gap-2.5">
+            {form.topics.map((t) => (
+              <label key={t} className="cursor-pointer">
+                <input type="radio" name="tema" value={t} checked={f.topic === t} onChange={() => set("topic")(t)} className="peer sr-only" />
+                <span className="flex items-center min-h-[48px] rounded-full px-5 text-[16px] font-semibold text-ink border-2 border-ink/25 bg-[#F6F8EF] transition-colors hover:border-ink/50 peer-checked:border-[#24500B] peer-checked:bg-[#24500B] peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-[#38700F]/40">{t}</span>
+              </label>
+            ))}
+          </div>
+          {/objedn/i.test(f.topic) && (
+            <p className="mt-4 rounded-[1.25rem] bg-[#FFF1CC] px-5 py-4 text-ink text-[16px] leading-relaxed">
+              Voľný termín si rýchlejšie vyberiete sami.{" "}
+              <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4 decoration-2 hover:no-underline">Objednať sa cez eCasenku</a>
             </p>
-            <a
-              href={`tel:${clinic.phone.replace(/\s/g, "")}`}
-              className="btn btn-ghost px-5 py-2.5 text-[13px] mt-6"
-            >
-              <Phone size={14} /> {clinic.phone}
-            </a>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            onSubmit={submit}
-            noValidate
-            className="relative p-6 sm:p-8"
-          >
-            <div className="mb-6">
-              <h3 className="font-heading font-extrabold text-ink text-[clamp(1.3rem,2.4vw,1.65rem)] tracking-tight">
-                {form.heading}
-              </h3>
-              <p className="text-ink-light text-[14.5px] leading-relaxed mt-2 text-pretty">{form.intro}</p>
-            </div>
+          )}
+        </fieldset>
+      )}
 
-            {/* Rovnaká červená ako pri Pohotovosti vyššie — obe hovoria to isté:
-                toto nie je cesta pre akútny stav, vtedy sa volá. */}
-            {form.warning && (
-              <div
-                className="flex items-start gap-3 rounded-2xl border px-4 py-3 mb-6"
-                style={{ background: "rgba(254,242,242,0.8)", borderColor: "rgba(252,165,165,0.6)" }}
-              >
-                <span
-                  className="w-8 h-8 rounded-xl grid place-items-center flex-shrink-0"
-                  style={{ background: "rgba(239,68,68,0.12)" }}
-                >
-                  <AlertTriangle size={16} className="text-red-500" />
-                </span>
-                <p className="text-[13px] text-ink-light leading-relaxed self-center">{form.warning}</p>
-              </div>
-            )}
+      <div className="mt-7 grid sm:grid-cols-2 gap-x-5 gap-y-5">
+        <div className="sm:col-span-2">
+          <Input meno="name" label="Meno a priezvisko" value={f.name} onChange={set("name")} error={errors.name} autoComplete="name" />
+        </div>
+        <Input meno="email" label="E-mail" type="email" inputMode="email" value={f.email} onChange={set("email")} error={errors.email} autoComplete="email" />
+        <Input meno="phone" label="Telefón" nepovinne type="tel" value={f.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel" />
+      </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <Input label="Meno a priezvisko" required value={f.name} onChange={set("name")}
-                error={errors.name} autoComplete="name" />
-              <Input label="E-mail" required type="email" value={f.email} onChange={set("email")}
-                error={errors.email} autoComplete="email" />
-              <Input label="Telefón" type="tel" value={f.phone} onChange={set("phone")}
-                error={errors.phone} autoComplete="tel" hint="Nepovinné – ak chcete, zavoláme." />
+      <label className="block mt-5">
+        <Popis>Vaša správa</Popis>
+        <textarea
+          id="f-message"
+          value={f.message}
+          onChange={(e) => set("message")(e.target.value)}
+          rows={5}
+          maxLength={4000}
+          required
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "f-message-chyba" : undefined}
+          className={cn(pole(errors.message), "py-4 leading-relaxed resize-y min-h-[150px]")}
+        />
+        <Chyba id="f-message-chyba" text={errors.message} />
+      </label>
 
-              <label className="block">
-                <span className="block text-[12.5px] font-bold text-ink-light mb-1.5">Téma</span>
-                <select
-                  value={f.topic}
-                  onChange={(e) => set("topic")(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-[14.5px] outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 transition"
-                >
-                  <option value="">Vyberte…</option>
-                  {form.topics.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </label>
-            </div>
+      {/* Honeypot — mimo obrazovky, pre čítačky skrytý. */}
+      <div aria-hidden className="absolute left-[-9999px] top-auto w-px h-px overflow-hidden">
+        <label>
+          Nevypĺňajte
+          <input tabIndex={-1} autoComplete="off" value={honey} onChange={(e) => setHoney(e.target.value)} />
+        </label>
+      </div>
 
-            <label className="block mt-4">
-              <span className="block text-[12.5px] font-bold text-ink-light mb-1.5">
-                Vaša správa<span className="text-coral ml-0.5">*</span>
-              </span>
-              <textarea
-                value={f.message}
-                onChange={(e) => set("message")(e.target.value)}
-                rows={6}
-                maxLength={4000}
-                aria-invalid={!!errors.message}
-                className={cn(
-                  "w-full rounded-xl border bg-white px-3.5 py-3 text-[14.5px] outline-none transition resize-y",
-                  "focus:ring-2 focus:ring-brand-400/30",
-                  errors.message ? "border-red-300 focus:border-red-400" : "border-line focus:border-brand-400",
-                )}
-              />
-              {errors.message && <span className="block text-[12px] text-red-600 mt-1.5">{errors.message}</span>}
-            </label>
+      <label className="mt-6 flex items-start gap-3.5 cursor-pointer">
+        <input
+          id="f-consent"
+          type="checkbox"
+          checked={f.consent}
+          onChange={(e) => set("consent")(e.target.checked)}
+          aria-invalid={!!errors.consent}
+          aria-describedby={errors.consent ? "f-consent-chyba" : undefined}
+          className="mt-0.5 w-6 h-6 flex-shrink-0 accent-[#24500B]"
+        />
+        <span className="text-ink text-[16px] leading-relaxed">
+          {form.consent}
+          <Chyba id="f-consent-chyba" text={errors.consent} />
+        </span>
+      </label>
 
-            {/* Honeypot — mimo obrazovky, pre čítačky skrytý. */}
-            <div aria-hidden className="absolute left-[-9999px] top-auto w-px h-px overflow-hidden">
-              <label>
-                Nevypĺňajte
-                <input
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={honey}
-                  onChange={(e) => setHoney(e.target.value)}
-                />
-              </label>
-            </div>
+      {siteKey && <Turnstile siteKey={siteKey} action="kontakt" onToken={setToken} handleRef={captcha} className="mt-6" />}
 
-            <label className="flex items-start gap-3 mt-5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={f.consent}
-                onChange={(e) => set("consent")(e.target.checked)}
-                className="mt-0.5 w-[18px] h-[18px] rounded border-line text-brand-600 focus:ring-brand-400/40 flex-shrink-0"
-              />
-              <span className={cn("text-[13px] leading-relaxed", errors.consent ? "text-red-600" : "text-ink-light")}>
-                {form.consent}
-              </span>
-            </label>
-
-            {siteKey && (
-              <Turnstile siteKey={siteKey} action="kontakt" onToken={setToken} handleRef={captcha} className="mt-5" />
-            )}
-
-            {failure && (
-              <p className="mt-5 flex items-start gap-2 text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-3 leading-relaxed">
-                <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
-                <span>{failure}</span>
-              </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-4 mt-6">
-              <button
-                type="submit"
-                disabled={state === "sending"}
-                className="btn btn-brand px-7 py-3.5 text-[14.5px] disabled:opacity-60 disabled:pointer-events-none"
-              >
-                {state === "sending"
-                  ? <><Loader2 size={16} className="animate-spin" /> Odosielam…</>
-                  : <><Send size={16} /> {form.submit}</>}
-              </button>
-              <span className="text-[12.5px] text-ink-muted">
-                Alebo zavolajte na{" "}
-                <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className="font-bold text-brand-700 hover:underline">
-                  {clinic.phone}
-                </a>
-              </span>
-            </div>
-          </motion.form>
+      <div aria-live="assertive">
+        {failure && (
+          <p className="mt-6 rounded-[1.25rem] bg-[#FDECEA] px-5 py-4 text-[#8F1A10] text-[16px] leading-relaxed">
+            {failure} <a href={telefon} className="font-bold whitespace-nowrap underline underline-offset-4">{clinic.phone}</a>
+          </p>
         )}
-      </AnimatePresence>
-    </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={state === "sending"}
+        className="btn mt-7 w-full sm:w-auto px-10 h-[62px] text-[18px] text-white bg-[#B93A0C] hover:bg-[#A0320A] disabled:opacity-60 disabled:pointer-events-none"
+      >
+        {state === "sending" ? <><Loader2 size={20} className="animate-spin" aria-hidden /> Odosielam…</> : <>{form.submit} <ArrowRight size={19} aria-hidden /></>}
+      </button>
+    </form>
   );
 }
