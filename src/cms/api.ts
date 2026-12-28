@@ -228,7 +228,35 @@ export function listMedia() {
  * Ide zámerne cez FormData, nie cez JSON — `Content-Type` nastavuje
  * prehliadač sám aj s hranicou častí, preto ho tu NESMIEME prepisovať.
  */
-export function uploadMedia(file: File) {
+/**
+ * Pripraví fotku na nahratie: zmenší ju, otočí podľa EXIF a prevedie na JPG.
+ *
+ * Fotka z telefónu má bežne 5–12 MB a iPhone ju ukladá ako HEIC, čo server
+ * neprijme. Človek by dostal chybu, s ktorou si nevie rady.
+ */
+async function pripravFotku(file: File): Promise<File> {
+  const MAX = 2400;
+  if (/^image\/(gif|svg)/.test(file.type)) return file;
+  try {
+    const b = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const pomer = Math.min(1, MAX / Math.max(b.width, b.height));
+    const zname = /^image\/(jpeg|png|webp)$/.test(file.type);
+    if (pomer === 1 && zname && file.size < 2_500_000) return file;
+    const c = document.createElement("canvas");
+    c.width = Math.round(b.width * pomer);
+    c.height = Math.round(b.height * pomer);
+    const ctx = c.getContext("2d")!;
+    const typ = file.type === "image/png" ? "image/png" : "image/jpeg";
+    ctx.drawImage(b, 0, 0, c.width, c.height);
+    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, typ, 0.86));
+    return blob ? new File([blob], typ === "image/png" ? "foto.png" : "foto.jpg", { type: typ }) : file;
+  } catch {
+    return file;
+  }
+}
+
+export async function uploadMedia(povodny: File) {
+  const file = await pripravFotku(povodny);
   const fd = new FormData();
   fd.append("file", file);
   return request<{ file: string; url: string; width: number; height: number; size: number }>(

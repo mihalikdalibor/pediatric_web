@@ -67,6 +67,8 @@ function Input({ meno, label, value, onChange, error, nepovinne, ...rest }: {
 export function ContactForm() {
   const { contact, clinic } = useContent();
   const form = contact.form;
+  // Prázdne riadky z administrácie sa na webe nesmú ukázať ako prázdne tlačidlo.
+  const temy = form.topics.map((t) => t.trim()).filter(Boolean);
 
   const [f, setF] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -166,11 +168,11 @@ export function ContactForm() {
 
   return (
     <form onSubmit={submit} noValidate className={karta}>
-      {form.topics.length > 0 && (
+      {temy.length > 0 && (
         <fieldset>
           <legend className="mb-3 font-bold text-ink text-[16px]">Čo potrebujete?</legend>
           <div className="flex flex-wrap gap-2.5">
-            {form.topics.map((t) => (
+            {temy.map((t) => (
               <label key={t} className="cursor-pointer">
                 <input type="radio" name="tema" value={t} checked={f.topic === t} onChange={() => set("topic")(t)} className="peer sr-only" />
                 <span className="flex items-center min-h-[48px] rounded-full px-5 text-[16px] font-semibold text-ink border-2 border-ink/25 bg-[#F6F8EF] transition-colors hover:border-ink/50 peer-checked:border-[#24500B] peer-checked:bg-[#24500B] peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-[#38700F]/40">{t}</span>

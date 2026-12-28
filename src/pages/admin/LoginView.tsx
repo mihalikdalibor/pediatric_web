@@ -86,14 +86,14 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
             <ServerOff size={24} className="text-amber-600" />
           </span>
           <h1 className="font-heading font-extrabold text-ink text-lg mb-2">Server nie je dostupný</h1>
-          <p className="text-[13.5px] text-ink-light leading-relaxed">
+          <p className="text-[15px] text-ink-light leading-relaxed">
             Administrácia potrebuje serverovú časť (PHP). Ak web práve vyvíjate,
             spustite ju príkazom{" "}
             <code className="bg-cream px-1.5 py-0.5 rounded">npm run dev:api</code>.
             Na hostingu skontrolujte, že je nahratý priečinok{" "}
             <code className="bg-cream px-1.5 py-0.5 rounded">api/</code> a existuje konfigurácia.
           </p>
-          <Link to="/" className="btn btn-ghost px-5 py-2.5 text-[13px] mt-6">← Späť na web</Link>
+          <Link to="/" className="btn btn-ghost px-5 py-2.5 text-[14.5px] mt-6">← Späť na web</Link>
         </div>
       </div>
     );
@@ -111,12 +111,12 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
           <div className="flex flex-col items-center text-center mb-7">
             <Logo className="h-[52px] w-auto flex-shrink-0" />
             <h1 className="font-heading font-extrabold text-ink text-xl mt-4">Administrácia obsahu</h1>
-            <p className="text-ink-muted text-[13px] mt-1">Detská ambulancia · Topoľčany</p>
+            <p className="text-ink-muted text-[14.5px] mt-1">Detská ambulancia · Topoľčany</p>
           </div>
 
           <form onSubmit={submit} className="space-y-4">
             <label className="block">
-              <span className="block text-[12px] font-bold text-ink-light mb-1.5">Prihlasovacie meno</span>
+              <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">Prihlasovacie meno</span>
               <div className="relative">
                 <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
                 <input
@@ -125,13 +125,13 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
                   autoFocus
                   autoComplete="username"
                   disabled={needTotp}
-                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-3 text-[14px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:bg-cream disabled:text-ink-muted"
+                  className="w-full rounded-xl border border-line bg-white pl-10 pr-3.5 py-3 text-[16px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:bg-cream disabled:text-ink-muted"
                 />
               </div>
             </label>
 
             <label className="block">
-              <span className="block text-[12px] font-bold text-ink-light mb-1.5">Heslo</span>
+              <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">Heslo</span>
               <div className="relative">
                 <input
                   type={show ? "text" : "password"}
@@ -139,7 +139,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                   disabled={needTotp}
-                  className="w-full rounded-xl border border-line bg-white px-3.5 py-3 pr-11 text-[14px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:bg-cream disabled:text-ink-muted"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-3 pr-11 text-[16px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:bg-cream disabled:text-ink-muted"
                 />
                 <button
                   type="button"
@@ -158,7 +158,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
                 animate={{ opacity: 1, height: "auto" }}
                 className="block overflow-hidden"
               >
-                <span className="flex items-center gap-1.5 text-[12px] font-bold text-ink-light mb-1.5">
+                <span className="flex items-center gap-1.5 text-[14.5px] font-bold text-ink-light mb-1.5">
                   <ShieldCheck size={13} className="text-brand-600" />
                   Kód z overovacej aplikácie
                 </span>
@@ -171,7 +171,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
                   placeholder="000000"
                   className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-center text-[20px] font-heading font-black tracking-[0.4em] tabular-nums focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition"
                 />
-                <span className="block text-[11.5px] text-ink-muted mt-1.5 leading-relaxed">
+                <span className="block text-[13.5px] text-ink-light mt-1.5 leading-relaxed">
                   Šesť číslic z aplikácie v telefóne. Menia sa každých 30 sekúnd.
                 </span>
               </motion.label>
@@ -182,7 +182,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
             )}
 
             {error && (
-              <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+              <p className="text-[14.5px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
                 {error}
               </p>
             )}
@@ -199,7 +199,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: string) => void }) 
             </button>
           </form>
 
-          <Link to="/" className="block text-center text-[12.5px] text-ink-muted hover:text-brand-700 transition mt-6">
+          <Link to="/" className="block text-center text-[14.5px] text-ink-muted hover:text-brand-700 transition mt-6">
             ← Späť na web
           </Link>
         </div>

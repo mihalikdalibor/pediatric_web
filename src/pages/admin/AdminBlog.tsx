@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Pencil, Star, Trash2, ChevronUp, ChevronDown, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useCms } from "@/cms/store";
@@ -41,41 +41,41 @@ function RiadokClanku({
   const ton = TONE_RUBRIKY.find((t) => t.value === rubrika?.tone);
   return (
     <div className={cn(
-      "rounded-2xl border bg-white p-4 flex items-start gap-3 transition",
+      "rounded-2xl border bg-white p-4 flex flex-wrap sm:flex-nowrap items-start gap-3 transition",
       post.published ? "border-line" : "border-dashed border-ink-muted/40 bg-cream/50",
     )}>
-      <div className="flex-1 min-w-0">
+      <div className="w-full sm:w-auto sm:flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1.5">
           {rubrika && (
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13.5px] font-bold"
               style={{ background: `${ton?.hex ?? "#66C41C"}22`, color: ton?.hex ?? "#4F9D14" }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: ton?.hex ?? "#66C41C" }} />
               {rubrika.name}
             </span>
           )}
           {post.featured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-bold text-[#92500E]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2.5 py-0.5 text-[13.5px] font-bold text-[#92500E]">
               <Star size={11} /> Odporúčané
             </span>
           )}
           {!post.published && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ink-muted/15 px-2.5 py-0.5 text-[11px] font-bold text-ink-light">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink-muted/15 px-2.5 py-0.5 text-[13.5px] font-bold text-ink-light">
               <EyeOff size={11} /> Nezverejnené
             </span>
           )}
         </div>
 
-        <p className="font-heading font-extrabold text-ink text-[15px] leading-snug truncate">
+        <p className="font-heading font-extrabold text-ink text-[17px] leading-snug truncate">
           {post.title || "Bez názvu"}
         </p>
-        <p className="text-[12.5px] text-ink-muted mt-1 truncate">
-          {formatDateSk(post.date)} · {casCitania(post.body)} min čítania · /clanky/{post.slug}
+        <p className="text-[14.5px] text-ink-light mt-1 truncate">
+          {formatDateSk(post.date)} · {casCitania(post.body)} min čítania
         </p>
       </div>
 
       <div className="flex items-center gap-1 flex-shrink-0">
         <button onClick={onUprav} title="Upraviť článok"
-          className="h-9 px-3 rounded-xl bg-brand-50 text-brand-800 text-[13px] font-bold inline-flex items-center gap-1.5 hover:bg-brand-100 transition">
+          className="h-9 px-3 rounded-xl bg-brand-50 text-brand-800 text-[14.5px] font-bold inline-flex items-center gap-1.5 hover:bg-brand-100 transition">
           <Pencil size={14} /> Upraviť
         </button>
         <button onClick={onPrepni} title={post.published ? "Skryť z webu" : "Zverejniť"}
@@ -121,7 +121,7 @@ function EditorClanku({
    * pri každej oprave preklepu v nadpise stratila.
    */
   const zmenNadpis = (nazov: string) => {
-    const automat = post.slug === "" || post.slug === naAdresu(post.title);
+    const automat = post.slug === "" || /^novy-clanok(-\d+)?$/.test(post.slug) || post.slug === naAdresu(post.title);
     set({
       title: nazov,
       slug: automat ? jedinecnaAdresa(nazov, ostatne.map((p) => p.slug)) : post.slug,
@@ -141,84 +141,76 @@ function EditorClanku({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={onSpat}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-ink-light hover:text-ink hover:border-ink-muted transition">
+          className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[14.5px] font-semibold text-ink-light hover:text-ink hover:border-ink-muted transition">
           <ArrowLeft size={15} /> Späť na zoznam
         </button>
         {post.slug && (
           <Link to={`/clanky/${post.slug}`} target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-ink-light hover:text-brand-700 hover:border-brand-400 transition">
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[14.5px] font-semibold text-ink-light hover:text-brand-700 hover:border-brand-400 transition">
             <ExternalLink size={14} /> Pozrieť na webe
           </Link>
         )}
-        <span className="text-[12.5px] text-ink-muted ml-auto">
+        <span className="text-[14.5px] text-ink-muted ml-auto">
           {dlzka} slov · {casCitania(post.body)} min čítania
         </span>
       </div>
 
-      <AdminCard title="O čom článok je">
-        <Field label="Nadpis" value={post.title} onChange={zmenNadpis} />
-        <Area label="Krátky súhrn (perex)" value={post.perex} rows={2} onChange={(v) => set({ perex: v })}
-          hint="Zobrazí sa na karte v zozname a v náhľade odkazu. Dve vety stačia." />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Select
-            label="Rubrika"
-            value={String(post.categoryId)}
-            onChange={(v) => set({ categoryId: Number(v) })}
-            options={rubriky.map((c) => ({ value: String(c.id), label: c.name }))}
+      <AdminCard>
+        <div className="space-y-4">
+          <Field label="Nadpis" value={post.title} onChange={zmenNadpis} placeholder="napr. Horúčka u dieťaťa: kedy volať lekárovi" />
+          <Area label="Krátky súhrn" value={post.perex} rows={2} onChange={(v) => set({ perex: v })}
+            hint="Dve vety, ktoré rodič uvidí na karte článku." />
+          <ImageField
+            label="Fotka (nepovinná)"
+            url={post.cover}
+            x={post.coverX ?? 50}
+            y={post.coverY ?? 50}
+            hint="Ukáže sa na karte a hore v článku. Najlepšie na šírku."
+            onChange={(v) => set({
+              ...(v.url !== undefined ? { cover: v.url } : {}),
+              ...(v.x !== undefined ? { coverX: v.x } : {}),
+              ...(v.y !== undefined ? { coverY: v.y } : {}),
+            })}
           />
-          <Select label="Ikona (keď článok nemá fotku)" value={post.icon} onChange={(v) => set({ icon: v })} options={ICON_OPTIONS} />
-          <Field label="Autor" value={post.author} onChange={(v) => set({ author: v })} />
-          <Field label="Dátum uverejnenia" type="date" value={post.date} onChange={(v) => set({ date: v })} />
         </div>
-        <Field label="Adresa článku" value={post.slug} onChange={(v) => set({ slug: naAdresu(v) })}
-          hint={`Článok bude na adrese /clanky/${post.slug || "…"}. Kým článok nikomu neposielate, môžete ju meniť.`} />
-      </AdminCard>
-
-      <AdminCard title="Úvodná fotografia">
-        <ImageField
-          label="Fotografia na karte a v záhlaví článku"
-          url={post.cover}
-          x={post.coverX ?? 50}
-          y={post.coverY ?? 50}
-          hint="Nepovinné. Bez fotky sa použije farba rubriky a ikona – vyzerá to zámerne, nie prázdno."
-          onChange={(v) => set({
-            ...(v.url !== undefined ? { cover: v.url } : {}),
-            ...(v.x !== undefined ? { coverX: v.x } : {}),
-            ...(v.y !== undefined ? { coverY: v.y } : {}),
-          })}
-        />
-      </AdminCard>
-
-      <AdminCard title="Zverejnenie">
-        <Toggle
-          label="Zverejniť článok"
-          checked={post.published}
-          onChange={(v) => set({ published: v })}
-          hint="Nezverejnený článok sa nezobrazí v zozname. Kto pozná jeho adresu, otvorí si ho – nepíšte doň nič, čo nemá ísť von."
-        />
-        <Toggle
-          label="Odporúčaný článok"
-          checked={post.featured}
-          onChange={(v) => set({ featured: v })}
-          hint="Zobrazí sa hore vo veľkej karte. Odporúčaný má zmysel jeden – pri viacerých sa použije ten prvý."
-        />
       </AdminCard>
 
       <div>
-        <p className="text-[12px] font-bold text-ink-light mb-1.5">Text článku</p>
+        <p className="text-[14.5px] font-bold text-ink-light mb-1.5">Text článku</p>
         <RichText value={post.body} onChange={(v) => set({ body: v })} clanky={odkazyNaClanky} />
-        <p className="text-[11.5px] text-ink-muted mt-2 leading-relaxed">
-          Text sa píše priamo do plochy tak, ako ho uvidí rodič. Označte slovo a použite
-          tlačidlá v lište – tučné, kurzíva, farba, veľkosť. Obrázky sa vkladajú na miesto kurzora.
-        </p>
       </div>
+
+      <AdminCard title="Kde má článok byť">
+        <div role="radiogroup" aria-label="Stav článku" className="grid sm:grid-cols-2 gap-3">
+          {([[false, "Rozpísaný", "Na webe sa neukáže, dokončíte ho neskôr."], [true, "Na webe", "Uvidia ho všetci rodičia."]] as const).map(([v, nazov, popis]) => (
+            <button key={nazov} type="button" role="radio" aria-checked={post.published === v} onClick={() => set({ published: v })}
+              className={cn("text-left rounded-2xl border-2 px-5 py-4 transition-colors", post.published === v ? "border-[#24500B] bg-[#F1F8E2]" : "border-line bg-white hover:border-ink-muted")}>
+              <span className="block font-heading font-extrabold text-ink text-[17px]">{nazov}</span>
+              <span className="block text-[16.5px] text-ink-light">{popis}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-4">
+          <Select label="Rubrika" value={String(post.categoryId)} onChange={(v) => set({ categoryId: Number(v) })} options={rubriky.map((c) => ({ value: String(c.id), label: c.name }))} />
+        </div>
+      </AdminCard>
+
+      <Group title="Ďalšie nastavenia (netreba meniť)">
+        <Toggle label="Ukázať článok vo veľkej karte" checked={post.featured} onChange={(v) => set({ featured: v })} hint="Veľká karta je jedna, pri viacerých sa použije prvý článok." />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Autor" value={post.author} onChange={(v) => set({ author: v })} />
+          <Field label="Dátum" type="date" value={post.date} onChange={(v) => set({ date: v })} />
+          <Select label="Ikona (keď nie je fotka)" value={post.icon} onChange={(v) => set({ icon: v })} options={ICON_OPTIONS} />
+          <Field label="Adresa článku" value={post.slug} onChange={(v) => set({ slug: naAdresu(v) })} hint="Vznikne sama z nadpisu. Keď odkaz niekomu pošlete, už ju nemeňte." />
+        </div>
+      </Group>
     </div>
   );
 }
 
 /* ─── Záložka ─────────────────────────────────────────────────── */
 
-export function BlogTab() {
+export function BlogTab({ novy = false }: { novy?: boolean }) {
   const { content, patch } = useCms();
   const s = useSection(content.blog, (v) => patch({ blog: v }));
   const b = s.draft;
@@ -234,7 +226,7 @@ export function BlogTab() {
     const novy: BlogPost = {
       id,
       slug: jedinecnaAdresa("novy-clanok", b.posts.map((p) => p.slug)),
-      title: "Nový článok",
+      title: "",
       perex: "",
       categoryId: b.categories[0]?.id ?? 1,
       icon: "fileText",
@@ -247,6 +239,9 @@ export function BlogTab() {
     setPosts([novy, ...b.posts]);
     setUpravovany(id);
   };
+
+  const pridane = useRef(false);
+  useEffect(() => { if (novy && !pridane.current) { pridane.current = true; pridaj(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /*
    * Zmazanie rubriky nesmie osirotiť články. Presunú sa do prvej zvyšnej —
@@ -261,7 +256,7 @@ export function BlogTab() {
     const pocet = b.posts.filter((p) => p.categoryId === id).length;
     const nahradna = b.categories.find((c) => c.id !== id)!;
     if (pocet > 0 && !window.confirm(
-      `V rubrike sú ${pocet} články. Presunú sa do rubriky „${nahradna.name}“. Pokračovať?`,
+      `Články v tejto rubrike (${pocet}) sa presunú do rubriky „${nahradna.name}“. Pokračovať?`,
     )) return;
 
     s.setDraft({
@@ -281,72 +276,27 @@ export function BlogTab() {
           onZmena={(v) => setPosts(b.posts.map((p) => (p.id === v.id ? v : p)))}
           onSpat={() => setUpravovany(null)}
         />
-        <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+        <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={() => { s.discard(); if (!content.blog.posts.some((p) => p.id === clanok.id)) setUpravovany(null); }}
+          poznamka={clanok.published ? undefined : "Článok je rozpísaný, na webe sa zatiaľ neukáže."} />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <AdminCard title="Sekcia Články">
-        <Toggle
-          label="Zobraziť články na webe"
-          checked={b.enabled}
-          onChange={(v) => s.setDraft({ ...b, enabled: v })}
-          hint="Po vypnutí zmizne aj odkaz v menu a v pätičke."
-        />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Názov sekcie" value={b.title} onChange={(v) => s.setDraft({ ...b, title: v })} />
-        </div>
-        <Area label="Úvodný text" value={b.intro} rows={2} onChange={(v) => s.setDraft({ ...b, intro: v })} />
-        <Area label="Text pri prázdnej rubrike" value={b.emptyText} rows={2} onChange={(v) => s.setDraft({ ...b, emptyText: v })} />
-        <Area label="Upozornenie pod každým článkom" value={b.disclaimer} rows={2} onChange={(v) => s.setDraft({ ...b, disclaimer: v })}
-          hint="Články nenahrádzajú vyšetrenie. Toto upozornenie sa pripojí na koniec každého článku." />
-      </AdminCard>
-
-      <Group title={`Rubriky (${b.categories.length})`}>
-        <div className="space-y-3">
-          {b.categories.map((c, i) => (
-            <div key={c.id} className="rounded-2xl border border-line bg-cream/60 p-4">
-              <div className="grid sm:grid-cols-[1fr_180px_auto] gap-3 items-end">
-                <Field label="Názov rubriky" value={c.name}
-                  onChange={(v) => setKat(b.categories.map((x, xi) => (xi === i ? { ...x, name: v } : x)))} />
-                <Select label="Farba" value={c.tone}
-                  onChange={(v) => setKat(b.categories.map((x, xi) => (xi === i ? { ...x, tone: v as BlogTone } : x)))}
-                  options={TONE_RUBRIKY.map((t) => ({ value: t.value, label: t.label }))} />
-                <div className="flex items-center gap-2 pb-1">
-                  <span className="w-7 h-7 rounded-lg flex-shrink-0"
-                    style={{ background: TONE_RUBRIKY.find((t) => t.value === c.tone)?.hex }} />
-                  <button onClick={() => zmazRubriku(c.id)} aria-label={`Odstrániť rubriku ${c.name}`}
-                    className="w-9 h-9 rounded-lg grid place-items-center text-ink-muted hover:text-red-600 hover:bg-red-50 transition">
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
-              <p className="text-[11.5px] text-ink-muted mt-2">
-                {b.posts.filter((p) => p.categoryId === c.id).length} článkov
-              </p>
-            </div>
-          ))}
-          <AddButton
-            label="Pridať rubriku"
-            onClick={() => setKat([...b.categories, { id: nextId(b.categories), name: "Nová rubrika", tone: "brand" }])}
-          />
-        </div>
-      </Group>
-
       <AdminCard
         title={`Články (${b.posts.length})`}
         aside={
-          <span className="text-[12px] text-ink-muted">
+          <span className="text-[14.5px] text-ink-muted">
             {b.posts.filter((p) => p.published).length} zverejnených
           </span>
         }
       >
         <div className="space-y-3">
+          <AddButton label="Napísať nový článok" onClick={pridaj} />
           {b.posts.length === 0 && (
-            <p className="text-[13.5px] text-ink-muted py-4 text-center">
-              Zatiaľ tu nie je žiadny článok. Začnite tlačidlom nižšie.
+            <p className="text-[15px] text-ink-muted py-4 text-center">
+              Zatiaľ tu nie je žiadny článok. Začnite tlačidlom hore.
             </p>
           )}
           {b.posts.map((p, i) => (
@@ -367,9 +317,55 @@ export function BlogTab() {
               }}
             />
           ))}
-          <AddButton label="Napísať nový článok" onClick={pridaj} />
         </div>
       </AdminCard>
+
+      <Group title="Nadpis a texty stránky Články">
+        <Toggle
+          label="Zobraziť články na webe"
+          checked={b.enabled}
+          onChange={(v) => s.setDraft({ ...b, enabled: v })}
+          hint="Po vypnutí zmizne aj odkaz v menu a v pätičke."
+        />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Názov sekcie" value={b.title} onChange={(v) => s.setDraft({ ...b, title: v })} />
+        </div>
+        <Area label="Úvodný text" value={b.intro} rows={2} onChange={(v) => s.setDraft({ ...b, intro: v })} />
+        <Area label="Text pri prázdnej rubrike" value={b.emptyText} rows={2} onChange={(v) => s.setDraft({ ...b, emptyText: v })} />
+        <Area label="Upozornenie pod každým článkom" value={b.disclaimer} rows={2} onChange={(v) => s.setDraft({ ...b, disclaimer: v })}
+          hint="Články nenahrádzajú vyšetrenie. Toto upozornenie sa pripojí na koniec každého článku." />
+      </Group>
+
+      <Group title={`Rubriky (${b.categories.length})`}>
+        <div className="space-y-3">
+          {b.categories.map((c, i) => (
+            <div key={c.id} className="rounded-2xl border border-line bg-cream/60 p-4">
+              <div className="grid sm:grid-cols-[1fr_180px_auto] gap-3 items-end">
+                <Field label="Názov rubriky" value={c.name}
+                  onChange={(v) => setKat(b.categories.map((x, xi) => (xi === i ? { ...x, name: v } : x)))} />
+                <Select label="Farba" value={c.tone}
+                  onChange={(v) => setKat(b.categories.map((x, xi) => (xi === i ? { ...x, tone: v as BlogTone } : x)))}
+                  options={TONE_RUBRIKY.map((t) => ({ value: t.value, label: t.label }))} />
+                <div className="flex items-center gap-2 pb-1">
+                  <span className="w-7 h-7 rounded-lg flex-shrink-0"
+                    style={{ background: TONE_RUBRIKY.find((t) => t.value === c.tone)?.hex }} />
+                  <button onClick={() => zmazRubriku(c.id)} aria-label={`Odstrániť rubriku ${c.name}`}
+                    className="w-9 h-9 rounded-lg grid place-items-center text-ink-muted hover:text-red-600 hover:bg-red-50 transition">
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+              <p className="text-[13.5px] text-ink-muted mt-2">
+                Počet článkov: {b.posts.filter((p) => p.categoryId === c.id).length}
+              </p>
+            </div>
+          ))}
+          <AddButton
+            label="Pridať rubriku"
+            onClick={() => setKat([...b.categories, { id: nextId(b.categories), name: "Nová rubrika", tone: "brand" }])}
+          />
+        </div>
+      </Group>
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
     </div>

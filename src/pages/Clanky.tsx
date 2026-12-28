@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock3, EyeOff, User } from "lucid
 import { PageHero } from "@/components/layout/PageHero";
 import { HelpStrip } from "@/components/layout/HelpStrip";
 import { Reveal, RevealGroup, revealItem, motion } from "@/components/ui/Reveal";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/Icon";
 import { useContent } from "@/cms/store";
 import { usePageTitle, useMetaDescription } from "@/hooks/useUi";
 import { formatDateSk, cn } from "@/lib/utils";
@@ -22,48 +22,23 @@ import type { BlogPost, BlogCategory, BlogTone } from "@/cms/types";
  * rodič hľadajúci „čo robiť pri teplote“ nechce čítať názvy všetkých kariet.
  * Paleta je tá istá ako na zvyšku webu; žiadna nová farba tu nepribudla.
  */
-const TONE: Record<BlogTone, { tint: string; full: string; fg: string }> = {
-  brand: { tint: "rgba(102,196,28,0.14)", full: "#66C41C", fg: "#3E7A11" },
-  sky: { tint: "rgba(94,200,232,0.18)", full: "#2C90B5", fg: "#22708F" },
-  coral: { tint: "rgba(249,115,22,0.13)", full: "#F97316", fg: "#C2540A" },
-  gold: { tint: "rgba(251,191,36,0.18)", full: "#D97706", fg: "#92500E" },
-  violet: { tint: "rgba(139,92,246,0.14)", full: "#7C3AED", fg: "#5B21B6" },
-  rose: { tint: "rgba(244,114,182,0.15)", full: "#DB2777", fg: "#9D174D" },
-  teal: { tint: "rgba(20,184,166,0.14)", full: "#0D9488", fg: "#0F766E" },
+const TONE: Record<BlogTone, string> = {
+  brand: "#A9DD3B",
+  sky: "#8FD8EF",
+  coral: "#FF9457",
+  gold: "#FFC93C",
+  violet: "#CDBBFF",
+  rose: "#FF9DB0",
+  teal: "#86DCCB",
 };
-
-function tonPre(cat?: BlogCategory) {
-  return TONE[cat?.tone ?? "brand"] ?? TONE.brand;
-}
 
 /* ─── Drobné diely ────────────────────────────────────────────── */
 
-function RubrikaPill({ cat, biela = false }: { cat?: BlogCategory; biela?: boolean }) {
-  if (!cat) return null;
-  const t = tonPre(cat);
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold tracking-wide"
-      style={
-        biela
-          ? { background: "rgba(255,255,255,0.18)", color: "#fff", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.3)" }
-          : { background: t.tint, color: t.fg }
-      }
-    >
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: biela ? "#fff" : t.full }} />
-      {cat.name}
-    </span>
-  );
-}
-
 function Meta({ post, svetle = false }: { post: BlogPost; svetle?: boolean }) {
-  const cls = svetle ? "text-white/80" : "text-ink-muted";
+  const cls = svetle ? "text-white/90" : "text-ink-muted";
   return (
     <div className={cn(
-      "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]",
-      // V záhlaví článku je všetko na stred. Bez tohto by sa zalomený
-      // riadok zarovnal doľava a rozbil os stránky.
-      svetle && "justify-center text-center",
+      "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px]",
       cls,
     )}>
       <span className="inline-flex items-center gap-1.5">
@@ -88,53 +63,55 @@ function Meta({ post, svetle = false }: { post: BlogPost; svetle?: boolean }) {
  * plocha dostane farbu rubriky a jej ikonu. Zoznam tak vyzerá zámerne
  * aj vtedy, keď doktorka fotku nepridá, a nič nevyzerá pokazene.
  */
-function Obalka({ post, cat, vysoka = false }: { post: BlogPost; cat?: BlogCategory; vysoka?: boolean }) {
-  const t = tonPre(cat);
+function Obalka({ post }: { post: BlogPost }) {
   return (
-    <div
-      className={cn(
-        // `flex-shrink-0` je nutné: karty v jednom riadku sa naťahujú na
-        // rovnakú výšku a bez tohto by sa obálka v nižších kartách stlačila,
-        // takže by každý riadok mriežky mal iný pomer obrázka.
-        "relative overflow-hidden bg-cream flex-shrink-0",
-        vysoka ? "h-full min-h-[220px]" : "h-44",
-      )}
-      style={post.cover ? undefined : vysoka ? { background: "#8FD8EF" } : { background: `linear-gradient(140deg, ${t.tint}, rgba(255,255,255,0.6))` }}
-    >
+    <div className="relative overflow-hidden h-full min-h-[220px] bg-[#8FD8EF]">
       {post.cover ? (
         <img
           src={post.cover}
           alt=""
-          loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           style={{ objectPosition: `${post.coverX ?? 50}% ${post.coverY ?? 50}%` }}
         />
       ) : (
         <span className="absolute inset-0 grid place-items-center transition-transform duration-700 group-hover:scale-110">
-          {vysoka
-            ? <img src={clanokObr} alt="" className="h-[170px] lg:h-[230px] w-auto" />
-            : <Icon name={(post.icon || "fileText") as IconName} size={54} strokeWidth={1.5} style={{ color: t.full, opacity: 0.5 }} />}
+          <img src={clanokObr} alt="" className="h-[170px] lg:h-[230px] w-auto" />
         </span>
       )}
     </div>
   );
 }
 
-function Karta({ post, cat }: { post: BlogPost; cat?: BlogCategory }) {
+function Karta({ post, cat, siroka }: { post: BlogPost; cat?: BlogCategory; siroka?: boolean }) {
   return (
-    <Link to={`/clanky/${post.slug}`} className="card-premium group h-full flex flex-col overflow-hidden">
-      <span className="card-glow" />
-      <Obalka post={post} cat={cat} />
-      <div className="relative flex-1 flex flex-col p-6">
-        <RubrikaPill cat={cat} />
-        <h3 className="font-heading font-extrabold text-ink text-[17.5px] leading-snug mt-3 mb-2 group-hover:text-brand-700 transition-colors">
-          {post.title}
-        </h3>
-        <p className="text-ink-light text-[14.5px] leading-relaxed line-clamp-3 flex-1">{post.perex}</p>
-        <div className="mt-4 pt-4 border-t border-line flex items-center justify-between gap-3">
-          <Meta post={post} />
-          <ArrowRight size={17} className="flex-shrink-0 text-brand-600 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+    <Link
+      to={`/clanky/${post.slug}`}
+      className={cn("group h-full overflow-hidden rounded-[2.5rem] text-ink flex flex-col", siroka && "md:grid md:grid-cols-[minmax(0,30%)_1fr]")}
+      style={{ background: TONE[cat?.tone ?? "brand"] ?? TONE.brand }}
+    >
+      {post.cover ? (
+        <div className={cn("overflow-hidden flex-shrink-0", siroka ? "h-52 md:h-full" : "h-52")}>
+          <img
+            src={post.cover}
+            alt=""
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            style={{ objectPosition: `${post.coverX ?? 50}% ${post.coverY ?? 50}%` }}
+          />
         </div>
+      ) : (
+        <img
+          src={clanokObr}
+          alt=""
+          loading="lazy"
+          className={cn("w-auto h-[104px] mt-8 ml-7 self-start transition-transform duration-500 ease-spring group-hover:-rotate-6 group-hover:scale-105", siroka && "md:h-[150px] md:my-8 md:mx-auto md:self-center")}
+        />
+      )}
+      <div className={cn("flex-1 flex flex-col p-7", siroka && "justify-center md:pl-4")}>
+        {cat && <p className="text-[15px] font-bold">{cat.name}</p>}
+        <h3 className="font-heading font-extrabold text-[1.5rem] leading-[1.15] mt-1.5 text-balance group-hover:underline underline-offset-4 decoration-2">{post.title}</h3>
+        <p className={cn("text-[16.5px] leading-relaxed mt-2.5 line-clamp-3", !siroka && "flex-1")}>{post.perex}</p>
+        <p className="mt-5 text-[15px] font-semibold">{formatDateSk(post.date)}</p>
       </div>
     </Link>
   );
@@ -187,7 +164,7 @@ export function Clanky() {
                 Všetky články
               </FiltrTlacidlo>
               {pouziteRubriky.map((c) => (
-                <FiltrTlacidlo key={c.id} aktivne={rubrika === c.id} tone={TONE[c.tone]} onClick={() => setRubrika(c.id)}>
+                <FiltrTlacidlo key={c.id} aktivne={rubrika === c.id} onClick={() => setRubrika(c.id)}>
                   {c.name}
                 </FiltrTlacidlo>
               ))}
@@ -204,12 +181,12 @@ export function Clanky() {
 
               {ostatne.length > 0 && (
                 <RevealGroup
-                  className={cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6", hlavny && "mt-6")}
+                  className={cn("grid grid-cols-1 gap-5 lg:gap-7", ostatne.length > 1 && "sm:grid-cols-2", ostatne.length % 3 === 0 && "lg:grid-cols-3", hlavny && "mt-5 lg:mt-7")}
                   stagger={0.07}
                 >
                   {ostatne.map((p) => (
                     <motion.div key={p.id} variants={revealItem} className="h-full">
-                      <Karta post={p} cat={katPodlaId.get(p.categoryId)} />
+                      <Karta post={p} cat={katPodlaId.get(p.categoryId)} siroka={ostatne.length === 1} />
                     </motion.div>
                   ))}
                 </RevealGroup>
@@ -244,24 +221,22 @@ export function Clanky() {
 }
 
 function FiltrTlacidlo({
-  children, aktivne, onClick, tone,
+  children, aktivne, onClick,
 }: {
   children: React.ReactNode;
   aktivne: boolean;
   onClick: () => void;
-  tone?: { tint: string; full: string; fg: string };
 }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={aktivne}
       className={cn(
-        "rounded-full px-4 py-2 text-[13.5px] font-semibold border transition-all duration-300",
+        "rounded-full px-5 min-h-[46px] text-[16px] font-bold border-2 transition-colors",
         aktivne
-          ? "border-transparent text-white shadow-brand"
-          : "border-line bg-white text-ink-light hover:text-ink hover:border-brand-400/60",
+          ? "border-[#24500B] bg-[#24500B] text-white"
+          : "border-ink/20 bg-white text-ink hover:border-ink/50",
       )}
-      style={aktivne ? { background: tone?.full ?? "#66C41C" } : undefined}
     >
       {children}
     </button>
@@ -273,13 +248,10 @@ function HlavnaKarta({ post, cat }: { post: BlogPost; cat?: BlogCategory }) {
   return (
     <Reveal>
       <Link to={`/clanky/${post.slug}`} className="relative group grid md:grid-cols-[minmax(0,44%)_1fr] overflow-hidden rounded-[2.5rem] lg:rounded-[3.5rem] bg-[#FFC93C]">
-        <Obalka post={post} cat={cat} vysoka />
+        <Obalka post={post} />
         <div className="relative p-7 lg:p-12 flex flex-col justify-center">
           <div className="flex flex-wrap items-center gap-2">
-            <RubrikaPill cat={cat} />
-            <span className="inline-flex items-center rounded-full bg-ink px-3 py-1 text-[12.5px] font-bold text-white">
-              Odporúčame
-            </span>
+            {cat && <p className="text-[16px] font-bold text-ink">{cat.name}</p>}
           </div>
           <h2 className="font-heading font-black text-ink text-[clamp(1.7rem,3vw,2.5rem)] leading-[1.08] tracking-[-0.015em] text-balance mt-4 mb-3">
             {post.title}
@@ -410,12 +382,12 @@ export function Clanok() {
         {dalsie.length > 0 && (
           <div className="relative mx-auto w-full max-w-3xl px-5 lg:px-8 mt-16">
             <Reveal>
-              <h2 className="font-heading font-extrabold text-ink text-[21px] mb-6">Prečítajte si aj</h2>
+              <h2 className="font-heading font-extrabold text-ink text-[1.8rem] mb-6">Prečítajte si aj</h2>
             </Reveal>
-            <RevealGroup className="grid grid-cols-1 sm:grid-cols-2 gap-6" stagger={0.07}>
+            <RevealGroup className={cn("grid grid-cols-1 gap-6", dalsie.length > 1 && "sm:grid-cols-2")} stagger={0.07}>
               {dalsie.map((p) => (
                 <motion.div key={p.id} variants={revealItem} className="h-full">
-                  <Karta post={p} cat={blog.categories.find((c) => c.id === p.categoryId)} />
+                  <Karta post={p} cat={blog.categories.find((c) => c.id === p.categoryId)} siroka={dalsie.length === 1} />
                 </motion.div>
               ))}
             </RevealGroup>

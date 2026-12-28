@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronUp, ChevronDown, Trash2, Lock } from "lucide-react";
 import { useCms } from "@/cms/store";
 import { DEFAULT_CONTENT } from "@/cms/defaults";
-import { cn } from "@/lib/utils";
+import { cn, formatDateSk } from "@/lib/utils";
 import type {
   Announcement, Vacation, HoursRow, DayKey, TeamMember, TeamProfile, Faq, Service, Article, SiteContent,
   SekciaKluc, UvodKluc, Fotka,
@@ -27,70 +27,84 @@ const TONE_OPTIONS = [
 
 /* ─── Oznamy ──────────────────────────────────────────────────── */
 
-const CATEGORY_OPTIONS = [
-  { value: "Dôležité", label: "Dôležité (červená)" },
-  { value: "Informácia", label: "Informácia (zelená)" },
-  { value: "Novinka", label: "Novinka (oranžová)" },
-  { value: "Zmena", label: "Zmena (fialová)" },
+const DRUHY: { value: Announcement["category"]; farba: string }[] = [
+  { value: "Informácia", farba: "#A9DD3B" },
+  { value: "Dôležité", farba: "#B93A0C" },
+  { value: "Novinka", farba: "#FFC93C" },
+  { value: "Zmena", farba: "#FF9DB0" },
 ];
 
-export function OznamyTab() {
+const dnesIso = () => new Date().toLocaleDateString("sv-SE");
+
+/** Čo sa s oznamom práve deje — slovami, nie z troch polí naraz. */
+function stavOznamu(a: Announcement): { text: string; zivy: boolean } {
+  const dnes = dnesIso();
+  if (!a.active) return { text: "Vypnutý, na webe nie je", zivy: false };
+  if (a.dateTo && a.dateTo < dnes) return { text: "Skončil, na webe už nie je", zivy: false };
+  if (a.dateFrom && a.dateFrom > dnes) return { text: `Ukáže sa od ${formatDateSk(a.dateFrom)}`, zivy: false };
+  return { text: a.dateTo ? `Zobrazuje sa do ${formatDateSk(a.dateTo)}` : "Zobrazuje sa rodičom", zivy: true };
+}
+
+export function OznamyTab({ novy = false }: { novy?: boolean }) {
   const { content, patch } = useCms();
-  const s = useSection(content.announcements, (v) => patch({ announcements: v }));
+  const s = useSection([...content.announcements].sort((a, b) => (b.priority || 0) - (a.priority || 0)), (v) => patch({ announcements: v }));
   const list = s.draft;
 
-  const update = (i: number, part: Partial<Announcement>) =>
-    s.setDraft(list.map((a, idx) => (idx === i ? { ...a, ...part } : a)));
+  // Poradie na webe určuje `priority`; tu sa mení šípkami, číslo netreba poznať.
+  const uloz = (v: Announcement[]) => s.setDraft(v.map((a, i) => ({ ...a, priority: v.length - i })));
+  const uprav = (i: number, part: Partial<Announcement>) => s.setDraft(list.map((a, idx) => (idx === i ? { ...a, ...part } : a)));
+  const pridaj = () => uloz([{
+    id: nextId(list), title: "", text: "", category: "Informácia", priority: 0, banner: false, active: true, dateFrom: null, dateTo: null,
+  }, ...list]);
+
+  const pridane = useRef(false);
+  useEffect(() => { if (novy && !pridane.current) { pridane.current = true; pridaj(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-4">
-      <AdminCard title="Oznamy pre pacientov">
-        <p className="text-[13px] text-ink-light leading-relaxed">
-          Oznamy sa zobrazujú na úvodnej stránke v sekcii „Oznamy“. Oznam so zapnutým
-          prepínačom <strong>„Pás cez celý web“</strong> sa navyše zobrazí ako farebný pás
-          na každej stránke. Dátumy určujú, odkedy–dokedy je oznam viditeľný.
-        </p>
-      </AdminCard>
+      <AddButton label="Pridať oznam" onClick={pridaj} />
+      {!list.length && <p className="text-center text-[17px] text-ink-light py-4">Zatiaľ nemáte žiadny oznam. Na webe sa táto časť neukazuje.</p>}
 
-      {list.map((a, i) => (
-        <ListItemCard
-          key={a.id}
-          onDelete={() => s.setDraft(list.filter((_, idx) => idx !== i))}
-          onUp={() => s.setDraft(moveItem(list, i, -1))}
-          onDown={() => s.setDraft(moveItem(list, i, 1))}
-          canUp={i > 0}
-          canDown={i < list.length - 1}
-        >
-          <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="Nadpis" value={a.title} onChange={(v) => update(i, { title: v })} />
-            <Select label="Kategória" value={a.category} onChange={(v) => update(i, { category: v as Announcement["category"] })} options={CATEGORY_OPTIONS} />
-          </div>
-          <Area label="Text oznamu" value={a.text} rows={3} onChange={(v) => update(i, { text: v })} />
-          <div className="grid sm:grid-cols-3 gap-3">
-            <Field label="Zobraziť od" type="date" value={a.dateFrom ?? ""} onChange={(v) => update(i, { dateFrom: v || null })} />
-            <Field label="Zobraziť do" type="date" value={a.dateTo ?? ""} onChange={(v) => update(i, { dateTo: v || null })} hint="Prázdne = bez obmedzenia" />
-            <Field label="Priorita" type="number" value={String(a.priority)} onChange={(v) => update(i, { priority: parseInt(v || "0", 10) || 0 })} hint="Vyššia = vyššie v zozname" />
-          </div>
-          <div className="flex flex-wrap gap-6">
-            <Toggle label="Aktívny" checked={a.active} onChange={(v) => update(i, { active: v })} />
-            <Toggle label="Pás cez celý web" checked={a.banner} onChange={(v) => update(i, { banner: v })} hint="Farebný pás pod hlavičkou na každej stránke" />
-          </div>
-        </ListItemCard>
-      ))}
-
-      <AddButton
-        label="Pridať oznam"
-        onClick={() =>
-          s.setDraft([
-            ...list,
-            {
-              id: nextId(list), title: "Nový oznam", text: "", category: "Informácia",
-              priority: 0, banner: false, active: true,
-              dateFrom: new Date().toISOString().slice(0, 10), dateTo: null,
-            },
-          ])
-        }
-      />
+      {list.map((a, i) => {
+        const st = stavOznamu(a);
+        return (
+          <ListItemCard
+            key={a.id}
+            onDelete={() => uloz(list.filter((_, idx) => idx !== i))}
+            onUp={() => uloz(moveItem(list, i, -1))}
+            onDown={() => uloz(moveItem(list, i, 1))}
+            canUp={i > 0}
+            canDown={i < list.length - 1}
+          >
+            <p className="flex items-center gap-2 text-[16.5px] font-semibold text-ink">
+              <span aria-hidden className={cn("w-2.5 h-2.5 rounded-full", st.zivy ? "bg-brand-600" : "bg-ink-muted/50")} /> {st.text}
+            </p>
+            <Field label="Nadpis" value={a.title} placeholder="napr. Zatvorené v pondelok" onChange={(v) => uprav(i, { title: v })} />
+            <Area label="Text" value={a.text} rows={3} onChange={(v) => uprav(i, { text: v })} />
+            <fieldset>
+              <legend className="block text-[14.5px] font-bold text-ink-light mb-1.5">Druh a farba</legend>
+              <div className="flex flex-wrap gap-2">
+                {DRUHY.map((d) => (
+                  <label key={d.value} className="cursor-pointer">
+                    <input type="radio" name={`druh-${a.id}`} checked={a.category === d.value} onChange={() => uprav(i, { category: d.value })} className="peer sr-only" />
+                    <span className="inline-flex items-center gap-2 h-11 px-4 rounded-full border-2 border-line bg-white text-[16.5px] font-semibold text-ink peer-checked:border-ink peer-focus-visible:ring-4 peer-focus-visible:ring-brand-400/40">
+                      <span aria-hidden className="w-4 h-4 rounded-full" style={{ background: d.farba }} /> {d.value}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <Field label="Ukázať od (nepovinné)" type="date" value={a.dateFrom ?? ""} onChange={(v) => uprav(i, { dateFrom: v || null })} />
+              <Field label="Ukázať do (nepovinné)" type="date" value={a.dateTo ?? ""} onChange={(v) => uprav(i, { dateTo: v || null })} hint="Po tomto dni zmizne sám." />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Toggle label="Zapnutý" checked={a.active} onChange={(v) => uprav(i, { active: v })} />
+              <Toggle label="Ukázať aj ako pás hore na každej stránke" checked={a.banner} onChange={(v) => uprav(i, { banner: v })} hint="Pre naliehavé veci, napr. náhle zatvorenie." />
+            </div>
+          </ListItemCard>
+        );
+      })}
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
     </div>
@@ -108,11 +122,10 @@ export function DovolenkaTab() {
   return (
     <div className="space-y-4">
       <AdminCard title="Režim dovolenky">
-        <p className="text-[13px] text-ink-light leading-relaxed mb-4">
-          Po zapnutí sa na celom webe zobrazí žltý pás s informáciou o dovolenke,
-          stav ambulancie sa zmení na <strong>„Dovolenka“</strong> a sekcia otváracích
-          hodín upozorní návštevníkov. Ak vyplníte dátumy, režim sa aktivuje a ukončí
-          automaticky – môžete ho teda nastaviť aj vopred.
+        <p className="text-[14.5px] text-ink-light leading-relaxed mb-4">
+          Na každej stránke sa hore ukáže pás s oznamom a objaví sa aj pri otváracích
+          hodinách. S vyplnenými dátumami sa zapne a vypne sama, takže ju pokojne
+          nastavte aj mesiac vopred.
         </p>
         <Toggle label="Dovolenka zapnutá" checked={v.active} onChange={(val) => set({ active: val })} />
       </AdminCard>
@@ -138,53 +151,72 @@ export function DovolenkaTab() {
 
 /* ─── Hodiny ──────────────────────────────────────────────────── */
 
+/** Časy po štvrťhodine. Vlastný výber namiesto type="time": ten v anglickom prehliadači ukazuje AM/PM. */
+const CASY = Array.from({ length: 15 * 4 + 1 }, (_, i) => `${String(6 + Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
+
+function VyberCasu({ popis, value, onChange }: { popis: string; value: string; onChange: (v: string) => void }) {
+  const casy = value && !CASY.includes(value) ? [...CASY, value].sort() : CASY;
+  return (
+    <select aria-label={popis} value={value} onChange={(e) => onChange(e.target.value)}
+      className="w-full min-w-0 h-11 rounded-xl border border-line bg-white px-2 text-[17px] text-ink tabular-nums focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none">
+      <option value="">nie je</option>
+      {casy.map((c) => <option key={c} value={c}>{c.replace(/^0/, "")}</option>)}
+    </select>
+  );
+}
+
+function Cas({ popis, od, po, onChange }: { popis: string; od: string; po: string; onChange: (od: string, po: string) => void }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="block text-[14.5px] font-bold text-ink-light mb-1.5">{popis}</legend>
+      <div className="flex items-center gap-1.5">
+        <VyberCasu popis={`${popis} od`} value={od} onChange={(v) => onChange(v, po)} />
+        <span aria-hidden>–</span>
+        <VyberCasu popis={`${popis} do`} value={po} onChange={(v) => onChange(od, v)} />
+      </div>
+    </fieldset>
+  );
+}
+
 export function HodinyTab() {
   const { content, patch } = useCms();
-  const s = useSection(
-    { hours: content.hours },
-    (v) => patch({ hours: v.hours }),
-  );
-  const setRow = (day: DayKey, part: Partial<HoursRow>) =>
-    s.setDraft({ ...s.draft, hours: { ...s.draft.hours, [day]: { ...s.draft.hours[day], ...part } } });
-
-  const Time = ({ day, field }: { day: DayKey; field: keyof HoursRow }) => (
-    <input
-      type="time"
-      value={String(s.draft.hours[day][field] ?? "")}
-      onChange={(e) => setRow(day, { [field]: e.target.value } as Partial<HoursRow>)}
-      disabled={!s.draft.hours[day].open}
-      className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-[13px] text-ink tabular-nums focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition disabled:opacity-40 disabled:bg-cream"
-    />
-  );
+  const s = useSection({ hours: content.hours }, (v) => patch({ hours: v.hours }));
+  const h = s.draft.hours;
+  const setRow = (day: DayKey, part: Partial<HoursRow>) => s.setDraft({ hours: { ...h, [day]: { ...h[day], ...part } } });
+  const podlaPondelka = () => s.setDraft({
+    hours: Object.fromEntries(DAY_ORDER.map((d) => [d, d === "sobota" || d === "nedela" ? h[d] : { ...h.pondelok }])) as Record<DayKey, HoursRow>,
+  });
 
   return (
     <div className="space-y-4">
-      <AdminCard title="Ordinačné hodiny">
-        <div className="space-y-3">
-          {/* header */}
-          <div className="hidden md:grid grid-cols-[110px_60px_1fr_1fr_1fr_120px] gap-2 px-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-muted">
-            <span>Deň</span><span>Otvorené</span><span>Dopoludnia</span><span>Obed</span><span>Popoludní</span><span>Poznámka</span>
-          </div>
-          {DAY_ORDER.map((day) => {
-            const row = s.draft.hours[day];
-            return (
-              <div key={day} className="grid grid-cols-2 md:grid-cols-[110px_60px_1fr_1fr_1fr_120px] gap-2 items-center rounded-xl border border-line bg-cream/50 px-3 py-2.5">
-                <span className="text-[13px] font-bold text-ink">{DAY_LABELS[day]}</span>
-                <Toggle label="" checked={row.open} onChange={(v) => setRow(day, { open: v })} />
-                <div className="flex items-center gap-1.5"><Time day={day} field="mFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="mTo" /></div>
-                <div className="flex items-center gap-1.5"><Time day={day} field="lFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="lTo" /></div>
-                <div className="flex items-center gap-1.5"><Time day={day} field="aFrom" /><span className="text-ink-muted text-xs">–</span><Time day={day} field="aTo" /></div>
-                <input
-                  value={row.note}
-                  onChange={(e) => setRow(day, { note: e.target.value })}
-                  placeholder="napr. Poradňa"
-                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-[13px] focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition"
-                />
-              </div>
-            );
-          })}
-        </div>
+      <AdminCard>
+        <p className="text-[17px] text-ink-light leading-relaxed">
+          Časy sa samé prepíšu všade: v tabuľke na úvode, v Kontakte aj na stránke Poradenstvo. Ak má byť zatvorené len pár dní, použite radšej Dovolenku.
+        </p>
       </AdminCard>
+
+      {DAY_ORDER.map((day) => {
+        const row = h[day];
+        return (
+          <AdminCard key={day}>
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+              <h3 className="font-heading font-extrabold text-ink text-[18px]">{DAY_LABELS[day]}</h3>
+              <Toggle label={row.open ? "Otvorené" : "Zatvorené"} checked={row.open} onChange={(v) => setRow(day, { open: v, note: v ? (row.note === "Zatvorené" ? "Poradenstvo" : row.note) : row.note })} />
+            </div>
+            {row.open && (
+              <div className="mt-4 grid sm:grid-cols-3 gap-4">
+                <Cas popis="Dopoludnia" od={row.mFrom} po={row.mTo} onChange={(mFrom, mTo) => setRow(day, { mFrom, mTo })} />
+                <Cas popis="Obed" od={row.lFrom} po={row.lTo} onChange={(lFrom, lTo) => setRow(day, { lFrom, lTo })} />
+                <Cas popis="Popoludní" od={row.aFrom} po={row.aTo} onChange={(aFrom, aTo) => setRow(day, { aFrom, aTo })} />
+                <Field className="sm:col-span-3" label="Čo je popoludní" value={row.note} onChange={(v) => setRow(day, { note: v })} placeholder="napr. Poradenstvo" />
+              </div>
+            )}
+            {day === "pondelok" && (
+              <button type="button" onClick={podlaPondelka} className="mt-4 text-[16.5px] font-bold text-brand-700 hover:underline underline-offset-4">Použiť pondelok pre všetky pracovné dni</button>
+            )}
+          </AdminCard>
+        );
+      })}
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
     </div>
@@ -205,7 +237,7 @@ function FotkaPole({ foto, onChange }: { foto: Fotka; onChange: (v: Fotka) => vo
 
 type TextsDraft = Pick<SiteContent,
   "hero" | "about" | "trust" | "care" | "contact" | "footer" | "hoursSection" | "gallery" | "company" | "cookies" |
-  "ages" | "newPatients" | "firstVisit" | "newsletter">;
+  "ages" | "newPatients" | "firstVisit" | "newsletter" | "texty">;
 
 export function TextyTab() {
   const { content, patch } = useCms();
@@ -214,30 +246,18 @@ export function TextyTab() {
       hero: content.hero, about: content.about, trust: content.trust,
       care: content.care, contact: content.contact, footer: content.footer,
       hoursSection: content.hoursSection, gallery: content.gallery, company: content.company, cookies: content.cookies,
-      ages: content.ages, newPatients: content.newPatients, firstVisit: content.firstVisit, newsletter: content.newsletter,
+      ages: content.ages, newPatients: content.newPatients, firstVisit: content.firstVisit, newsletter: content.newsletter, texty: content.texty,
     },
     (v) => patch(v),
   );
   const d = s.draft;
   const set = (part: Partial<TextsDraft>) => s.setDraft({ ...d, ...part });
-  // fotky krokov ostanú, obnoví sa len štítok, nadpis a text každého kroku
-  const resetGaleria = () => set({
-    gallery: {
-      ...clone(DEFAULT_CONTENT.gallery),
-      enabled: d.gallery.enabled,
-      steps: d.gallery.steps.map((st, i) => {
-        const def = DEFAULT_CONTENT.gallery.steps[i];
-        return def ? { ...st, step: def.step, title: def.title, text: def.text } : st;
-      }),
-    },
-  });
-
   return (
     <div className="space-y-4">
-      <Group title="Úvodná sekcia (hero)" open onReset={() => set({ hero: clone(DEFAULT_CONTENT.hero) })}>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Zvýraznené slovo" value={d.hero.headingHighlight} onChange={(v) => set({ hero: { ...d.hero, headingHighlight: v } })} hint="Zobrazí sa svetlozelenou" />
+      <Group title="Hlavný nadpis a fotka" web="/" open onReset={() => set({ hero: clone(DEFAULT_CONTENT.hero) })}>
+        <div className="grid sm:grid-cols-3 gap-3">
           <Field label="Nadpis – 1. riadok" value={d.hero.headingLead} onChange={(v) => set({ hero: { ...d.hero, headingLead: v } })} />
+          <Field label="Nadpis – 2. riadok (farebne)" value={d.hero.headingHighlight} onChange={(v) => set({ hero: { ...d.hero, headingHighlight: v } })} />
           <Field label="Nadpis – 3. riadok" value={d.hero.headingTail} onChange={(v) => set({ hero: { ...d.hero, headingTail: v } })} />
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -256,7 +276,39 @@ export function TextyTab() {
         <Field label="Popis fotky (pre nevidiacich a vyhľadávače)" value={d.hero.photo.alt} onChange={(v) => set({ hero: { ...d.hero, photo: { ...d.hero.photo, alt: v } } })} />
       </Group>
 
-      <Group title="O ambulancii" onReset={() => set({ about: clone(DEFAULT_CONTENT.about) })}>
+      <Group title="Nadpisy ostatných častí" onReset={() => set({ texty: { ...d.texty, oznamy: DEFAULT_CONTENT.texty.oznamy, faq: DEFAULT_CONTENT.texty.faq, poistovne: DEFAULT_CONTENT.texty.poistovne, ozvite: DEFAULT_CONTENT.texty.ozvite } })}>
+        <Field label="Oznamy" value={d.texty.oznamy} onChange={(v) => set({ texty: { ...d.texty, oznamy: v } })} />
+        <Field label="Časté otázky" value={d.texty.faq} onChange={(v) => set({ texty: { ...d.texty, faq: v } })} />
+        <Field label="Poisťovne" value={d.texty.poistovne} onChange={(v) => set({ texty: { ...d.texty, poistovne: v } })} />
+        <Field label="Záver podstránok" value={d.texty.ozvite} onChange={(v) => set({ texty: { ...d.texty, ozvite: v } })} />
+      </Group>
+
+      <Group title="Otváracie hodiny – nadpis" web="/#hodiny" onReset={() => set({ hoursSection: clone(DEFAULT_CONTENT.hoursSection) })}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Nadpis" value={d.hoursSection.heading} onChange={(v) => set({ hoursSection: { ...d.hoursSection, heading: v } })} />
+          <Field label="Nadpis – pokračovanie" value={d.hoursSection.highlight} onChange={(v) => set({ hoursSection: { ...d.hoursSection, highlight: v } })} />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Víkendový riadok – popis" value={d.hoursSection.weekendLabel} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendLabel: v } })} />
+          <Field label="Víkendový riadok – hodnota" value={d.hoursSection.weekendValue} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendValue: v } })} />
+        </div>
+      </Group>
+
+      <Group title="Starostlivosť v každom veku" web="/#vek" onReset={() => set({ ages: { ...clone(DEFAULT_CONTENT.ages), items: DEFAULT_CONTENT.ages.items.map((x, i) => ({ ...clone(x), photo: d.ages.items[i]?.photo ?? x.photo })) } })}>
+        <Field label="Nadpis" value={d.ages.heading} onChange={(v) => set({ ages: { ...d.ages, heading: v } })} />
+        {d.ages.items.map((it, i) => {
+          const zmen = (z: Partial<typeof it>) => set({ ages: { ...d.ages, items: d.ages.items.map((x, xi) => xi === i ? { ...x, ...z } : x) } });
+          return (
+            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-3">
+              <Field label="Nadpis karty" value={it.title} onChange={(v) => zmen({ title: v })} />
+              <Area label="Body (každý na nový riadok)" value={it.points} rows={3} onChange={(v) => zmen({ points: v })} />
+              <FotkaPole foto={it.photo} onChange={(photo) => zmen({ photo })} />
+            </div>
+          );
+        })}
+      </Group>
+
+      <Group title="O ambulancii (zelená bublina)" web="/#o-nas" onReset={() => set({ about: clone(DEFAULT_CONTENT.about) })}>
         <div className="grid sm:grid-cols-3 gap-3">
           <Field label="Nadpis – začiatok" value={d.about.headingLead} onChange={(v) => set({ about: { ...d.about, headingLead: v } })} />
           <Field label="Zvýraznené slovo" value={d.about.headingHighlight} onChange={(v) => set({ about: { ...d.about, headingHighlight: v } })} />
@@ -276,21 +328,7 @@ export function TextyTab() {
         </div>
       </Group>
 
-      <Group title="Starostlivosť v každom veku" onReset={() => set({ ages: { ...clone(DEFAULT_CONTENT.ages), items: DEFAULT_CONTENT.ages.items.map((x, i) => ({ ...clone(x), photo: d.ages.items[i]?.photo ?? x.photo })) } })}>
-        <Field label="Nadpis" value={d.ages.heading} onChange={(v) => set({ ages: { ...d.ages, heading: v } })} />
-        {d.ages.items.map((it, i) => {
-          const zmen = (z: Partial<typeof it>) => set({ ages: { ...d.ages, items: d.ages.items.map((x, xi) => xi === i ? { ...x, ...z } : x) } });
-          return (
-            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-3">
-              <Field label="Nadpis karty" value={it.title} onChange={(v) => zmen({ title: v })} />
-              <Area label="Body (každý na nový riadok)" value={it.points} rows={3} onChange={(v) => zmen({ points: v })} />
-              <FotkaPole foto={it.photo} onChange={(photo) => zmen({ photo })} />
-            </div>
-          );
-        })}
-      </Group>
-
-      <Group title="Prijímame nových pacientov" onReset={() => set({ newPatients: { ...clone(DEFAULT_CONTENT.newPatients), photo: d.newPatients.photo } })}>
+      <Group title="Prijímame nových pacientov" web="/#novi-pacienti" onReset={() => set({ newPatients: { ...clone(DEFAULT_CONTENT.newPatients), photo: d.newPatients.photo } })}>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Nadpis" value={d.newPatients.heading} onChange={(v) => set({ newPatients: { ...d.newPatients, heading: v } })} />
           <Field label="Tlačidlo (vytočí telefón)" value={d.newPatients.button} onChange={(v) => set({ newPatients: { ...d.newPatients, button: v } })} />
@@ -307,7 +345,7 @@ export function TextyTab() {
         <FotkaPole foto={d.newPatients.photo} onChange={(photo) => set({ newPatients: { ...d.newPatients, photo } })} />
       </Group>
 
-      <Group title="Prvá návšteva (pás a stránka s vláčikom)" onReset={() => set({ firstVisit: clone(DEFAULT_CONTENT.firstVisit) })}>
+      <Group title="Prvá návšteva" web="/prva-navsteva" onReset={() => set({ firstVisit: clone(DEFAULT_CONTENT.firstVisit) })}>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Pás na úvode – nadpis" value={d.firstVisit.cardTitle} onChange={(v) => set({ firstVisit: { ...d.firstVisit, cardTitle: v } })} />
           <Field label="Pás na úvode – tlačidlo" value={d.firstVisit.cardButton} onChange={(v) => set({ firstVisit: { ...d.firstVisit, cardButton: v } })} />
@@ -332,19 +370,8 @@ export function TextyTab() {
         <Area label="Konečná – text" value={d.firstVisit.endText} rows={2} onChange={(v) => set({ firstVisit: { ...d.firstVisit, endText: v } })} />
       </Group>
 
-      <Group title="Newsletter (prihlasovanie ešte nie je zapojené)" onReset={() => set({ newsletter: clone(DEFAULT_CONTENT.newsletter) })}>
-        <Field label="Nadpis" value={d.newsletter.heading} onChange={(v) => set({ newsletter: { ...d.newsletter, heading: v } })} />
-        <Area label="Text" value={d.newsletter.text} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, text: v } })} />
+      <Group title="S čím k nám môžete prísť" web="/#starostlivost" onReset={() => set({ care: clone(DEFAULT_CONTENT.care) })}>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Popis poľa" value={d.newsletter.label} onChange={(v) => set({ newsletter: { ...d.newsletter, label: v } })} />
-          <Field label="Tlačidlo" value={d.newsletter.button} onChange={(v) => set({ newsletter: { ...d.newsletter, button: v } })} />
-        </div>
-        <Area label="Správa po odoslaní" value={d.newsletter.soon} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, soon: v } })} />
-      </Group>
-
-      <Group title="Starostlivosť (karty na úvode)" onReset={() => set({ care: clone(DEFAULT_CONTENT.care) })}>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Štítok" value={d.care.label} onChange={(v) => set({ care: { ...d.care, label: v } })} />
           <Field label="Nadpis" value={d.care.heading} onChange={(v) => set({ care: { ...d.care, heading: v } })} />
         </div>
         <Area label="Podnadpis" value={d.care.subheading} rows={2} onChange={(v) => set({ care: { ...d.care, subheading: v } })} />
@@ -362,43 +389,17 @@ export function TextyTab() {
         ))}
       </Group>
 
-      <Group title="Lišta so súhlasom (cookies)" onReset={() => set({ cookies: { ...clone(DEFAULT_CONTENT.cookies), enabled: d.cookies.enabled } })}>
-        <Toggle label="Zobrazovať lištu návštevníkom" checked={d.cookies.enabled}
-          hint="Po vypnutí sa mapa načíta rovno, bez pýtania sa. Vypínajte len po porade."
-          onChange={(v) => set({ cookies: { ...d.cookies, enabled: v } })} />
-        <Field label="Nadpis" value={d.cookies.title} onChange={(v) => set({ cookies: { ...d.cookies, title: v } })} />
-        <Area label="Text" rows={3} value={d.cookies.text} onChange={(v) => set({ cookies: { ...d.cookies, text: v } })} />
+      <Group title="Novinky do e-mailu (odber zatiaľ nefunguje)" web="/#newsletter" onReset={() => set({ newsletter: clone(DEFAULT_CONTENT.newsletter) })}>
+        <Field label="Nadpis" value={d.newsletter.heading} onChange={(v) => set({ newsletter: { ...d.newsletter, heading: v } })} />
+        <Area label="Text" value={d.newsletter.text} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, text: v } })} />
         <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Tlačidlo – prijať" value={d.cookies.acceptAll} onChange={(v) => set({ cookies: { ...d.cookies, acceptAll: v } })} />
-          <Field label="Tlačidlo – odmietnuť" value={d.cookies.rejectAll} onChange={(v) => set({ cookies: { ...d.cookies, rejectAll: v } })} />
+          <Field label="Popis poľa" value={d.newsletter.label} onChange={(v) => set({ newsletter: { ...d.newsletter, label: v } })} />
+          <Field label="Tlačidlo" value={d.newsletter.button} onChange={(v) => set({ newsletter: { ...d.newsletter, button: v } })} />
         </div>
-        <Area label="Nevyhnutné – popis" rows={2} value={d.cookies.necessaryText} onChange={(v) => set({ cookies: { ...d.cookies, necessaryText: v } })} />
-        <Area label="Mapa – popis" rows={2} value={d.cookies.mapText} onChange={(v) => set({ cookies: { ...d.cookies, mapText: v } })} />
-        <Field label="Zástupná plocha mapy – nadpis" value={d.cookies.mapBlockedTitle} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedTitle: v } })} />
-        <Area label="Zástupná plocha mapy – text" rows={2} value={d.cookies.mapBlockedText} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedText: v } })} />
+        <Area label="Správa po odoslaní" value={d.newsletter.soon} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, soon: v } })} />
       </Group>
 
-      <Group title="Prevádzkovateľ (firemné údaje)">
-        <p className="text-[12.5px] text-ink-muted leading-relaxed">
-          Tieto údaje musí ambulancia zverejniť zo zákona. Zobrazujú sa
-          v sekcii Kontakt a v pätičke webu.
-        </p>
-        <Field label="Obchodné meno" value={d.company.name} onChange={(v) => set({ company: { ...d.company, name: v } })} />
-        <Field label="Popis (napr. držiteľ povolenia)" value={d.company.role} onChange={(v) => set({ company: { ...d.company, role: v } })} />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Ulica a číslo" value={d.company.street} onChange={(v) => set({ company: { ...d.company, street: v } })} />
-          <Field label="PSČ a mesto" value={d.company.city} onChange={(v) => set({ company: { ...d.company, city: v } })} />
-        </div>
-        <div className="grid sm:grid-cols-3 gap-3">
-          <Field label="IČO" value={d.company.ico} onChange={(v) => set({ company: { ...d.company, ico: v } })} />
-          <Field label="DIČ" value={d.company.dic} onChange={(v) => set({ company: { ...d.company, dic: v } })} />
-          <Field label="IČ DPH" value={d.company.icDph} onChange={(v) => set({ company: { ...d.company, icDph: v } })} />
-        </div>
-        <Field label="Poznámka k DPH" value={d.company.vatNote} onChange={(v) => set({ company: { ...d.company, vatNote: v } })} />
-        <Area label="Orgán dozoru" rows={2} value={d.company.supervisor} onChange={(v) => set({ company: { ...d.company, supervisor: v } })} />
-      </Group>
-
-      <Group title="Kontaktný formulár">
+      <Group title="Formulár „Napíšte nám“" web="/#formular">
         <Toggle
           label="Zobraziť formulár na webe"
           hint="Po vypnutí zostanú v kontakte len telefón, e-mail a mapa."
@@ -409,16 +410,16 @@ export function TextyTab() {
           onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, heading: v } } })} />
         <Area label="Úvodná veta" rows={2} value={d.contact.form.intro}
           onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, intro: v } } })} />
-        <Area label="Upozornenie (žltý pásik nad formulárom)" rows={2} value={d.contact.form.warning}
+        <Area label="Upozornenie (za ním sa ukáže telefón)" rows={2} value={d.contact.form.warning}
           onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, warning: v } } })} />
         <Area
-          label="Témy na výber (každá na vlastnom riadku)"
+          label="Témy na výber (každá na novom riadku)"
           rows={4}
           value={d.contact.form.topics.join("\n")}
           onChange={(v) => set({
             contact: {
               ...d.contact,
-              form: { ...d.contact.form, topics: v.split("\n").map((t) => t.trim()).filter(Boolean) },
+              form: { ...d.contact.form, topics: v.split("\n") },
             },
           })}
         />
@@ -440,43 +441,44 @@ export function TextyTab() {
           onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, confirmText: v } } })} />
       </Group>
 
-      <Group title="Sekcia „Otváracie hodiny“" onReset={() => set({ hoursSection: clone(DEFAULT_CONTENT.hoursSection) })}>
-        <Field label="Štítok nad nadpisom" value={d.hoursSection.label} onChange={(v) => set({ hoursSection: { ...d.hoursSection, label: v } })} />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Nadpis" value={d.hoursSection.heading} onChange={(v) => set({ hoursSection: { ...d.hoursSection, heading: v } })} />
-          <Field label="Zvýraznená časť" value={d.hoursSection.highlight} onChange={(v) => set({ hoursSection: { ...d.hoursSection, highlight: v } })} />
-        </div>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Víkendový riadok – popis" value={d.hoursSection.weekendLabel} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendLabel: v } })} />
-          <Field label="Víkendový riadok – hodnota" value={d.hoursSection.weekendValue} onChange={(v) => set({ hoursSection: { ...d.hoursSection, weekendValue: v } })} />
-        </div>
+      <Group title="Stránka O nás" web="/o-nas" onReset={() => set({ texty: { ...d.texty, onasIntro: DEFAULT_CONTENT.texty.onasIntro, zasadyNadpis: DEFAULT_CONTENT.texty.zasadyNadpis, zasady: clone(DEFAULT_CONTENT.texty.zasady) } })}>
+        <Area label="Úvodná veta" rows={2} value={d.texty.onasIntro} onChange={(v) => set({ texty: { ...d.texty, onasIntro: v } })} />
+        <Field label="Nadpis troch bublín" value={d.texty.zasadyNadpis} onChange={(v) => set({ texty: { ...d.texty, zasadyNadpis: v } })} />
+        {d.texty.zasady.map((z, i) => {
+          const zmen = (part: Partial<typeof z>) => set({ texty: { ...d.texty, zasady: d.texty.zasady.map((x, xi) => (xi === i ? { ...x, ...part } : x)) } });
+          return (
+            <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-3">
+              <Field label={`Bublina ${i + 1} – nadpis`} value={z.title} onChange={(v) => zmen({ title: v })} />
+              <Area label="Text" rows={2} value={z.text} onChange={(v) => zmen({ text: v })} />
+            </div>
+          );
+        })}
       </Group>
 
-      <Group title="Galéria – prehliadka návštevy" onReset={resetGaleria}>
-        <Toggle label="Zobraziť galériu na webe" checked={d.gallery.enabled} onChange={(v) => set({ gallery: { ...d.gallery, enabled: v } })} />
-        <Field label="Štítok nad nadpisom" value={d.gallery.label} onChange={(v) => set({ gallery: { ...d.gallery, label: v } })} />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Nadpis" value={d.gallery.heading} onChange={(v) => set({ gallery: { ...d.gallery, heading: v } })} />
-          <Field label="Zvýraznená časť" value={d.gallery.highlight} onChange={(v) => set({ gallery: { ...d.gallery, highlight: v } })} />
-        </div>
-        <Area label="Podnadpis" rows={2} value={d.gallery.subheading} onChange={(v) => set({ gallery: { ...d.gallery, subheading: v } })} />
-        {d.gallery.steps.map((st, i) => (
-          <div key={i} className="rounded-xl border border-line bg-cream/50 p-3 space-y-2">
-            <div className="grid sm:grid-cols-2 gap-2">
-              <Field label={`Krok ${i + 1} – štítok`} value={st.step} onChange={(v) =>
-                set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, step: v } : x) } })} />
-              <Field label="Nadpis kroku" value={st.title} onChange={(v) =>
-                set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, title: v } : x) } })} />
-            </div>
-            <Area label="Text kroku" rows={2} value={st.text} onChange={(v) =>
-              set({ gallery: { ...d.gallery, steps: d.gallery.steps.map((x, xi) => xi === i ? { ...x, text: v } : x) } })} />
-          </div>
-        ))}
-        <Field label="Poznámka pod krokmi" value={d.gallery.footnote} onChange={(v) => set({ gallery: { ...d.gallery, footnote: v } })} />
+      <Group title="Stránka Cenník – úvod a poisťovne" web="/cennik" onReset={() => set({ texty: { ...d.texty, cennikIntro: DEFAULT_CONTENT.texty.cennikIntro, cennikPoistovna: DEFAULT_CONTENT.texty.cennikPoistovna, cennikPoistovnaText: DEFAULT_CONTENT.texty.cennikPoistovnaText } })}>
+        <Area label="Úvodná veta" rows={2} value={d.texty.cennikIntro} onChange={(v) => set({ texty: { ...d.texty, cennikIntro: v } })} />
+        <Field label="Zelený blok – nadpis" value={d.texty.cennikPoistovna} onChange={(v) => set({ texty: { ...d.texty, cennikPoistovna: v } })} />
+        <Area label="Zelený blok – text" rows={2} value={d.texty.cennikPoistovnaText} onChange={(v) => set({ texty: { ...d.texty, cennikPoistovnaText: v } })} />
       </Group>
 
       <Group title="Pätička" onReset={() => set({ footer: clone(DEFAULT_CONTENT.footer) })}>
         <Area label="Krátky popis ambulancie" value={d.footer.blurb} rows={2} onChange={(v) => set({ footer: { blurb: v } })} />
+      </Group>
+
+      <Group title="Lišta so súhlasom (cookies)" onReset={() => set({ cookies: { ...clone(DEFAULT_CONTENT.cookies), enabled: d.cookies.enabled } })}>
+        <Toggle label="Zobrazovať lištu návštevníkom" checked={d.cookies.enabled}
+          hint="Po vypnutí sa mapa načíta rovno, bez pýtania sa. Vypínajte len po porade."
+          onChange={(v) => set({ cookies: { ...d.cookies, enabled: v } })} />
+        <Field label="Nadpis" value={d.cookies.title} onChange={(v) => set({ cookies: { ...d.cookies, title: v } })} />
+        <Area label="Text" rows={3} value={d.cookies.text} onChange={(v) => set({ cookies: { ...d.cookies, text: v } })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Tlačidlo – prijať" value={d.cookies.acceptAll} onChange={(v) => set({ cookies: { ...d.cookies, acceptAll: v } })} />
+          <Field label="Tlačidlo – odmietnuť" value={d.cookies.rejectAll} onChange={(v) => set({ cookies: { ...d.cookies, rejectAll: v } })} />
+        </div>
+        <Area label="Nevyhnutné – popis" rows={2} value={d.cookies.necessaryText} onChange={(v) => set({ cookies: { ...d.cookies, necessaryText: v } })} />
+        <Area label="Mapa – popis" rows={2} value={d.cookies.mapText} onChange={(v) => set({ cookies: { ...d.cookies, mapText: v } })} />
+        <Field label="Zástupná plocha mapy – nadpis" value={d.cookies.mapBlockedTitle} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedTitle: v } })} />
+        <Area label="Zástupná plocha mapy – text" rows={2} value={d.cookies.mapBlockedText} onChange={(v) => set({ cookies: { ...d.cookies, mapBlockedText: v } })} />
       </Group>
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
@@ -604,7 +606,7 @@ export function KolektivTab() {
           />
           <Area label="Podnadpis" rows={2} value={d.page.subtitle} className="sm:col-span-2" onChange={(v) => setPage({ subtitle: v })} />
         </div>
-        <p className="text-[12px] text-ink-muted mt-3">Členov tímu pridávate, mažete a zoraďujete v záložke Náš tím. Tu k nim dopĺňate profil.</p>
+        <p className="text-[14.5px] text-ink-muted mt-3">Členov tímu pridávate, mažete a zoraďujete v záložke Náš tím. Tu k nim dopĺňate profil.</p>
       </AdminCard>
 
       {content.team.members.map((m) => {
@@ -615,24 +617,24 @@ export function KolektivTab() {
           <AdminCard
             key={m.id}
             title={m.name || "Bez mena"}
-            aside={<span className="text-[12px] text-ink-muted">{m.role}</span>}
+            aside={<span className="text-[14.5px] text-ink-muted">{m.role}</span>}
           >
             {!p ? (
               <div className="space-y-3">
-                <p className="text-[13px] text-ink-light leading-relaxed">
+                <p className="text-[14.5px] text-ink-light leading-relaxed">
                   Tento člen zatiaľ nemá profil – na stránke Kolektív sa ukáže len s menom a pozíciou.
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     onClick={() => setProfile(m.id, { enabled: true, intro: "", bio: "", milestones: [] })}
-                    className="btn btn-brand px-5 py-2 text-[13px]"
+                    className="btn btn-brand px-5 py-2 text-[14.5px]"
                   >
                     Vytvoriť profil
                   </button>
                   {preset && (
                     <button
                       onClick={() => setProfile(m.id, JSON.parse(JSON.stringify(preset)))}
-                      className="btn btn-ghost px-5 py-2 text-[13px]"
+                      className="btn btn-ghost px-5 py-2 text-[14.5px]"
                     >
                       Doplniť pripravený text
                     </button>
@@ -678,7 +680,7 @@ export function KolektivTab() {
                   onChange={(v) => updProfile(m.id, { bio: v })}
                 />
 
-                <p className="text-[12px] font-bold text-ink-light mt-2">Míľniky</p>
+                <p className="text-[14.5px] font-bold text-ink-light mt-2">Míľniky</p>
                 {milestones.map((ms, i) => (
                   <ListItemCard
                     key={ms.id}
@@ -710,7 +712,7 @@ export function KolektivTab() {
 
                 <button
                   onClick={() => setProfile(m.id, null)}
-                  className="text-[13px] font-semibold text-ink-muted hover:text-red-600 transition"
+                  className="text-[14.5px] font-semibold text-ink-muted hover:text-red-600 transition"
                 >
                   Odstrániť profil
                 </button>
@@ -722,7 +724,7 @@ export function KolektivTab() {
 
       {content.team.members.length === 0 && (
         <AdminCard>
-          <p className="text-[13px] text-ink-light">V záložke Náš tím zatiaľ nie je žiadny člen.</p>
+          <p className="text-[14.5px] text-ink-light">V záložke Náš tím zatiaľ nie je žiadny člen.</p>
         </AdminCard>
       )}
 
@@ -824,10 +826,10 @@ function Kategoria({
             otvorena && "rotate-180",
           )}>▾</span>
           <span className="min-w-0">
-            <span className="block font-heading font-extrabold text-ink text-[14.5px] truncate group-hover:text-brand-700 transition-colors">
+            <span className="block font-heading font-extrabold text-ink text-[16.5px] truncate group-hover:text-brand-700 transition-colors">
               {nazov}
             </span>
-            <span className="block text-[12px] text-ink-muted">
+            <span className="block text-[14.5px] text-ink-muted">
               {polozky.length} {polozky.length === 1 ? "položka" : polozky.length < 5 ? "položky" : "položiek"}
             </span>
           </span>
@@ -915,16 +917,15 @@ export function CennikTab() {
   return (
     <div className="space-y-4">
       <AdminCard title="Cenník samoplatných výkonov">
-        <p className="text-[13px] text-ink-light leading-relaxed">
+        <p className="text-[14.5px] text-ink-light leading-relaxed">
           Výkony sú zoradené do kategórií – rovnako, ako ich uvidí rodič na stránke
           Cenník. Kliknutím na kategóriu ju otvoríte a doplníte do nej výkon.
-          Cena <strong>0</strong> sa zobrazí ako „podľa dohody“, popis je voliteľný
-          (položky s popisom sú na webe rozklikávacie).
+          Cena <strong>0</strong> sa zobrazí ako „podľa dohody“, popis je voliteľný.
         </p>
       </AdminCard>
 
       {skupiny.length === 0 && (
-        <p className="text-[13.5px] text-ink-muted text-center py-6">
+        <p className="text-[15px] text-ink-muted text-center py-6">
           Cenník je zatiaľ prázdny. Začnite pridaním kategórie.
         </p>
       )}
@@ -1024,7 +1025,7 @@ export function StrankyTab() {
   return (
     <div className="space-y-4">
       <AdminCard>
-        <p className="text-[13px] text-ink-light leading-relaxed">
+        <p className="text-[14.5px] text-ink-light leading-relaxed">
           Každú stránku sa dá vypnúť. Vypnutá zmizne z menu, z pätičky
           <strong> aj z adresy</strong> – kto si ju má v záložkách, uvidí
           stránku „nenašlo sa“. Texty zostanú uložené a po zapnutí sa vrátia.
@@ -1088,9 +1089,10 @@ export function StrankyTab() {
 
 export function KontaktTab() {
   const { content, patch } = useCms();
-  const s = useSection(content.clinic, (v) => patch({ clinic: v }));
-  const c = s.draft;
-  const set = (part: Partial<typeof c>) => s.setDraft({ ...c, ...part });
+  const s = useSection({ clinic: content.clinic, company: content.company }, (v) => patch(v));
+  const { clinic: c, company: f } = s.draft;
+  const set = (part: Partial<typeof c>) => s.setDraft({ ...s.draft, clinic: { ...c, ...part } });
+  const setFirma = (part: Partial<typeof f>) => s.setDraft({ ...s.draft, company: { ...f, ...part } });
 
   return (
     <div className="space-y-4">
@@ -1105,7 +1107,26 @@ export function KontaktTab() {
         </div>
       </AdminCard>
 
-      <AdminCard title="Odkazy">
+      <Group title="Firemné údaje (spodok každej stránky)">
+        <p className="text-[14.5px] text-ink-light leading-relaxed">
+          Tieto údaje musí ambulancia zverejniť zo zákona. Ukazujú sa úplne dole na každej stránke.
+        </p>
+        <Field label="Obchodné meno" value={f.name} onChange={(v) => setFirma({  name: v })} />
+        <Field label="Popis (napr. držiteľ povolenia)" value={f.role} onChange={(v) => setFirma({  role: v })} />
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Ulica a číslo" value={f.street} onChange={(v) => setFirma({  street: v })} />
+          <Field label="PSČ a mesto" value={f.city} onChange={(v) => setFirma({  city: v })} />
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Field label="IČO" value={f.ico} onChange={(v) => setFirma({  ico: v })} />
+          <Field label="DIČ" value={f.dic} onChange={(v) => setFirma({  dic: v })} />
+          <Field label="IČ DPH" value={f.icDph} onChange={(v) => setFirma({  icDph: v })} />
+        </div>
+        <Field label="Poznámka k DPH" value={f.vatNote} onChange={(v) => setFirma({  vatNote: v })} />
+        <Area label="Orgán dozoru" rows={2} value={f.supervisor} onChange={(v) => setFirma({  supervisor: v })} />
+      </Group>
+
+      <Group title="Odkazy a mapa (mení sa málokedy)">
         <div className="space-y-3">
           <Field label="Objednávanie (eCasenka URL)" value={c.bookingUrl} onChange={(v) => set({ bookingUrl: v })} />
           <Area label="Google Maps – adresa mapy" value={c.mapUrl} rows={3} onChange={(v) => set({ mapUrl: v })}
@@ -1113,7 +1134,7 @@ export function KontaktTab() {
           <Field label="Text copyright v pätičke" value={c.copyright} onChange={(v) => set({ copyright: v })}
             hint="Napíšte {rok} tam, kde má byť rok – doplní sa sám a nebude treba nič meniť." />
         </div>
-      </AdminCard>
+      </Group>
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
     </div>
@@ -1143,12 +1164,12 @@ export function GaleriaTab() {
           checked={g.enabled}
           onChange={(v) => s.setDraft({ ...g, enabled: v })}
         />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Menovka nad nadpisom" value={g.label} onChange={(v) => s.setDraft({ ...g, label: v })} />
+        <div className="grid sm:grid-cols-2 gap-3 my-4">
           <Field label="Nadpis" value={g.heading} onChange={(v) => s.setDraft({ ...g, heading: v })} />
-          <Field label="Zvýraznená časť nadpisu" value={g.highlight} onChange={(v) => s.setDraft({ ...g, highlight: v })} />
+          <Field label="Nadpis – pokračovanie" value={g.highlight} onChange={(v) => s.setDraft({ ...g, highlight: v })} />
         </div>
         <Area label="Podnadpis" value={g.subheading} rows={2} onChange={(v) => s.setDraft({ ...g, subheading: v })} />
+        <div className="h-4" />
         <Area label="Poznámka pod galériou" value={g.footnote} rows={2} onChange={(v) => s.setDraft({ ...g, footnote: v })}
           hint="Kým sú v galérii kreslené scény, patrí sem, že nejde o fotografie ambulancie. Po nahratí vlastných fotiek to už neplatí." />
       </AdminCard>
@@ -1163,8 +1184,6 @@ export function GaleriaTab() {
           canDown={i < g.steps.length - 1}
         >
           <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="Krátky názov (na záložke)" value={k.step}
-              onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? { ...x, step: v } : x))} />
             <Field label="Nadpis" value={k.title}
               onChange={(v) => setSteps(g.steps.map((x, xi) => xi === i ? { ...x, title: v } : x))} />
           </div>
@@ -1254,10 +1273,10 @@ export function SekcieTab() {
                 <>
                   <div className="flex items-center gap-3 py-1">
                     <Lock size={15} className="text-ink-muted" />
-                    <span className="text-[13.5px] font-semibold text-ink">{x.label}</span>
-                    <span className="ml-auto text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">vždy zobrazené</span>
+                    <span className="text-[15px] font-semibold text-ink">{x.label}</span>
+                    <span className="ml-auto text-[13.5px] font-bold uppercase tracking-[0.06em] text-ink-muted">vždy zobrazené</span>
                   </div>
-                  <p className="text-[11px] text-ink-muted">{x.hint}</p>
+                  <p className="text-[13.5px] text-ink-muted">{x.hint}</p>
                 </>
               )}
             </div>
@@ -1275,7 +1294,7 @@ export function SekcieTab() {
         </div>
       </AdminCard>
 
-      <p className="text-[12px] text-ink-muted">Vypnutá sekcia alebo stránka zmizne z webu, z menu aj z pätičky. Obsah ostane uložený – po zapnutí sa vráti.</p>
+      <p className="text-[14.5px] text-ink-muted">Vypnutá sekcia alebo stránka zmizne z webu, z menu aj z pätičky. Obsah ostane uložený – po zapnutí sa vráti.</p>
 
       <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
     </div>

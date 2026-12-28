@@ -64,7 +64,10 @@ export function EditProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     authState().then((r) => {
-      if (alive && isOk(r) && r.user) setCanEdit(true);
+      if (!alive || !isOk(r) || !r.user) return;
+      setCanEdit(true);
+      // Odkaz „Upraviť texty priamo na webe“ z administrácie zapne úpravy rovno.
+      if (new URLSearchParams(window.location.search).has("upravit")) setEditing(true);
     });
     return () => { alive = false; };
   }, []);
@@ -169,7 +172,7 @@ export function Editable({
       suppressContentEditableWarning
       spellCheck
       data-cms-path={path}
-      title={`Upraviť: ${path}`}
+      title="Kliknite a prepíšte"
       onKeyDown={(e: React.KeyboardEvent) => {
         if (e.key === "Enter" && !multiline) {
           e.preventDefault();

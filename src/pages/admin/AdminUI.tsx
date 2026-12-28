@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type ReactNode, type ChangeEvent } from "r
 import { Trash2, ChevronUp, ChevronDown, Plus, Minus, Check, ImagePlus, Loader2, X, Crop, RotateCcw } from "lucide-react";
 import { uploadMedia, isOk } from "@/cms/api";
 import { cn } from "@/lib/utils";
+import { useCms } from "@/cms/store";
 import { useReportUnsaved } from "./unsaved";
+import { useZverejnenie } from "./zverejnenie";
 
 /* ─── Základné vstupy ─────────────────────────────────────────── */
 
 const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[14px] text-ink " +
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[16px] text-ink " +
   "placeholder:text-ink-muted/60 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none transition";
 
 export function Field({
@@ -23,7 +25,7 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="block text-[12px] font-bold text-ink-light mb-1.5">{label}</span>
+      <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">{label}</span>
       <input
         type={type}
         value={value}
@@ -31,7 +33,7 @@ export function Field({
         onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
         className={inputCls}
       />
-      {hint && <span className="block text-[11px] text-ink-muted mt-1">{hint}</span>}
+      {hint && <span className="block text-[13.5px] text-ink-light mt-1">{hint}</span>}
     </label>
   );
 }
@@ -48,14 +50,14 @@ export function Area({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="block text-[12px] font-bold text-ink-light mb-1.5">{label}</span>
+      <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">{label}</span>
       <textarea
         value={value}
         rows={rows}
         onChange={(e) => onChange(e.target.value)}
         className={cn(inputCls, "resize-y leading-relaxed")}
       />
-      {hint && <span className="block text-[11px] text-ink-muted mt-1">{hint}</span>}
+      {hint && <span className="block text-[13.5px] text-ink-light mt-1">{hint}</span>}
     </label>
   );
 }
@@ -71,7 +73,7 @@ export function Select({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="block text-[12px] font-bold text-ink-light mb-1.5">{label}</span>
+      <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
@@ -110,8 +112,8 @@ export function Toggle({
         />
       </span>
       <span>
-        <span className="block text-[13.5px] font-semibold text-ink">{label}</span>
-        {hint && <span className="block text-[11px] text-ink-muted">{hint}</span>}
+        <span className="block text-[15px] font-semibold text-ink">{label}</span>
+        {hint && <span className="block text-[13.5px] text-ink-light">{hint}</span>}
       </span>
     </button>
   );
@@ -124,7 +126,7 @@ export function AdminCard({ title, children, aside }: { title?: string; children
     <div className="rounded-2xl border border-line bg-white shadow-soft p-5 sm:p-6">
       {(title || aside) && (
         <div className="flex items-center justify-between gap-3 mb-4">
-          {title && <h3 className="font-heading font-extrabold text-ink text-[15px]">{title}</h3>}
+          {title && <h3 className="font-heading font-extrabold text-ink text-[17px]">{title}</h3>}
           {aside}
         </div>
       )}
@@ -146,23 +148,24 @@ export function ListItemCard({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-cream/60 p-4">
-      <div className="flex items-start gap-3">
+      {/* Na mobile sú šípky pod obsahom, aby poliam nebrali šírku. */}
+      <div className="flex flex-col sm:flex-row sm:items-start gap-3">
         <div className="flex-1 min-w-0 space-y-3">{children}</div>
-        <div className="flex flex-col gap-1 flex-shrink-0">
+        <div className="flex sm:flex-col justify-end gap-1 flex-shrink-0 -mb-2 sm:mb-0">
           {onUp && (
             <button onClick={onUp} disabled={!canUp} aria-label="Posunúť vyššie"
-              className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
+              className="w-10 h-10 rounded-lg grid place-items-center text-ink-light hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
               <ChevronUp size={16} />
             </button>
           )}
           {onDown && (
             <button onClick={onDown} disabled={!canDown} aria-label="Posunúť nižšie"
-              className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
+              className="w-10 h-10 rounded-lg grid place-items-center text-ink-light hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition">
               <ChevronDown size={16} />
             </button>
           )}
-          <button onClick={onDelete} aria-label="Odstrániť"
-            className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-red-600 hover:bg-red-50 transition">
+          <button onClick={() => { if (window.confirm("Naozaj odstrániť túto položku?")) onDelete(); }} aria-label="Odstrániť"
+            className="w-10 h-10 rounded-lg grid place-items-center text-ink-light hover:text-red-600 hover:bg-red-50 transition">
             <Trash2 size={15} />
           </button>
         </div>
@@ -175,7 +178,7 @@ export function AddButton({ onClick, label }: { onClick: () => void; label: stri
   return (
     <button
       onClick={onClick}
-      className="w-full rounded-2xl border-2 border-dashed border-brand-400/40 text-brand-700 font-semibold text-[13.5px] py-3.5 hover:bg-brand-50/60 hover:border-brand-400/70 transition flex items-center justify-center gap-2"
+      className="w-full rounded-2xl border-2 border-dashed border-brand-400/40 text-brand-700 font-semibold text-[15px] py-3.5 hover:bg-brand-50/60 hover:border-brand-400/70 transition flex items-center justify-center gap-2"
     >
       <Plus size={16} /> {label}
     </button>
@@ -184,44 +187,76 @@ export function AddButton({ onClick, label }: { onClick: () => void; label: stri
 
 /* ─── Ukladacia lišta ─────────────────────────────────────────── */
 
+/**
+ * Lišta s uložením. Hlavné tlačidlo rovno zverejňuje — väčšina zmien je drobná
+ * a dva kroky na dvoch miestach mýlili. „Uložiť na neskôr“ nechá zmenu len
+ * v tomto prehliadači. Keď nie je čo robiť, lišta sa nezobrazuje.
+ */
 export function SaveBar({
-  dirty, saved, onSave, onDiscard,
+  dirty, saved, onSave, onDiscard, poznamka,
 }: {
   dirty: boolean;
   saved: boolean;
   onSave: () => void;
   onDiscard: () => void;
+  /** Upozornenie nad tlačidlami, napr. že článok je zatiaľ rozpísaný. */
+  poznamka?: string;
 }) {
+  const { hasDraft } = useCms();
+  const { zverejni, bezi, stav, zavri } = useZverejnenie();
+  const [caka, setCaka] = useState(false);
+
+  // Uloženie prejde do obsahu až pri ďalšom prekreslení, zverejňuje sa po ňom.
+  useEffect(() => {
+    if (!caka || dirty) return;
+    setCaka(false);
+    void zverejni();
+  }, [caka, dirty, zverejni]);
+
+  // Nová úprava skryje hlášku o predošlom zverejnení.
+  useEffect(() => { if (dirty) zavri(); }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const naWeb = () => { if (dirty) { onSave(); setCaka(true); } else void zverejni(); };
+  if (!dirty && !hasDraft && !stav && !bezi) return null;
+
+  const hotovo = !dirty && stav?.druh === "ok";
+  const text = bezi ? "Zverejňujem…"
+    : stav && !dirty ? stav.text
+      : dirty ? "Máte neuložené zmeny"
+        : saved ? "Uložené. Na webe to zatiaľ nie je." : "Máte uložené zmeny, ktoré ešte nie sú na webe.";
+
   return (
-    <div className="sticky bottom-4 z-10 mt-6">
-      <div
-        className={cn(
-          "rounded-2xl border px-5 py-3.5 flex items-center justify-between gap-4 backdrop-blur-xl transition-all",
-          dirty
-            ? "bg-white/95 border-coral/40 shadow-hover"
-            : "bg-white/80 border-line shadow-soft",
-        )}
-      >
-        <span className={cn("text-[13px] font-semibold", dirty ? "text-coral-dark" : "text-ink-muted")}>
-          {dirty ? "Máte neuložené zmeny" : saved ? (
-            <span className="inline-flex items-center gap-1.5 text-brand-700"><Check size={14} /> Uložené – zmeny sú viditeľné v náhľade webu</span>
-          ) : "Žiadne zmeny"}
-        </span>
-        <div className="flex gap-2.5">
-          <button
-            onClick={onDiscard}
-            disabled={!dirty}
-            className="px-4 py-2 rounded-full text-[13px] font-semibold text-ink-light hover:bg-cream disabled:opacity-40 transition"
-          >
-            Zahodiť
-          </button>
-          <button
-            onClick={onSave}
-            disabled={!dirty}
-            className="btn btn-brand px-6 py-2 text-[13px] disabled:opacity-40 disabled:pointer-events-none"
-          >
-            Uložiť zmeny
-          </button>
+    <div className="sticky bottom-3 z-10 mt-6" role="status">
+      <div className={cn("rounded-3xl border-2 bg-white px-4 sm:px-5 py-4 shadow-hover flex flex-wrap items-center gap-x-4 gap-y-3", hotovo ? "border-brand-600" : stav?.druh === "chyba" ? "border-red-500" : "border-[#FFC93C]")}>
+        <p className="flex-1 min-w-[200px] text-[15.5px] font-semibold text-ink leading-snug">
+          {hotovo && <Check size={18} className="inline mr-1.5 -mt-0.5 text-brand-700" />}
+          {text}
+          {poznamka && !hotovo && <span className="block font-normal text-ink-light text-[14.5px]">{poznamka}</span>}
+        </p>
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          {hotovo ? (
+            <>
+              <a href="/" target="_blank" rel="noopener" className="btn btn-ghost px-5 h-12 text-[15px] flex-1 sm:flex-none">Pozrieť web</a>
+              <button onClick={zavri} className="btn btn-brand px-5 h-12 text-[15px] flex-1 sm:flex-none">Dobre</button>
+            </>
+          ) : (
+            <>
+              {dirty && (
+                <>
+                  <button onClick={onDiscard} className="px-4 h-12 rounded-full text-[15px] font-semibold text-ink-light hover:bg-cream transition">Zahodiť</button>
+                  <button onClick={onSave} className="btn btn-ghost px-5 h-12 text-[15px] flex-1 sm:flex-none">Uložiť na neskôr</button>
+                </>
+              )}
+              <button
+                onClick={() => (stav?.druh === "stret" && !dirty ? void zverejni(true) : naWeb())}
+                disabled={bezi || caka}
+                className="btn btn-brand px-6 h-12 text-[15.5px] w-full sm:w-auto disabled:opacity-60 disabled:pointer-events-none"
+              >
+                {bezi && <Loader2 size={17} className="animate-spin" />}
+                {stav?.druh === "stret" && !dirty ? "Aj tak zverejniť" : "Zverejniť na webe"}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -259,24 +294,31 @@ export function useSection<T>(value: T, commit: (v: T) => void) {
 export function ResetButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} title="Vráti predvolené znenie. Kým neuložíte, dá sa to zahodiť."
-      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted hover:text-brand-700 transition">
+      className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-ink-muted hover:text-brand-700 transition">
       <RotateCcw size={13} /> Obnoviť pôvodný text
     </button>
   );
 }
 
 /** Rozbaľovacia skupina polí. */
-export function Group({ title, children, open = false, onReset }: {
+export function Group({ title, children, open = false, onReset, web }: {
   title: string; children: ReactNode; open?: boolean; onReset?: () => void;
+  /** Adresa miesta na webe, kde sa texty ukážu. */
+  web?: string;
 }) {
   return (
     <details open={open} className="rounded-2xl border border-line bg-white shadow-soft overflow-hidden group">
-      <summary className="cursor-pointer select-none px-5 py-4 font-heading font-extrabold text-ink text-[14.5px] hover:bg-cream/70 transition list-none flex items-center justify-between">
+      <summary className="cursor-pointer select-none px-5 py-4 font-heading font-extrabold text-ink text-[16.5px] hover:bg-cream/70 transition list-none flex items-center justify-between">
         {title}
         <span className="text-ink-muted text-xs group-open:rotate-180 transition-transform">▾</span>
       </summary>
       <div className="px-5 pb-5 pt-1 space-y-4">
-        {onReset && <div className="flex justify-end -mt-1"><ResetButton onClick={onReset} /></div>}
+        {(onReset || web) && (
+          <div className="flex flex-wrap justify-between gap-x-5 gap-y-1 -mt-1">
+            {web ? <a href={web} target="_blank" rel="noopener" className="text-[14.5px] font-semibold text-brand-700 hover:underline underline-offset-4">Pozrieť toto miesto na webe</a> : <span />}
+            {onReset && <ResetButton onClick={onReset} />}
+          </div>
+        )}
         {children}
       </div>
     </details>
@@ -433,7 +475,7 @@ function VyrezOkno({
     >
       <div className="w-full max-w-lg rounded-3xl bg-white shadow-hover overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line">
-          <p className="font-heading font-extrabold text-ink text-[15px]">Nastavenie výrezu</p>
+          <p className="font-heading font-extrabold text-ink text-[17px]">Nastavenie výrezu</p>
           <button onClick={onZavri} aria-label="Zavrieť"
             className="w-8 h-8 rounded-lg grid place-items-center text-ink-muted hover:text-ink hover:bg-cream transition">
             <X size={17} />
@@ -441,7 +483,7 @@ function VyrezOkno({
         </div>
 
         <div className="p-5">
-          <p className="text-[13px] text-ink-light mb-3">
+          <p className="text-[14.5px] text-ink-light mb-3">
             Chyťte obrázok a posuňte ho tam, kam chcete. Kolieskom myši alebo
             tlačidlami nižšie ho priblížite.
           </p>
@@ -487,7 +529,7 @@ function VyrezOkno({
               className="w-9 h-9 rounded-xl border border-line grid place-items-center text-ink-muted hover:text-brand-700 hover:border-brand-400 transition">
               <Minus size={16} />
             </button>
-            <span className="w-16 text-center text-[12.5px] tabular-nums text-ink-muted">
+            <span className="w-16 text-center text-[14.5px] tabular-nums text-ink-muted">
               {Math.round(poz.zoom * 100)} %
             </span>
             <button onClick={() => priblizenie(0.1)} aria-label="Priblížiť"
@@ -495,7 +537,7 @@ function VyrezOkno({
               <Plus size={16} />
             </button>
             <button onClick={() => setPoz({ x: 50, y: 50, zoom: 1 })}
-              className="ml-2 rounded-xl border border-line px-3 h-9 text-[12.5px] font-semibold text-ink-muted hover:text-ink hover:border-ink-muted transition">
+              className="ml-2 rounded-xl border border-line px-3 h-9 text-[14.5px] font-semibold text-ink-muted hover:text-ink hover:border-ink-muted transition">
               Na stred
             </button>
           </div>
@@ -503,11 +545,11 @@ function VyrezOkno({
 
         <div className="flex justify-end gap-2 px-5 py-4 border-t border-line bg-cream/50">
           <button onClick={onZavri}
-            className="rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-ink-light hover:text-ink transition">
+            className="rounded-xl border border-line bg-white px-4 py-2.5 text-[14.5px] font-semibold text-ink-light hover:text-ink transition">
             Zrušiť
           </button>
           <button onClick={() => { onUloz(poz); onZavri(); }}
-            className="rounded-xl bg-brand-600 px-5 py-2.5 text-[13px] font-bold text-white hover:bg-brand-700 transition">
+            className="rounded-xl bg-brand-600 px-5 py-2.5 text-[14.5px] font-bold text-white hover:bg-brand-700 transition">
             Použiť výrez
           </button>
         </div>
@@ -561,7 +603,7 @@ export function ImageField({
 
   return (
     <div>
-      <span className="block text-[12px] font-bold text-ink-light mb-1.5">{label}</span>
+      <span className="block text-[14.5px] font-bold text-ink-light mb-1.5">{label}</span>
       <div className="flex items-start gap-4">
         {/* Ukážka — kliknutím sa otvorí nastavenie výrezu. */}
         <button
@@ -604,7 +646,7 @@ export function ImageField({
               type="button"
               onClick={() => vstup.current?.click()}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-semibold text-ink hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[14.5px] font-semibold text-ink hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 transition"
             >
               {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
               {busy ? "Nahrávam…" : url ? "Zmeniť obrázok" : "Nahrať obrázok"}
@@ -614,7 +656,7 @@ export function ImageField({
               <button
                 type="button"
                 onClick={() => setOtvorene(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-semibold text-ink hover:border-brand-400 hover:text-brand-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[14.5px] font-semibold text-ink hover:border-brand-400 hover:text-brand-700 transition"
               >
                 <Crop size={14} /> Nastaviť výrez
               </button>
@@ -624,7 +666,7 @@ export function ImageField({
               <button
                 type="button"
                 onClick={() => onChange({ url: "", x: 50, y: 50, zoom: 1 })}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-semibold text-ink-muted hover:border-red-300 hover:text-red-600 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-[14.5px] font-semibold text-ink-muted hover:border-red-300 hover:text-red-600 transition"
               >
                 <X size={14} /> Odstrániť
               </button>
@@ -633,8 +675,8 @@ export function ImageField({
 
           <input ref={vstup} type="file" accept="image/*" onChange={nahraj} className="hidden" />
 
-          {chyba && <p className="text-[12px] text-red-600">{chyba}</p>}
-          {!chyba && hint && <p className="text-[12px] text-ink-muted">{hint}</p>}
+          {chyba && <p className="text-[14.5px] text-red-600">{chyba}</p>}
+          {!chyba && hint && <p className="text-[14.5px] text-ink-light">{hint}</p>}
         </div>
       </div>
 

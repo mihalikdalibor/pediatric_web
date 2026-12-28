@@ -37,12 +37,12 @@ export function EditToolbar() {
       // opačne by stránka na okamih ukázala predvolený obsah.
       markPublished(content);
       resetLocal();
-      setMsg({ ok: true, text: "Publikované – zmeny vidia všetci." });
+      setMsg({ ok: true, text: "Hotovo, zmeny sú na webe." });
     } else {
       setMsg({
         ok: false,
         text: r.code === "conflict"
-          ? "Medzitým publikoval niekto iný. Otvorte administráciu a rozhodnite sa."
+          ? "Medzitým zverejnil zmeny niekto iný. Otvorte administráciu a rozhodnite sa."
           : r.error,
       });
     }
@@ -75,22 +75,22 @@ export function EditToolbar() {
         <button
           onClick={() => setEditing(!editing)}
           className={cn(
-            "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold transition-colors",
+            "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
             editing ? "bg-brand-500 text-white" : "hover:bg-white/10",
           )}
         >
           {editing ? <Check size={15} /> : <Pencil size={15} />}
-          {editing ? "Hotovo" : "Upraviť obsah"}
+          {editing ? "Hotovo" : "Upraviť texty"}
         </button>
 
         {hasDraft && (
           <button
             onClick={() => void publish()}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold bg-coral hover:bg-coral-dark transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold bg-coral hover:bg-coral-dark transition-colors disabled:opacity-60"
           >
             {busy ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />}
-            {busy ? "Publikujem…" : "Publikovať"}
+            {busy ? "Zverejňujem…" : "Zverejniť"}
           </button>
         )}
 
@@ -109,9 +109,9 @@ export function EditToolbar() {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mt-2 text-center text-[11.5px] text-ink-muted bg-white/90 rounded-full px-3 py-1 w-max mx-auto shadow-soft"
+          className="mt-2 text-center text-[14.5px] text-ink bg-white rounded-full px-3 py-1 w-max mx-auto shadow-soft"
         >
-          Kliknite na text a prepíšte ho. Enter uloží, Escape zruší.
+          Kliknite na text s čiarkovaným okrajom a prepíšte ho.
         </motion.p>
       )}
     </div>

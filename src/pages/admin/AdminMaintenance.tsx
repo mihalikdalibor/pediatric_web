@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * než ho uvidia rodičia.
  *
  * Dôležité rozlíšenie, ktoré táto obrazovka ukazuje:
- *   • prepínač nižšie je ZÁMER — platí až po publikovaní,
+ *   • prepínač nižšie je ZÁMER — platí až po zverejnení,
  *   • štítok hore je SKUTOČNOSŤ — číta sa zo servera, nie z prehliadača.
  * Bez toho by sa dalo ľahko uveriť, že je web zamknutý, hoci beží ďalej.
  */
@@ -63,10 +63,10 @@ export function UdrzbaTab() {
             <HardHat size={20} className={live ? "text-amber-700" : "text-brand-700"} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-heading font-extrabold text-ink text-[15px]">
+            <p className="font-heading font-extrabold text-ink text-[17px]">
               {live ? "Web je v režime údržby" : "Web je bežne dostupný"}
             </p>
-            <p className="text-[13px] text-ink-light leading-relaxed mt-0.5">
+            <p className="text-[14.5px] text-ink-light leading-relaxed mt-0.5">
               {live
                 ? "Návštevníci vidia oznam. Vy ste prihlásený, takže web vidíte normálne."
                 : "Návštevníci vidia bežnú stránku."}
@@ -86,7 +86,7 @@ export function UdrzbaTab() {
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ghost px-4 py-2.5 text-[12.5px]"
+                className="btn btn-ghost px-4 py-2.5 text-[14.5px]"
               >
                 <Eye size={14} /> Pozrieť web
               </a>
@@ -95,7 +95,7 @@ export function UdrzbaTab() {
         </div>
 
         {naServeri !== null && (
-          <p className="flex items-start gap-2 text-[12.5px] text-ink-muted leading-relaxed mt-3">
+          <p className="flex items-start gap-2 text-[14.5px] text-ink-light leading-relaxed mt-3">
             <ShieldCheck size={14} className="text-brand-600 flex-shrink-0 mt-0.5" />
             <span>
               Stav načítaný <strong className="text-ink-light">zo servera</strong>. Oznam
@@ -108,10 +108,10 @@ export function UdrzbaTab() {
         {nepublikovane && (
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 mt-3">
             <AlertTriangle size={15} className="text-amber-600 flex-shrink-0 mt-0.5" />
-            <p className="text-[12.5px] text-amber-900 leading-relaxed">
+            <p className="text-[14.5px] text-amber-900 leading-relaxed">
               Na serveri je režim <strong>{naServeri ? "zapnutý" : "vypnutý"}</strong>, vy ho
               máte nastavený na <strong>{zamer ? "zapnutý" : "vypnutý"}</strong>. Zmena sa
-              prejaví až <strong>publikovaním</strong>.
+              prejaví až <strong>zverejnením</strong>.
             </p>
           </div>
         )}
@@ -120,7 +120,7 @@ export function UdrzbaTab() {
       <AdminCard title="Nastavenie">
         <Toggle
           label="Zapnúť režim údržby"
-          hint="Prejaví sa až po publikovaní. Administrácia a prihlásený správca majú web dostupný vždy."
+          hint="Prejaví sa až po zverejnení. Administrácia a prihlásený správca majú web dostupný vždy."
           checked={draft.active}
           onChange={(v) => set({ active: v })}
         />
@@ -136,10 +136,10 @@ export function UdrzbaTab() {
         {draft.active && (
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 mt-2">
             <AlertTriangle size={15} className="text-amber-600 flex-shrink-0 mt-0.5" />
-            <p className="text-[12.5px] text-amber-900 leading-relaxed">
-              Nezabudnite <strong>publikovať</strong> – kým to neurobíte, zmena platí
+            <p className="text-[14.5px] text-amber-900 leading-relaxed">
+              Nezabudnite <strong>zverejniť zmenu</strong> – kým to neurobíte, zmena platí
               len vo vašom prehliadači. A rovnako po dokončení úprav režim zase vypnite
-              a znova publikujte.
+              a znova zverejnite ho.
             </p>
           </div>
         )}
@@ -152,18 +152,18 @@ export function UdrzbaTab() {
           <div className="max-w-md mx-auto py-6 px-4">
             <MaintenanceScene />
             <h3 className="font-heading font-black text-ink text-xl text-center mt-5">{draft.title}</h3>
-            <p className="text-ink-light text-[14px] leading-relaxed text-center mt-2">{draft.text}</p>
+            <p className="text-ink-light text-[16px] leading-relaxed text-center mt-2">{draft.text}</p>
           </div>
         </div>
-        <p className="text-[12px] text-ink-muted leading-relaxed mt-3">
+        <p className="text-[14.5px] text-ink-light leading-relaxed mt-3">
           Ilustráciu meniť netreba – je nakreslená v štýle zvyšku webu. Rovnaký obrázok
           používa aj oznam, ktorý vracia priamo server.
         </p>
       </AdminCard>
 
       <AdminCard title="Postup pri nasadzovaní">
-        <ol className="space-y-2 text-[13.5px] text-ink-light leading-relaxed list-decimal pl-5">
-          <li>Zapnite režim údržby a <strong className="text-ink">publikujte</strong>.</li>
+        <ol className="space-y-2 text-[15px] text-ink-light leading-relaxed list-decimal pl-5">
+          <li>Zapnite režim údržby a <strong className="text-ink">zverejnite</strong>.</li>
           <li>
             Skontrolujte štítok hore – musí hlásiť <em>Web je v režime údržby</em>.
             Ten stav sa číta zo servera, takže je to skutočnosť, nie zámer.
@@ -173,15 +173,15 @@ export function UdrzbaTab() {
             Otvorte web tlačidlom <em>Pozrieť web</em> – ako prihlásený uvidíte
             skutočnú stránku a v rohu štítok, že režim je stále zapnutý.
           </li>
-          <li>Keď je všetko v poriadku, režim vypnite a znova publikujte.</li>
+          <li>Keď je všetko v poriadku, režim vypnite a znova zverejnite ho.</li>
         </ol>
-        <p className="text-[12px] text-ink-muted leading-relaxed mt-4">
+        <p className="text-[14.5px] text-ink-light leading-relaxed mt-4">
           Oznam vracia server sám (súbor <code>udrzba.php</code>), takže sa web
           nestihne ani na okamih zobraziť. Ak by hosting prestal čítať{" "}
           <code>.htaccess</code>, zachytí to ešte aplikácia v prehliadači – vtedy
           však oznam nabehne až po načítaní stránky.
         </p>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="btn btn-ghost px-5 py-2.5 text-[13px] mt-4">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="btn btn-ghost px-5 py-2.5 text-[14.5px] mt-4">
           <ExternalLink size={14} /> Otvoriť web v novej karte
         </a>
       </AdminCard>

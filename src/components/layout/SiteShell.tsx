@@ -93,15 +93,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [showTop, setShowTop] = useState(false);
   const { ref: bannerRef, h: bannerH } = useBannerHeight();
   const prevPath = useRef(pathname);
-  const firstRun = useRef(true);
+  /** Kedy človek prišiel na túto stránku — kým sa ešte skladá, skáčeme, nerolujeme. */
+  const prichod = useRef(performance.now());
   useJsonLd();
 
   useEffect(() => {
     // Prvé vykreslenie = niekto prišiel priamo na odkaz s kotvou (napr.
     // preposlaný „…/#hodiny“). Aj vtedy chceme byť rovno pri sekcii.
-    const fromAnotherPage = firstRun.current || prevPath.current !== pathname;
+    if (prevPath.current !== pathname) prichod.current = performance.now();
     prevPath.current = pathname;
-    firstRun.current = false;
+    const fromAnotherPage = performance.now() - prichod.current < 2500;
 
     if (!hash) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -143,7 +144,20 @@ export function SiteShell({ children }: { children: ReactNode }) {
       if (behavior !== "smooth" && tries++ < 4) raf = requestAnimationFrame(jump);
     };
     raf = requestAnimationFrame(jump);
-    return () => cancelAnimationFrame(raf);
+
+    // Obsah zo servera a obrázky dorazia o chvíľu neskôr a stránku nad cieľom
+    // predĺžia. Preto cieľ ešte dorovnáme — ale len kým človek sám neroluje.
+    const casovace: number[] = [];
+    const stop = () => casovace.forEach((t) => window.clearTimeout(t));
+    if (behavior !== "smooth") {
+      for (const ms of [250, 700, 1500]) casovace.push(window.setTimeout(jump, ms));
+      for (const u of ["wheel", "touchstart", "keydown", "mousedown"]) window.addEventListener(u, stop, { passive: true, once: true });
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      stop();
+      for (const u of ["wheel", "touchstart", "keydown", "mousedown"]) window.removeEventListener(u, stop);
+    };
   }, [pathname, hash, bannerH]);
 
   useEffect(() => {

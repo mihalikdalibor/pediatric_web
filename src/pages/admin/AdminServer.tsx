@@ -1,3 +1,4 @@
+import type { SiteContent } from "@/cms/types";
 import { useCallback, useEffect, useState } from "react";
 import {
   UploadCloud, History, RotateCcw, Trash2, Check, AlertTriangle, ShieldCheck,
@@ -15,7 +16,7 @@ function Note({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <p
       className={cn(
-        "mt-3 text-[13px] rounded-xl px-3.5 py-2.5 border leading-relaxed flex items-start gap-2",
+        "mt-3 text-[14.5px] rounded-xl px-3.5 py-2.5 border leading-relaxed flex items-start gap-2",
         ok ? "text-brand-800 bg-brand-50 border-brand-200" : "text-red-600 bg-red-50 border-red-200",
       )}
     >
@@ -84,7 +85,7 @@ export function PublishCard({ onPublished }: { onPublished?: () => void }) {
         setMsg({
           ok: false,
           text:
-            "Obsah je publikovaný, ale režim údržby sa nepodarilo zamknúť na serveri – "
+            "Obsah je zverejnený, ale režim údržby sa nepodarilo zamknúť na serveri – "
             + "nedá sa zapísať do koreňa webu. Návštevník na okamih uvidí bežnú stránku. "
             + "Skontrolujte práva na zápis.",
         });
@@ -108,20 +109,20 @@ export function PublishCard({ onPublished }: { onPublished?: () => void }) {
   };
 
   return (
-    <AdminCard title="Publikovanie zmien">
-      <p className="text-[13.5px] text-ink-light leading-relaxed mb-4">
-        Uložené úpravy zatiaľ vidíte <strong>len vy v tomto prehliadači</strong>. Publikovaním
+    <AdminCard title="Zverejnenie zmien">
+      <p className="text-[15px] text-ink-light leading-relaxed mb-4">
+        Uložené úpravy zatiaľ vidíte <strong>len vy v tomto prehliadači</strong>. Zverejnením
         ich zapíšeme na server – od tej chvíle ich vidia všetci návštevníci. Pred zápisom
         sa automaticky uloží záloha, takže sa dá kedykoľvek vrátiť späť.
       </p>
 
-      <div className="flex flex-wrap items-center gap-3 mb-4 text-[12.5px] text-ink-muted">
+      <div className="flex flex-wrap items-center gap-3 mb-4 text-[14.5px] text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
-          <Clock size={13} /> Naposledy publikované: <strong className="text-ink-light">{when(state?.publishedAt)}</strong>
+          <Clock size={13} /> Naposledy zverejnené: <strong className="text-ink-light">{when(state?.publishedAt)}</strong>
         </span>
         {hasDraft && (
           <span className="inline-flex items-center gap-1.5 text-coral-dark font-bold">
-            <AlertTriangle size={13} /> Máte nepublikované zmeny
+            <AlertTriangle size={13} /> Máte zmeny, ktoré ešte nie sú na webe
           </span>
         )}
       </div>
@@ -136,25 +137,25 @@ export function PublishCard({ onPublished }: { onPublished?: () => void }) {
         <button
           onClick={() => void doPublish(false)}
           disabled={busy}
-          className="btn btn-brand px-6 py-3 text-[13.5px] disabled:opacity-50 disabled:pointer-events-none"
+          className="btn btn-brand px-6 py-3 text-[15px] disabled:opacity-50 disabled:pointer-events-none"
         >
-          <UploadCloud size={16} /> {busy ? "Publikujem…" : "Publikovať na web"}
+          <UploadCloud size={16} /> {busy ? "Zverejňujem…" : "Zverejniť na webe"}
         </button>
       </div>
 
       {conflict && (
         <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-          <p className="text-[13px] text-amber-900 leading-relaxed mb-3">
-            Odkedy ste začali upravovať, publikoval niekto iný. Ak budete pokračovať,
+          <p className="text-[14.5px] text-amber-900 leading-relaxed mb-3">
+            Odkedy ste začali upravovať, zverejnil zmeny niekto iný. Ak budete pokračovať,
             jeho zmeny prepíšete – v zálohách však zostanú.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => void doPublish(true)} className="btn btn-coral px-4 py-2 text-[12.5px]">
-              Prepísať a publikovať
+            <button onClick={() => void doPublish(true)} className="btn btn-coral px-4 py-2 text-[14.5px]">
+              Prepísať a zverejniť
             </button>
             <button
               onClick={() => { setConflict(false); setMsg(null); void refresh(); }}
-              className="btn btn-ghost px-4 py-2 text-[12.5px]"
+              className="btn btn-ghost px-4 py-2 text-[14.5px]"
             >
               Zrušiť
             </button>
@@ -170,7 +171,7 @@ export function PublishCard({ onPublished }: { onPublished?: () => void }) {
 /* ─── Zálohy ──────────────────────────────────────────────────── */
 
 export function ZalohyTab() {
-  const { replaceAll } = useCms();
+  const { markPublished, resetLocal } = useCms();
   const [items, setItems] = useState<api.Backup[]>([]);
   const [keep, setKeep] = useState(20);
   const [busy, setBusy] = useState("");
@@ -203,7 +204,7 @@ export function ZalohyTab() {
 
     // Nech admin ukazuje to, čo je práve na webe.
     const p = await api.previewBackup(b.file);
-    if (isOk(p)) replaceAll(p.content);
+    if (isOk(p)) { markPublished(p.content as SiteContent); resetLocal(); }
     setMsg({ ok: true, text: `Web je vrátený do stavu z ${when(b.created)}.` });
     await load();
   };
@@ -220,8 +221,8 @@ export function ZalohyTab() {
   return (
     <div className="space-y-4">
       <AdminCard title="Ako zálohy fungujú">
-        <p className="text-[13.5px] text-ink-light leading-relaxed">
-          Pri každom publikovaní sa uloží kópia obsahu. Držíme posledných <strong>{keep}</strong>;
+        <p className="text-[15px] text-ink-light leading-relaxed">
+          Pri každom zverejnení sa uloží kópia obsahu. Držíme posledných <strong>{keep}</strong>;
           keď pribudne ďalšia, najstaršia sa zmaže. Tlačidlom <em>Obnoviť</em> sa web okamžite
           vráti do vybraného stavu – a aktuálna verzia pritom zostane medzi zálohami,
           takže sa dá vrátiť aj tá.
@@ -231,17 +232,17 @@ export function ZalohyTab() {
       {msg && <div>{<Note ok={msg.ok}>{msg.text}</Note>}</div>}
 
       <AdminCard title={`Uložené verzie (${items.length})`} aside={
-        <button onClick={() => void load()} className="btn btn-ghost px-3.5 py-2 text-[12px]">
+        <button onClick={() => void load()} className="btn btn-ghost px-3.5 py-2 text-[14.5px]">
           <History size={13} /> Obnoviť zoznam
         </button>
       }>
-        {loading && <p className="text-[13.5px] text-ink-muted">Načítavam…</p>}
+        {loading && <p className="text-[15px] text-ink-muted">Načítavam…</p>}
 
         {!loading && items.length === 0 && (
           <div className="text-center py-8">
             <HardDriveDownload size={28} className="mx-auto text-ink-muted/50 mb-3" />
-            <p className="text-[13.5px] text-ink-muted">
-              Zatiaľ tu nič nie je. Prvá záloha vznikne pri prvom publikovaní.
+            <p className="text-[15px] text-ink-muted">
+              Zatiaľ tu nič nie je. Prvá záloha vznikne pri prvom zverejnení.
             </p>
           </div>
         )}
@@ -249,29 +250,28 @@ export function ZalohyTab() {
         <ul className="divide-y divide-line">
           {items.map((b, i) => (
             <li key={b.file} className="py-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="w-8 h-8 rounded-lg grid place-items-center flex-shrink-0 bg-brand-50 text-brand-700 font-heading font-black text-[12px] tabular-nums">
+              <span className="w-8 h-8 rounded-lg grid place-items-center flex-shrink-0 bg-brand-50 text-brand-700 font-heading font-black text-[14.5px] tabular-nums">
                 {items.length - i}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-bold text-ink">
+              <div className="flex-1 min-w-[200px]">
+                <p className="text-[15px] font-bold text-ink">
                   {when(b.created)}
                   {i === 0 && (
-                    <span className="ml-2 text-[10px] font-extrabold uppercase tracking-wider text-white bg-brand-600 px-2 py-0.5 rounded-full align-middle">
+                    <span className="ml-2 text-[13px] font-bold whitespace-nowrap text-white bg-[#24500B] px-2 py-0.5 rounded-full align-middle">
                       Na webe
                     </span>
                   )}
                 </p>
-                <p className="text-[12px] text-ink-muted">
+                <p className="text-[14.5px] text-ink-muted">
                   {b.author}
                   {b.note ? ` · ${b.note}` : ""}
-                  {` · ${(b.size / 1024).toFixed(1)} kB`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => void restore(b)}
                   disabled={busy === b.file || i === 0}
-                  className="btn btn-ghost px-3.5 py-2 text-[12px] disabled:opacity-40 disabled:pointer-events-none"
+                  className="btn btn-ghost px-3.5 py-2 text-[14.5px] disabled:opacity-40 disabled:pointer-events-none"
                   title={i === 0 ? "Táto verzia je práve na webe" : "Vrátiť web do tohto stavu"}
                 >
                   <RotateCcw size={13} /> Obnoviť
@@ -363,19 +363,19 @@ export function BezpecnostTab({ me }: { me: string }) {
   return (
     <div className="space-y-4">
       <AdminCard title="Dvojfázové overenie">
-        <p className="text-[13.5px] text-ink-light leading-relaxed mb-4">
+        <p className="text-[15px] text-ink-light leading-relaxed mb-4">
           K heslu pribudne šesťmiestny kód z aplikácie v telefóne. Kód sa nikam neposiela –
           telefón si ho počíta sám z kľúča a z presného času, takže funguje aj bez internetu.
         </p>
 
         {totpOn === true && !setup && (
-          <div className="inline-flex items-center gap-2 text-[13px] font-bold text-brand-800 bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5">
+          <div className="inline-flex items-center gap-2 text-[14.5px] font-bold text-brand-800 bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5">
             <ShieldCheck size={15} /> Zapnuté pre účet {me}
           </div>
         )}
 
         {totpOn === false && !setup && (
-          <button onClick={() => void startTotp()} className="btn btn-brand px-5 py-2.5 text-[13px]">
+          <button onClick={() => void startTotp()} className="btn btn-brand px-5 py-2.5 text-[14.5px]">
             <ShieldCheck size={15} /> Zapnúť dvojfázové overenie
           </button>
         )}
@@ -383,11 +383,11 @@ export function BezpecnostTab({ me }: { me: string }) {
         {setup && (
           <div className="rounded-2xl border border-line bg-cream p-5 space-y-4">
             <div>
-              <p className="text-[12px] font-bold text-ink-light mb-2">
+              <p className="text-[14.5px] font-bold text-ink-light mb-2">
                 1 · Prepíšte kľúč do overovacej aplikácie
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <code className="font-mono text-[13.5px] tracking-wider bg-white border border-line rounded-lg px-3 py-2 break-all">
+                <code className="font-mono text-[15px] tracking-wider bg-white border border-line rounded-lg px-3 py-2 break-all">
                   {setup.secret}
                 </code>
                 <button
@@ -396,24 +396,24 @@ export function BezpecnostTab({ me }: { me: string }) {
                     setCopied(true);
                     window.setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="btn btn-ghost px-3.5 py-2 text-[12px]"
+                  className="btn btn-ghost px-3.5 py-2 text-[14.5px]"
                 >
                   <Copy size={13} /> {copied ? "Skopírované" : "Kopírovať"}
                 </button>
               </div>
-              <p className="text-[12px] text-ink-muted mt-2 leading-relaxed">
+              <p className="text-[14.5px] text-ink-muted mt-2 leading-relaxed">
                 V telefóne otvorte Google/Microsoft Authenticator alebo 1Password →
                 „Pridať účet" → „Zadať kľúč ručne". Na telefóne môžete namiesto toho
                 otvoriť{" "}
                 <a href={setup.uri} className="text-brand-700 underline font-semibold">tento odkaz</a>.
               </p>
-              <p className="text-[12px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+              <p className="text-[14.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
                 Kľúč si odložte aj mimo telefónu. Pri jeho strate je to jediná cesta späť.
               </p>
             </div>
 
             <div>
-              <p className="text-[12px] font-bold text-ink-light mb-2">
+              <p className="text-[14.5px] font-bold text-ink-light mb-2">
                 2 · Opíšte kód, ktorý aplikácia zobrazí
               </p>
               <div className="flex flex-wrap gap-2">
@@ -427,11 +427,11 @@ export function BezpecnostTab({ me }: { me: string }) {
                 <button
                   onClick={() => void confirmTotp()}
                   disabled={code.length < 6}
-                  className="btn btn-brand px-5 py-2.5 text-[13px] disabled:opacity-50 disabled:pointer-events-none"
+                  className="btn btn-brand px-5 py-2.5 text-[14.5px] disabled:opacity-50 disabled:pointer-events-none"
                 >
                   Potvrdiť a zapnúť
                 </button>
-                <button onClick={() => { setSetup(null); setCode(""); }} className="btn btn-ghost px-4 py-2.5 text-[13px]">
+                <button onClick={() => { setSetup(null); setCode(""); }} className="btn btn-ghost px-4 py-2.5 text-[14.5px]">
                   Zrušiť
                 </button>
               </div>
@@ -446,7 +446,7 @@ export function BezpecnostTab({ me }: { me: string }) {
         <form onSubmit={submitPwd} className="grid sm:grid-cols-2 gap-3 items-end">
           <Field label="Súčasné heslo" type="password" value={pwdCur} onChange={setPwdCur} />
           <Field label="Nové heslo (min. 10 znakov)" type="password" value={pwdNew} onChange={setPwdNew} />
-          <button type="submit" className="btn btn-ghost px-5 py-2.5 text-[13px] sm:col-span-2 justify-self-start">
+          <button type="submit" className="btn btn-ghost px-5 py-2.5 text-[14.5px] sm:col-span-2 justify-self-start">
             <KeyRound size={15} /> Zmeniť heslo
           </button>
         </form>
@@ -458,15 +458,15 @@ export function BezpecnostTab({ me }: { me: string }) {
           {users.map((u) => (
             <li key={u.username} className="py-3 flex flex-wrap items-center gap-x-3 gap-y-1">
               <Users size={15} className="text-ink-muted flex-shrink-0" />
-              <span className="font-bold text-[13.5px] text-ink">{u.username}</span>
+              <span className="font-bold text-[15px] text-ink">{u.username}</span>
               {u.username === me && (
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
+                <span className="text-[13px] font-extrabold uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
                   vy
                 </span>
               )}
               {u.totp && <ShieldCheck size={14} className="text-brand-600" aria-label="2FA zapnuté" />}
-              <span className="text-[12px] text-ink-muted">{u.email}</span>
-              <span className="ml-auto text-[12px] text-ink-muted">
+              <span className="text-[14.5px] text-ink-muted">{u.email}</span>
+              <span className="ml-auto text-[14.5px] text-ink-muted">
                 naposledy {when(u.lastLogin)}
               </span>
               {u.username !== me && (
@@ -492,12 +492,12 @@ export function BezpecnostTab({ me }: { me: string }) {
           <Field label="Heslo (min. 10 znakov)" type="password" value={nu.password} onChange={(v) => setNu({ ...nu, password: v })} />
           <Field label="E-mail (upozornenia na prihlásenie)" value={nu.email} onChange={(v) => setNu({ ...nu, email: v })} />
           <Field label="Popis (napr. „Sestrička“)" value={nu.label} onChange={(v) => setNu({ ...nu, label: v })} />
-          <button type="submit" className="btn btn-ghost px-5 py-2.5 text-[13px] sm:col-span-2 justify-self-start">
+          <button type="submit" className="btn btn-ghost px-5 py-2.5 text-[14.5px] sm:col-span-2 justify-self-start">
             <UserPlus size={15} /> Pridať účet
           </button>
         </form>
         {userMsg && <Note ok={userMsg.ok}>{userMsg.text}</Note>}
-        <p className="text-[12px] text-ink-muted leading-relaxed mt-4">
+        <p className="text-[14.5px] text-ink-light leading-relaxed mt-4">
           Nový účet zatiaľ nemá dvojfázové overenie – po prvom prihlásení si ho
           nech zapne v tejto sekcii.
         </p>

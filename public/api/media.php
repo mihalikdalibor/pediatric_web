@@ -103,7 +103,7 @@ if (!is_uploaded_file($f['tmp_name'])) {
 // Typ určujeme z OBSAHU, nie z prípony ani z hlavičky od prehliadača.
 $info = @getimagesize($f['tmp_name']);
 if (!is_array($info) || !isset(MEDIA_TYPY[$info[2]])) {
-    pedia_fail('Podporujeme JPG, PNG, WEBP a GIF.', 415, 'bad_type');
+    pedia_fail('Túto fotku nevieme otvoriť. Uložte ju ako JPG a skúste to znova.', 415, 'bad_type');
 }
 $pripona = MEDIA_TYPY[$info[2]];
 [$sirka, $vyska] = $info;

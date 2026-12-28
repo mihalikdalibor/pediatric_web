@@ -418,10 +418,10 @@ export function RichText({
   const velkostTeraz = VELKOSTI_TEXTU.find((v) => v.trieda === stav.velkost) ?? VELKOSTI_TEXTU[1];
 
   return (
-    <div className="rounded-2xl border border-line bg-white overflow-hidden">
+    <div className="rounded-2xl border border-line bg-white overflow-clip">
       {/* Lišta zostáva na očiach aj pri dlhom článku. */}
       <div
-        className="sticky top-[68px] flex flex-wrap items-center gap-1 px-2.5 py-2 border-b border-line bg-white/95 backdrop-blur-md"
+        className="sticky top-[64px] flex flex-wrap items-center gap-1 px-2.5 py-2 border-b border-line bg-white/95 backdrop-blur-md"
         style={{ zIndex: "var(--z-sticky)" }}
       >
         <Tl title="Krok späť (Ctrl+Z)" onClick={() => prikaz("undo")}><Undo2 size={16} /></Tl>
