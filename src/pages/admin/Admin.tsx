@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   LayoutDashboard, Bell, Palmtree, Clock, Type, Users, HelpCircle, CreditCard, BookOpen, MapPin, Settings, LogOut,
   ExternalLink, Download, Upload, RotateCcw, UploadCloud, History, ShieldCheck, HardHat, Images, Newspaper, Contact,
-  ToggleRight, Footprints, Menu, X,
+  ToggleRight, Footprints, Mail, Menu, X,
 } from "lucide-react";
 import { Logo } from "@/components/decor/Logo";
 import { useCms } from "@/cms/store";
@@ -18,7 +18,7 @@ import { PublishCard, ZalohyTab, BezpecnostTab } from "./AdminServer";
 import { UdrzbaTab } from "./AdminMaintenance";
 import { UnsavedProvider, LEAVE_MSG } from "./unsaved";
 import {
-  OznamyTab, DovolenkaTab, HodinyTab, TextyTab, TimTab, KolektivTab, GaleriaTab, FaqTab, CennikTab,
+  OznamyTab, DovolenkaTab, HodinyTab, FormularTab, TextyTab, TimTab, KolektivTab, GaleriaTab, FaqTab, CennikTab,
   StrankyTab, KontaktTab, SekcieTab,
 } from "./AdminEditors";
 import { BlogTab } from "./AdminBlog";
@@ -186,6 +186,7 @@ const TABS = [
   { id: "fotky", label: "Fotky", icon: Images, group: "bezne", web: "/" },
   { id: "texty", label: "Texty na úvode", icon: Type, group: "obsah", web: "/" },
   { id: "faq", label: "Časté otázky", icon: HelpCircle, group: "obsah", web: "/#faq" },
+  { id: "formular", label: "Kontaktný formulár", icon: Mail, group: "obsah", web: "/#formular" },
   { id: "cennik", label: "Cenník", icon: CreditCard, group: "obsah", web: "/cennik" },
   { id: "tim", label: "Náš tím", icon: Users, group: "obsah", web: "/#tim" },
   { id: "kolektiv", label: "Životopisy", icon: Contact, group: "obsah", web: "/kolektiv" },
@@ -357,6 +358,7 @@ export default function Admin() {
             {tab === "hodiny" && <HodinyTab key="hodiny" />}
             {tab === "sekcie" && <SekcieTab key="sekcie" />}
             {tab === "fotky" && <FotkyTab key="fotky" />}
+            {tab === "formular" && <FormularTab key="formular" />}
             {tab === "texty" && <TextyTab key="texty" />}
             {tab === "tim" && <TimTab key="tim" />}
             {tab === "kolektiv" && <KolektivTab key="kolektiv" />}

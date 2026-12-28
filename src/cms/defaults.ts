@@ -521,9 +521,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       intro:
         "Na správy odpovedáme počas ordinačných hodín, zvyčajne do dvoch pracovných dní.",
       warning:
-        "Formulár slúži na bežné otázky. Pri akútnych ťažkostiach nám radšej zavolajte.",
+        "Formulár slúži na bežné otázky. Termín si objednajte cez eCasenku alebo telefonicky, pri akútnych ťažkostiach vždy zavolajte.",
       topics: [
-        "Objednanie termínu",
         "Otázka k očkovaniu",
         "Potvrdenie alebo tlačivo",
         "Iné",

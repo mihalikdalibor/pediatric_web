@@ -179,12 +179,6 @@ export function ContactForm() {
               </label>
             ))}
           </div>
-          {/objedn/i.test(f.topic) && (
-            <p className="mt-4 rounded-[1.25rem] bg-[#FFF1CC] px-5 py-4 text-ink text-[16px] leading-relaxed">
-              Voľný termín si rýchlejšie vyberiete sami.{" "}
-              <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4 decoration-2 hover:no-underline">Objednať sa cez eCasenku</a>
-            </p>
-          )}
         </fieldset>
       )}
 

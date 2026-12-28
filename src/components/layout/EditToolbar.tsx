@@ -75,7 +75,7 @@ export function EditToolbar() {
         <button
           onClick={() => setEditing(!editing)}
           className={cn(
-            "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
+            "inline-flex whitespace-nowrap items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
             editing ? "bg-brand-500 text-white" : "hover:bg-white/10",
           )}
         >

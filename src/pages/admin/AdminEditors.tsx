@@ -149,6 +149,87 @@ export function DovolenkaTab() {
   );
 }
 
+/* ─── Formulár ────────────────────────────────────────────────── */
+
+export function FormularTab() {
+  const { content, patch } = useCms();
+  const s = useSection(content.contact.form, (v) => {
+    // Prázdne možnosti sa zahodia aj z konceptu, inak by lišta stále hlásila neuložené zmeny.
+    const cisty = { ...v, topics: v.topics.map((t) => t.trim()).filter(Boolean) };
+    patch({ contact: { ...content.contact, form: cisty } });
+    s.setDraft(cisty);
+  });
+  const f = s.draft;
+  const set = (part: Partial<typeof f>) => s.setDraft({ ...f, ...part });
+  const posun = (i: number, kam: number) => {
+    const t = [...f.topics];
+    [t[i], t[kam]] = [t[kam], t[i]];
+    set({ topics: t });
+  };
+
+  const tlacidlo = "w-10 h-11 flex-shrink-0 rounded-lg grid place-items-center text-ink-light hover:text-brand-700 hover:bg-brand-50 disabled:opacity-30 transition";
+
+  return (
+    <div className="space-y-4">
+      <AdminCard>
+        <Toggle label="Zobraziť formulár na webe" hint="Po vypnutí zostanú v kontakte len telefón, e-mail a mapa."
+          checked={f.enabled} onChange={(v) => set({ enabled: v })} />
+      </AdminCard>
+
+      <AdminCard title="Čo potrebujete?">
+        <p className="text-[16px] text-ink-light leading-relaxed mb-4">
+          Možnosti, z ktorých si rodič vyberie. Vybraná príde v predmete e-mailu. Keď zmažete všetky, otázka sa vo formulári neukáže.
+        </p>
+        <div className="space-y-3">
+          {f.topics.map((t, i) => (
+            <div key={i} className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1">
+              <input
+                aria-label={`Možnosť ${i + 1}`}
+                value={t}
+                placeholder="napr. Predpis liekov"
+                maxLength={60}
+                onChange={(e) => set({ topics: f.topics.map((x, j) => (j === i ? e.target.value : x)) })}
+                className="w-full sm:w-auto sm:flex-1 min-w-0 h-12 rounded-xl border border-line bg-white px-4 text-[17px] text-ink placeholder:text-ink-muted/70 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30 outline-none"
+              />
+              <button type="button" aria-label="Posunúť vyššie" disabled={i === 0} onClick={() => posun(i, i - 1)} className={tlacidlo}><ChevronUp size={18} /></button>
+              <button type="button" aria-label="Posunúť nižšie" disabled={i === f.topics.length - 1} onClick={() => posun(i, i + 1)} className={tlacidlo}><ChevronDown size={18} /></button>
+              <button type="button" aria-label="Odstrániť" onClick={() => set({ topics: f.topics.filter((_, j) => j !== i) })} className={tlacidlo}><Trash2 size={17} /></button>
+            </div>
+          ))}
+          <AddButton label="Pridať možnosť" onClick={() => set({ topics: [...f.topics, ""] })} />
+        </div>
+      </AdminCard>
+
+      <Group title="Texty formulára" web="/#formular">
+        <Field label="Nadpis" value={f.heading}
+          onChange={(v) => set({ heading: v })} />
+        <Area label="Úvodná veta" rows={2} value={f.intro}
+          onChange={(v) => set({ intro: v })} />
+        <Area label="Upozornenie (za ním sa ukáže telefón)" rows={2} value={f.warning}
+          onChange={(v) => set({ warning: v })} />
+        <Area label="Text súhlasu so spracovaním údajov" rows={2} value={f.consent}
+          onChange={(v) => set({ consent: v })} />
+        <Field label="Nápis na tlačidle" value={f.submit}
+          onChange={(v) => set({ submit: v })} />
+        <Field label="Po odoslaní – nadpis" value={f.successTitle}
+          onChange={(v) => set({ successTitle: v })} />
+        <Area label="Po odoslaní – text" rows={2} value={f.successText}
+          onChange={(v) => set({ successText: v })} />
+        <Field label="Potvrdzovací e-mail – predmet" value={f.confirmSubject}
+          onChange={(v) => set({ confirmSubject: v })} />
+        <Area
+          label="Potvrdzovací e-mail – text"
+          rows={5}
+          value={f.confirmText}
+          hint="Príde odosielateľovi z adresy no-reply@. Zápis {meno} sa nahradí jeho menom; kópia jeho správy sa pripojí automaticky."
+          onChange={(v) => set({ confirmText: v })} />
+      </Group>
+
+      <SaveBar dirty={s.dirty} saved={s.saved} onSave={s.save} onDiscard={s.discard} />
+    </div>
+  );
+}
+
 /* ─── Hodiny ──────────────────────────────────────────────────── */
 
 /** Časy po štvrťhodine. Vlastný výber namiesto type="time": ten v anglickom prehliadači ukazuje AM/PM. */
@@ -397,48 +478,6 @@ export function TextyTab() {
           <Field label="Tlačidlo" value={d.newsletter.button} onChange={(v) => set({ newsletter: { ...d.newsletter, button: v } })} />
         </div>
         <Area label="Správa po odoslaní" value={d.newsletter.soon} rows={2} onChange={(v) => set({ newsletter: { ...d.newsletter, soon: v } })} />
-      </Group>
-
-      <Group title="Formulár „Napíšte nám“" web="/#formular">
-        <Toggle
-          label="Zobraziť formulár na webe"
-          hint="Po vypnutí zostanú v kontakte len telefón, e-mail a mapa."
-          checked={d.contact.form.enabled}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, enabled: v } } })}
-        />
-        <Field label="Nadpis" value={d.contact.form.heading}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, heading: v } } })} />
-        <Area label="Úvodná veta" rows={2} value={d.contact.form.intro}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, intro: v } } })} />
-        <Area label="Upozornenie (za ním sa ukáže telefón)" rows={2} value={d.contact.form.warning}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, warning: v } } })} />
-        <Area
-          label="Témy na výber (každá na novom riadku)"
-          rows={4}
-          value={d.contact.form.topics.join("\n")}
-          onChange={(v) => set({
-            contact: {
-              ...d.contact,
-              form: { ...d.contact.form, topics: v.split("\n") },
-            },
-          })}
-        />
-        <Area label="Text súhlasu so spracovaním údajov" rows={2} value={d.contact.form.consent}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, consent: v } } })} />
-        <Field label="Nápis na tlačidle" value={d.contact.form.submit}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, submit: v } } })} />
-        <Field label="Po odoslaní – nadpis" value={d.contact.form.successTitle}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, successTitle: v } } })} />
-        <Area label="Po odoslaní – text" rows={2} value={d.contact.form.successText}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, successText: v } } })} />
-        <Field label="Potvrdzovací e-mail – predmet" value={d.contact.form.confirmSubject}
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, confirmSubject: v } } })} />
-        <Area
-          label="Potvrdzovací e-mail – text"
-          rows={5}
-          value={d.contact.form.confirmText}
-          hint="Príde odosielateľovi z adresy no-reply@. Zápis {meno} sa nahradí jeho menom; kópia jeho správy sa pripojí automaticky."
-          onChange={(v) => set({ contact: { ...d.contact, form: { ...d.contact.form, confirmText: v } } })} />
       </Group>
 
       <Group title="Stránka O nás" web="/o-nas" onReset={() => set({ texty: { ...d.texty, onasIntro: DEFAULT_CONTENT.texty.onasIntro, zasadyNadpis: DEFAULT_CONTENT.texty.zasadyNadpis, zasady: clone(DEFAULT_CONTENT.texty.zasady) } })}>
