@@ -380,7 +380,7 @@ export type SiteContent = {
 
   pages: {
     sluzby: { enabled: boolean; title: string; intro: string; items: { icon: string; title: string; text: string }[] };
-    poradenstvo: { enabled: boolean; title: string; intro: string; articles: Article[] };
+    poradenstvo: { enabled: boolean; title: string; intro: string; temyNadpis: string; temy: { title: string; text: string }[]; articles: Article[] };
     navody: { enabled: boolean; title: string; intro: string; articles: Article[] };
   };
 

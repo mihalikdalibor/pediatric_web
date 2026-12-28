@@ -62,24 +62,26 @@ function Telo({ text }: { text: string }) {
 }
 
 /** Ďalší krok k článku — podľa ikony, ktorú článok má. */
-function DalsiKrok({ ikona }: { ikona: string }) {
+function DalsiKrok({ ikona, prvaNavsteva }: { ikona: string; prvaNavsteva: boolean }) {
   const content = useContent();
   const { clinic } = content;
   const cls = "btn mt-6 px-7 py-4 text-[16px] text-white bg-[#24500B] hover:bg-[#38700F]";
   const sip = <ArrowRight size={17} aria-hidden />;
   if (ikona === "calendarCheck" || ikona === "messageHeart") return <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className={cls}>Objednať sa {sip}</a>;
   if (ikona === "phone") return <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} className={cls}><Phone size={16} aria-hidden /> {clinic.phone}</a>;
-  if (ikona === "clipboardCheck" && sekciaZapnuta(content, "prvaNavsteva")) return <Link to="/prva-navsteva" className={cls}>Ako prebieha prvá návšteva {sip}</Link>;
+  if (ikona === "clipboardCheck" && prvaNavsteva && sekciaZapnuta(content, "prvaNavsteva")) return <Link to="/prva-navsteva" className={cls}>Ako prebieha prvá návšteva {sip}</Link>;
   if (ikona === "fileText") return <a href={`mailto:${clinic.email}`} className={cls}>Napísať o recept {sip}</a>;
   if (ikona === "shieldCheck" && sekciaZapnuta(content, "cennik")) return <Link to="/cennik" className={cls}>Pozrieť cenník {sip}</Link>;
   return null;
 }
 
 /** Články rovno otvorené: farebná plocha s predmetom a vedľa celý text. Strany sa striedajú. */
-function Clanocky({ articles }: { articles: Article[] }) {
+function Clanocky({ articles, od = 0, prvaNavsteva = false }: { articles: Article[]; /** Koľkým blokom na stránke sa začína — kvôli farbám a stranám. */ od?: number; prvaNavsteva?: boolean }) {
   return (
     <div className="space-y-7 lg:space-y-10">
-      {articles.map((a, i) => (
+      {articles.map((a, x) => {
+        const i = x + od;
+        return (
         <Reveal key={a.id} direction="up" amount={0.12}>
           <article className={`grid rounded-[2.5rem] lg:rounded-[3.5rem] overflow-hidden bg-white ${i % 2 ? "lg:grid-cols-[1fr_380px]" : "lg:grid-cols-[380px_1fr]"}`}>
             <div className={`grid place-items-center py-8 lg:py-10 ${i % 2 ? "lg:order-2" : ""}`} style={{ background: FARBY[i % FARBY.length] }}>
@@ -88,12 +90,40 @@ function Clanocky({ articles }: { articles: Article[] }) {
             <div className="px-6 py-8 sm:px-10 lg:px-14 lg:py-14 self-center">
               <h2 className="font-heading font-extrabold text-ink text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.1] tracking-[-0.015em] text-balance mb-4">{a.title}</h2>
               <Telo text={a.body} />
-              <DalsiKrok ikona={a.icon} />
+              <DalsiKrok ikona={a.icon} prvaNavsteva={prvaNavsteva} />
             </div>
           </article>
         </Reveal>
-      ))}
+        );
+      })}
     </div>
+  );
+}
+
+/** Témy poradne: žltá plocha s krátkymi textami. */
+function Temy({ nadpis, temy }: { nadpis: string; temy: { title: string; text: string }[] }) {
+  const plne = temy.filter((t) => t.title.trim() || t.text.trim());
+  if (!plne.length) return null;
+  return (
+    <section className="relative z-[1] [overflow-x:clip] bg-[#FFC93C] py-14 lg:py-20">
+      <Obluk position="top" color="#FFC93C" />
+      <Obluk position="bottom" color="#FFC93C" />
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <Reveal className="text-center"><h2 className={`${NADPIS} text-ink mb-9 lg:mb-12`}>{nadpis}</h2></Reveal>
+        <ul className="flex flex-wrap justify-center gap-4 lg:gap-6">
+          {plne.map((t, i) => (
+            <li key={i} className="w-full md:w-[calc(50%-8px)] lg:w-[calc(33.333%-16px)]">
+              <Reveal direction="up" delay={(i % 3) * 0.08} className="h-full">
+                <div className="h-full rounded-[2.25rem] lg:rounded-[2.75rem] bg-white px-7 py-7 lg:px-9 lg:py-9 text-ink">
+                  <h3 className="font-heading font-extrabold text-[1.45rem] lg:text-[1.65rem] leading-[1.12] tracking-[-0.015em] text-balance">{t.title}</h3>
+                  <p className="mt-3 text-[16.5px] lg:text-[17px] leading-relaxed whitespace-pre-line">{t.text}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -135,8 +165,14 @@ export function Poradenstvo() {
     <>
       <PageHero eyebrow="Pre rodičov" eyebrowIcon="messageHeart" title={pages.poradenstvo.title} subtitle={pages.poradenstvo.intro} ton="ruzova" obrazok={poradna} />
       <section className="relative bg-cream pt-24 pb-24 lg:pt-28 lg:pb-32">
-        <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8"><Clanocky articles={bezne} /></div>
+        <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8"><Clanocky articles={bezne.slice(0, 1)} /></div>
       </section>
+      <Temy nadpis={pages.poradenstvo.temyNadpis} temy={pages.poradenstvo.temy} />
+      {bezne.length > 1 && (
+        <section className="relative bg-cream pt-24 pb-24 lg:pt-32 lg:pb-32">
+          <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8"><Clanocky articles={bezne.slice(1)} od={3} /></div>
+        </section>
+      )}
       <KedyPoradna />
       {akutne.map((a) => (
         <section key={a.id} className="relative bg-cream pt-24 pb-10 lg:pt-32 lg:pb-14">
@@ -172,7 +208,7 @@ export function Navody() {
     <>
       <PageHero eyebrow="Praktické rady" eyebrowIcon="info" title={pages.navody.title} subtitle={pages.navody.intro} ton="petrolej" obrazok={kniha} />
       <section className="relative bg-cream pt-24 pb-14 lg:pt-28 lg:pb-20">
-        <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8"><Clanocky articles={pages.navody.articles} /></div>
+        <div className="mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8"><Clanocky articles={pages.navody.articles} prvaNavsteva /></div>
       </section>
       <HelpStrip />
     </>

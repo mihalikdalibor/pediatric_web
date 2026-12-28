@@ -9,7 +9,7 @@ import { Logo } from "@/components/decor/Logo";
 import { useCms } from "@/cms/store";
 import { looksLikeContent } from "@/cms/store";
 import * as api from "@/cms/api";
-import { getClinicStatus, visibleAnnouncements, vacationActive, formatDateSk } from "@/lib/utils";
+import { getClinicStatus, visibleAnnouncements, MAX_OZNAMOV, vacationActive, formatDateSk } from "@/lib/utils";
 import { AdminCard, SaveBar } from "./AdminUI";
 import { FotkyTab, miestaFotiek } from "./AdminFotky";
 import { ZverejnenieProvider } from "./zverejnenie";
@@ -37,7 +37,7 @@ const ULOHY = [
 function PrehladTab({ goTo }: { goTo: (tab: string, novy?: boolean) => void }) {
   const { content } = useCms();
   const { status } = getClinicStatus(content.hours, content.vacation);
-  const oznamy = visibleAnnouncements(content.announcements);
+  const oznamy = visibleAnnouncements(content.announcements).slice(0, MAX_OZNAMOV);
   const vac = vacationActive(content.vacation);
   const fotky = miestaFotiek(content, () => {}).slice(0, 2).flatMap((g) => g.miesta);
   const chyba = fotky.filter((m) => !m.foto.url);

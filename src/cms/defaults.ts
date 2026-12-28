@@ -367,7 +367,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
 
   texty: {
-    oznamy: "Čo je u nás nové",
+    oznamy: "Aktuálne oznamy",
     faq: "Na čo sa rodičia pýtajú najčastejšie",
     poistovne: "Zmluvu máme so všetkými poisťovňami",
     onasIntro: "Dôraz na prevenciu, individuálny prístup a otvorenú komunikáciu s rodinami.",
@@ -584,6 +584,15 @@ export const DEFAULT_CONTENT: SiteContent = {
       title: "Poradenstvo",
       intro:
         "Poradňa a užitočné informácie pre rodičov – kedy nás zastihnete a na koho sa obrátiť mimo ordinačných hodín.",
+      temyNadpis: "S čím vám poradíme",
+      temy: [
+        { title: "Starostlivosť o bábätko", text: "Kúpanie, pokožka, pupok, bolesti bruška aj plač. Najmä v prvých týždňoch doma sa pokojne pýtajte aj na maličkosti." },
+        { title: "Výživa a prikrmovanie", text: "Dojčenie, umelé mlieko, prvé príkrmy a neskôr aj to, čo s dieťaťom, ktoré si pri jedle vyberá." },
+        { title: "Rast a vývoj", text: "Ako dieťa priberá a rastie, čo zvláda vo svojom veku a kedy má zmysel ďalšie vyšetrenie." },
+        { title: "Očkovanie", text: "Čo vás čaká podľa očkovacieho kalendára, ako sa na očkovanie pripraviť a čo robiť, keď termín nestihnete." },
+        { title: "Spánok a denný režim", text: "Uspávanie, nočné budenie, denný spánok aj zmeny, ktoré prináša nástup do škôlky." },
+        { title: "Škola a dospievanie", text: "Únava, šport, držanie tela, čas pri obrazovke a otázky, ktoré prichádzajú s dospievaním." },
+      ],
       articles: [
         {
           id: 1,
@@ -600,6 +609,14 @@ export const DEFAULT_CONTENT: SiteContent = {
           perex: "Kedy je vhodné najprv zavolať.",
           body:
             "Počas chrípkovej sezóny prosíme rodičov, aby príznaky ochorenia najprv konzultovali telefonicky – predídeme tak šíreniu infekcie v čakárni.\n\nTelefonicky vybavíte aj opakované recepty a objednanie na vyšetrenie. Volajte počas ordinačných hodín na 0918 985 289.",
+        },
+        {
+          id: 4,
+          icon: "clipboardCheck",
+          title: "Ako sa na poradňu pripraviť",
+          perex: "Čo si vziať so sebou, aby sme všetko stihli.",
+          body:
+            "Pomôže nám, keď si so sebou prinesiete:\n\n• otázky napísané vopred, najdôležitejšie na začiatku,\n• zdravotný a očkovací preukaz dieťaťa,\n• zoznam liekov a výživových doplnkov, ktoré dieťa užíva,\n• krátke poznámky za posledné dni, ak riešite jedlo, spánok alebo plač.\n\nPoradňa nie je určená na akútne ochorenia. Ak je dieťa choré, najprv nám zavolajte a dohodneme sa na vyšetrení.",
         },
         {
           id: 3,

@@ -86,5 +86,5 @@ export function getClinicStatus(
   return { status, todayKey, row };
 }
 
-export { visibleAnnouncements } from "./oznamy";
+export { visibleAnnouncements, MAX_OZNAMOV } from "./oznamy";
 export { DAY_LABELS };

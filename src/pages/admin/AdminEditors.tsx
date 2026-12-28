@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronUp, ChevronDown, Trash2, Lock } from "lucide-react";
 import { useCms } from "@/cms/store";
 import { DEFAULT_CONTENT } from "@/cms/defaults";
-import { cn, formatDateSk } from "@/lib/utils";
+import { MAX_OZNAMOV, cn, formatDateSk } from "@/lib/utils";
 import type {
   Announcement, Vacation, HoursRow, DayKey, TeamMember, TeamProfile, Faq, Service, Article, SiteContent,
   SekciaKluc, UvodKluc, Fotka,
@@ -57,16 +57,25 @@ export function OznamyTab({ novy = false }: { novy?: boolean }) {
     id: nextId(list), title: "", text: "", category: "Informácia", priority: 0, banner: false, active: true, dateFrom: null, dateTo: null,
   }, ...list]);
 
+  // Poradie oznamov, ktoré by sa dnes ukázali; na web sa zmestí prvých šesť.
+  const zive = list.filter((a) => stavOznamu(a).zivy).map((a) => a.id);
+  const navyse = new Set(zive.slice(MAX_OZNAMOV));
+
   const pridane = useRef(false);
   useEffect(() => { if (novy && !pridane.current) { pridane.current = true; pridaj(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-4">
       <AddButton label="Pridať oznam" onClick={pridaj} />
+      {navyse.size > 0 && (
+        <p className="rounded-2xl bg-[#FFF1CC] px-5 py-4 text-[16px] text-ink leading-relaxed">
+          Zapnutých oznamov je {zive.length}, na webe sa ukáže prvých {MAX_OZNAMOV}. Starší vypnite alebo zmažte, prípadne zmeňte poradie šípkami.
+        </p>
+      )}
       {!list.length && <p className="text-center text-[17px] text-ink-light py-4">Zatiaľ nemáte žiadny oznam. Na webe sa táto časť neukazuje.</p>}
 
       {list.map((a, i) => {
-        const st = stavOznamu(a);
+        const st = navyse.has(a.id) ? { text: `Nezmestí sa, na webe je najviac ${MAX_OZNAMOV} oznamov`, zivy: false } : stavOznamu(a);
         return (
           <ListItemCard
             key={a.id}
@@ -1106,6 +1115,23 @@ export function StrankyTab() {
           onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, enabled: v } })}
         />
         <Area label="Úvodný text" value={p.poradenstvo.intro} rows={2} onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, intro: v } })} />
+        <Field label="Témy – nadpis" value={p.poradenstvo.temyNadpis} onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, temyNadpis: v } })}
+          hint="Žltá časť s kartami. Keď zmažete všetky témy, na stránke sa neukáže." />
+        <div className="space-y-3">
+          {p.poradenstvo.temy.map((t, i) => {
+            const temy = p.poradenstvo.temy;
+            const setTemy = (v: typeof temy) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, temy: v } });
+            return (
+              <ListItemCard key={i} onDelete={() => setTemy(temy.filter((_, x) => x !== i))}
+                onUp={() => setTemy(moveItem(temy, i, -1))} onDown={() => setTemy(moveItem(temy, i, 1))} canUp={i > 0} canDown={i < temy.length - 1}>
+                <Field label={`Téma ${i + 1}`} value={t.title} onChange={(v) => setTemy(temy.map((x, xi) => (xi === i ? { ...x, title: v } : x)))} />
+                <Area label="Text" value={t.text} rows={3} onChange={(v) => setTemy(temy.map((x, xi) => (xi === i ? { ...x, text: v } : x)))} />
+              </ListItemCard>
+            );
+          })}
+          <AddButton label="Pridať tému" onClick={() => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, temy: [...p.poradenstvo.temy, { title: "", text: "" }] } })} />
+        </div>
+        <p className="pt-3 font-heading font-extrabold text-ink text-[17px]">Bloky s obrázkom</p>
         <ArticlesEditor articles={p.poradenstvo.articles} onChange={(v) => s.setDraft({ ...p, poradenstvo: { ...p.poradenstvo, articles: v } })} />
       </Group>
 
@@ -1260,7 +1286,7 @@ export function GaleriaTab() {
 
 /* ─── Sekcie webu ─────────────────────────────────────────────── */
 
-type SekcieDraft = { uvod: Record<UvodKluc, boolean>; stranky: Record<SekciaKluc, boolean> };
+type SekcieDraft = { uvod: Record<UvodKluc, boolean>; formular: boolean; stranky: Record<SekciaKluc, boolean> };
 
 /**
  * Zapnutie sekcií úvodu a stránok na jednom mieste.
@@ -1274,6 +1300,7 @@ export function SekcieTab() {
     uvod: Object.fromEntries(
       UVOD_SEKCIE.filter((x) => x.kluc).map((x) => [x.kluc, uvodPrepinac(content, x.kluc!)]),
     ) as Record<UvodKluc, boolean>,
+    formular: content.contact.form.enabled,
     stranky: Object.fromEntries(STRANKY.map((x) => [x.kluc, sekciaZapnuta(content, x.kluc)])) as Record<SekciaKluc, boolean>,
   };
   const s = useSection(value, (v) => {
@@ -1293,6 +1320,7 @@ export function SekcieTab() {
         navody: { ...content.pages.navody, enabled: p.navody },
       };
     }
+    if (v.formular !== value.formular) zmena.contact = { ...content.contact, form: { ...content.contact.form, enabled: v.formular } };
     if (p.blog !== value.stranky.blog) zmena.blog = { ...content.blog, enabled: p.blog };
     patch(zmena);
   });
@@ -1320,6 +1348,9 @@ export function SekcieTab() {
               )}
             </div>
           ))}
+          <div className="py-2.5">
+            <Toggle label="Kontaktný formulár" hint="Po vypnutí ostane v kontakte telefón, e-mail a mapa." checked={d.formular} onChange={(on) => s.setDraft({ ...d, formular: on })} />
+          </div>
         </div>
       </AdminCard>
 

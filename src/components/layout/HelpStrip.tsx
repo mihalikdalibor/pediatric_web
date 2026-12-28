@@ -12,7 +12,7 @@ import { useContent } from "@/cms/store";
  * nesúrne napíše — preto majú rovnakú veľkosť.
  */
 export function HelpStrip() {
-  const { clinic } = useContent();
+  const { clinic, contact } = useContent();
   const cls = "group flex sm:flex-col items-center sm:justify-center gap-x-5 sm:text-center text-ink px-9 py-8 sm:px-8 sm:py-12 lg:py-14 rounded-[3rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/50";
   const obsah = (ikona: ReactNode, nadpis: string, text: string) => (
     <>
@@ -37,7 +37,9 @@ export function HelpStrip() {
             <a href={clinic.bookingUrl} target="_blank" rel="noopener noreferrer" className={cls}>{obsah(<CalendarCheck size={27} aria-hidden />, "Objednajte sa", "Online cez eCasenku")}</a>
           </Bublina>
           <Bublina farba="#8FD8EF" tvar={2} poradie={2}>
-            <Link to="/#formular" className={cls}>{obsah(<Mail size={27} aria-hidden />, "Napíšte", "Cez formulár na webe")}</Link>
+            {contact.form.enabled
+              ? <Link to="/#formular" className={cls}>{obsah(<Mail size={27} aria-hidden />, "Napíšte", "Cez formulár na webe")}</Link>
+              : <a href={`mailto:${clinic.email}`} className={cls}>{obsah(<Mail size={27} aria-hidden />, "Napíšte", clinic.email)}</a>}
           </Bublina>
         </div>
       </div>

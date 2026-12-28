@@ -60,7 +60,7 @@ export function uvodPrepinac(content: SiteContent, kluc: UvodKluc): boolean {
 
 /** Sekcie úvodu v poradí na stránke – popisky pre admin. Poradie musí sedieť s tabuľkou `bloky` v Home.tsx. null = nedá sa vypnúť. */
 export const UVOD_SEKCIE: { kluc: UvodKluc | null; label: string; hint: string }[] = [
-  { kluc: null,            label: "Hlavný pás (hero)",            hint: "Vždy zobrazený." },
+  { kluc: null,            label: "Hlavný pás",                   hint: "Vždy zobrazený." },
   { kluc: "oznamy",        label: "Oznamy",                        hint: "Aktuálne oznamy pre pacientov." },
   { kluc: "hodiny",        label: "Ordinačné hodiny",              hint: "Farebná tabuľka hodín." },
   { kluc: "vek",           label: "Starostlivosť v každom veku",   hint: "Tri karty s fotkami podľa veku." },
